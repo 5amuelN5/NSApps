@@ -124,23 +124,8 @@ header { display: flex; align-items: center; gap: 12px; }
 .bk::after { content: "NS"; position: absolute; inset: 22%; border-radius: 50%; display: grid; place-items: center; font: 700 calc(var(--cw) * .2) Fredoka, sans-serif; color: #ffe6a8; background: rgba(0,0,0,.25); border: 1.5px solid rgba(255,230,168,.6); }
 .hand.active .card .front { box-shadow: 0 0 0 2px var(--gold), 0 8px 22px -6px rgba(233,196,106,.6); }
 
-/* ---------- nube de mensajes ---------- */
-.mid { position: relative; z-index: 4; height: 104px; width: 100%; display: grid; place-items: center; flex: none; }
-.cloud { position: relative; isolation: isolate; background: #fff; color: #17201b; border-radius: 30px; padding: 10px 24px 11px; max-width: min(470px, 94%); text-align: center; filter: drop-shadow(0 7px 10px rgba(0,0,0,.38)); animation: pop .45s cubic-bezier(.3,1.5,.5,1); }
-@keyframes pop { from { transform: scale(.6); opacity: 0; } }
-.cloud .pf, .cloud .tl { position: absolute; background: #fff; border-radius: 50%; z-index: -1; }
-.pf.a { width: 44px; height: 44px; top: -15px; left: 12%; }
-.pf.b { width: 62px; height: 62px; top: -24px; left: 36%; }
-.pf.c { width: 40px; height: 40px; top: -12px; right: 13%; }
-.pf.d { width: 46px; height: 46px; bottom: -13px; left: 24%; }
-.pf.e { width: 38px; height: 38px; bottom: -10px; right: 22%; }
-.tl.t1 { width: 15px; height: 15px; top: -36px; left: calc(50% - 64px); }
-.tl.t2 { width: 9px; height: 9px; top: -50px; left: calc(50% - 76px); }
-.ctext b { display: block; font: 600 20px/1.15 Fredoka, sans-serif; }
-.ctext small { display: block; font: 700 13.5px/1.35 Nunito, sans-serif; color: #56645c; margin-top: 2px; }
-.ctext .note { display: block; margin-top: 7px; padding: 4px 10px; border-radius: 10px; background: #fff1cc; color: #6a4b00; font: 700 13px/1.35 Nunito, sans-serif; }
-.ctext .note b { display: inline; font: inherit; color: #1d1405; font-weight: 800; }
-.cloud.win .ctext > b { color: #13874a; } .cloud.lose .ctext > b { color: #c42a40; } .cloud.bj .ctext > b { color: #b07800; } .cloud.push .ctext > b { color: #4b5853; }
+/* ---------- franja central (texto impreso) ---------- */
+.mid { position: relative; z-index: 1; height: 96px; width: 100%; flex: none; }
 
 /* ---------- manos del jugador ---------- */
 .hands { display: flex; justify-content: center; gap: clamp(10px, 3vw, 34px); flex-wrap: wrap; width: 100%; min-height: calc(var(--ch) + 48px); }
@@ -150,11 +135,9 @@ header { display: flex; align-items: center; gap: 12px; }
 .hands.multi.over .hand { opacity: 1; }
 .hinfo { display: flex; align-items: center; gap: 6px; min-height: 26px; }
 .hbet { font: 700 13px Nunito, sans-serif; color: var(--gold); background: rgba(0,0,0,.35); padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
-.res { position: absolute; left: 50%; top: calc(8px + var(--ch) * .42); transform: translate(-50%, -50%); z-index: 5; font: 700 15px Fredoka, sans-serif; padding: 5px 13px; border-radius: 16px; white-space: nowrap; background: #fff; animation: pop .4s cubic-bezier(.3,1.6,.5,1); filter: drop-shadow(0 5px 8px rgba(0,0,0,.4)); isolation: isolate; }
-.res::before, .res::after { content: ""; position: absolute; background: #fff; border-radius: 50%; z-index: -1; }
-.res::before { width: 20px; height: 20px; top: -8px; left: 8px; }
-.res::after { width: 15px; height: 15px; top: -6px; right: 10px; }
-.res.win { color: #13874a; } .res.lose { color: #c42a40; } .res.push { color: #4b5853; } .res.bj { color: #b07800; }
+.res { position: absolute; left: 50%; top: calc(8px + var(--ch) * .42); transform: translate(-50%, -50%); z-index: 5; font: 700 15px Fredoka, sans-serif; padding: 4px 12px; border-radius: 10px; white-space: nowrap; animation: pop .4s cubic-bezier(.3,1.6,.5,1); box-shadow: 0 6px 16px rgba(0,0,0,.45); }
+@keyframes pop { from { transform: translate(-50%, -50%) scale(.6); opacity: 0; } }
+.res.win { background: var(--win); color: #03200f; } .res.lose { background: var(--lose); color: #2a0610; } .res.push { background: var(--push); color: #1b2320; } .res.bj { background: var(--bj); color: #2c1d00; }
 
 /* ---------- círculo de apuesta ---------- */
 .betspot { position: relative; width: 100px; height: 100px; border-radius: 50%; border: 2px solid rgba(233,196,106,.55); box-shadow: inset 0 0 0 5px transparent, inset 0 0 0 6px rgba(233,196,106,.25); display: grid; place-items: center; margin: 2px 0 22px; transition: border-color .2s; cursor: pointer; background: rgba(0,0,0,.1); flex: none; }
@@ -307,16 +290,9 @@ dialog::backdrop { background: rgba(0,0,0,.6); }
   .discard { top: 10px; left: 12px; }
   .shoe { top: 10px; right: 14px; }
   .dealer { margin-top: 4px; gap: 4px; }
-  .mid { height: 84px; }
+  .mid { height: 56px; }
   .hands { min-height: calc(var(--ch) + 40px); }
   .controls { min-height: 0; }
-  .cloud { padding: 8px 16px 9px; border-radius: 24px; }
-  .pf.a { width: 34px; height: 34px; top: -12px; } .pf.b { width: 46px; height: 46px; top: -18px; } .pf.c { width: 30px; height: 30px; top: -9px; }
-  .pf.d, .pf.e { display: none; }
-  .tl.t1 { top: -28px; width: 12px; height: 12px; } .tl.t2 { top: -38px; width: 7px; height: 7px; }
-  .ctext b { font-size: 17px; }
-  .ctext small { font-size: 12.5px; }
-  .ctext .note { font-size: 12px; margin-top: 5px; }
   .hands.multi { gap: 6px; }
   .hands.multi .hand { padding: 6px 4px 4px; }
   .hands[data-n="4"] { --cw: 10.8vw; --ch: calc(10.8vw * 1.4); }
@@ -373,7 +349,7 @@ dialog::backdrop { background: rgba(0,0,0,.6); }
             <div class="cards" id="dcards"></div>
           </section>
 
-          <div class="mid" id="mid"><div class="cloud" id="cloud" role="status" aria-live="polite" hidden></div></div>
+          <div class="mid" id="mid"></div>
 
           <section class="zone" aria-label="Tus manos">
             <div class="hands" id="hands"></div>
@@ -395,7 +371,7 @@ dialog::backdrop { background: rgba(0,0,0,.6); }
           </div>
         </div>
         <div id="cIns" class="row" hidden>
-          <button class="btn dbl" id="bInsY" type="button">Seguro <kbd id="insAmt">S</kbd></button>
+          <button class="btn dbl" id="bInsY" type="button"><span>Seguro · <span id="insAmt"></span></span><kbd>S</kbd></button>
           <button class="btn" id="bInsN" type="button">Sin seguro <kbd>N</kbd></button>
         </div>
         <div id="cPlay" class="col" hidden>
@@ -450,7 +426,6 @@ dialog::backdrop { background: rgba(0,0,0,.6); }
   </div>
   <h3>Juego</h3>
   <div>
-    <label class="opt"><span>Entrenador<small>Te avisa cuando una jugada se aparta de la estrategia básica.</small></span><input type="checkbox" id="oCoach"></label>
     <label class="opt"><span>Reparto rápido<small>Animaciones más cortas.</small></span><input type="checkbox" id="oFast"></label>
     <label class="opt"><span>Sonido</span><input type="checkbox" id="oSound"></label>
   </div>
@@ -502,7 +477,6 @@ const AMOUNTS = [100, 500, 1000, 5000, 10000, 50000];
 const AMT_COL = { 100: '#23232b', 500: '#6a3fc9', 1000: '#d89a1c', 5000: '#0e7c86', 10000: '#c62f3c', 50000: '#8f1d4b' };
 const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
 const SUITS = ['♠', '♥', '♦', '♣'];
-const ACT_NAME = { H: 'Pedir', S: 'Plantarse', D: 'Doblar', P: 'Dividir', R: 'Rendirse' };
 const KEY = 'ns_blackjack_v2';
 const $ = (s) => document.querySelector(s);
 const fmt = (n) => (Math.round(n * 100) / 100).toLocaleString('es-ES', { maximumFractionDigits: 2, useGrouping: 'always' });
@@ -512,7 +486,7 @@ const signed = (n, d = 0) => (n > 0 ? '+' : n < 0 ? '−' : '') + (d ? Math.abs(
 // ---------- guardado ----------
 const blankStats = () => ({ hands: 0, won: 0, lost: 0, push: 0, bj: 0, net: 0, best: 0, streak: 0, bestStreak: 0, biggest: 0, sOk: 0, sAll: 0 });
 const blankSess = (start) => ({ ...blankStats(), start, best: start, hist: [start] });
-let S = { bank: null, lastBet: 25, stats: blankStats(), sess: null, opts: { coach: true, sound: true, fast: false, cCount: false, cChart: false, cStats: false, felt: 'verde' } };
+let S = { bank: null, lastBet: 25, stats: blankStats(), sess: null, opts: { sound: true, fast: false, cCount: false, cChart: false, cStats: false, felt: 'verde' } };
 try {
   const raw = JSON.parse(localStorage.getItem(KEY));
   if (raw && raw.opts) S = { ...S, ...raw, stats: { ...blankStats(), ...raw.stats }, opts: { ...S.opts, ...raw.opts } };
@@ -526,7 +500,6 @@ let phase = 'bet';         // bet | deal | insurance | play | dealer | done
 let busy = false, playing = false;
 let bank = 0, bet = 0;
 let hands = [], active = 0, dealer = [], insurance = 0;
-let msg = { t: '', s: '', cls: '' }, note = '';
 
 // ---------- cartas ----------
 const cval = (c) => (c.r === 'A' ? 11 : c.r.length === 2 || 'JQK'.includes(c.r) ? 10 : +c.r);
@@ -652,27 +625,6 @@ function bankDelta(n) {
   const d = document.createElement('span'); d.className = 'delta ' + (n > 0 ? 'pos' : 'neg'); d.textContent = signed(n);
   $('#bankBox').appendChild(d); setTimeout(() => d.remove(), 1700);
 }
-
-// ---------- nube de mensajes ----------
-let cloudHTML = '';
-function say(t, s = '', cls = '') { msg = { t, s, cls }; showCloud(); }
-function setNote(n) { note = n; showCloud(); }
-function showCloud() {
-  const c = $('#cloud');
-  if (!msg.t && !note) { c.hidden = true; cloudHTML = ''; return; }
-  const html = '<i class="pf a"></i><i class="pf b"></i><i class="pf c"></i><i class="pf d"></i><i class="pf e"></i><i class="tl t1"></i><i class="tl t2"></i>' +
-    `<div class="ctext">${msg.t ? `<b>${msg.t}</b>` : ''}${msg.s ? `<small>${msg.s}</small>` : ''}${note ? `<span class="note">${note}</span>` : ''}</div>`;
-  c.className = 'cloud' + (msg.cls ? ' ' + msg.cls : '');
-  c.hidden = false;
-  if (html !== cloudHTML) { cloudHTML = html; c.innerHTML = html; c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; }
-}
-const handLabel = (cards) => { const { t, soft } = total(cards); return soft && t < 21 ? `${t - 10} o ${t}` : String(t); };
-function sayTurn(sub = '') {
-  const h = hands[active];
-  const pre = hands.length > 1 ? `Mano ${active + 1} de ${hands.length}: ` : 'Tienes ';
-  say(pre + handLabel(h.cards) + '. ¿Qué haces?', sub || `La banca enseña ${dealer[0].r === 'A' ? 'un As' : 'un ' + dealer[0].r}`);
-}
-const sayBet = () => say('Haz tu apuesta', 'Toca las fichas y pulsa Repartir');
 
 // ---------- pintado de cartas ----------
 const els = new Map();
@@ -912,7 +864,7 @@ function render() {
   show('#bMax', !broke && bet !== maxBet());
   show('#bDeal', !broke && bet >= MIN_BET && bet <= bank);
   show('#bBroke', broke);
-  $('#insAmt').textContent = 'S · ' + fmt((hands[0] ? hands[0].bet : bet) / 2);
+  $('#insAmt').textContent = fmt((hands[0] ? hands[0].bet : bet) / 2);
   show('#bInsY', !!hands[0] && bank >= hands[0].bet / 2);
   show('#bInsN', true);
   const can = canFor(hands[active]);
@@ -954,16 +906,13 @@ async function clearTable() {
 }
 async function deal() {
   if (busy || !(phase === 'bet' || phase === 'done') || bet < MIN_BET || bet > bank) return;
-  busy = true; audio(); note = '';
-  say('');
+  busy = true; audio();
   await clearTable();
   if (shoe.length <= cut) {
-    say('Barajo el sabot…', 'Ha salido la carta de corte');
     $('#shoe').classList.add('shuffling'); sfx('shuffle');
     buildShoe(); render();
     await wait(1500);
     $('#shoe').classList.remove('shuffling');
-    say('');
   }
   S.lastBet = bet;
   bank -= bet;
@@ -977,7 +926,6 @@ async function deal() {
   if (dealer[0].r === 'A') {
     phase = 'insurance';
     busy = false;
-    say('¿Quieres seguro?', isBJ(hands[0]) ? 'Tienes blackjack: con seguro cobras 1 a 1 pase lo que pase.' : `Enseño un As. El seguro cuesta ${fmt(hands[0].bet / 2)} y paga 2 a 1.`);
     render();
     return;
   }
@@ -989,7 +937,6 @@ async function takeInsurance(yes) {
   busy = true;
   const good = trueCount() >= 3;
   track(yes === good);
-  if (yes !== good && S.opts.coach) note = yes ? 'Entrenador: <b>no cojas el seguro</b>; solo compensa con cuenta real de +3 o más.' : 'Entrenador: con cuenta real de +3 o más, <b>el seguro compensa</b>.';
   if (yes) { insurance = hands[0].bet / 2; bank -= insurance; sfx('chip'); }
   phase = 'deal';
   render();
@@ -999,12 +946,13 @@ async function afterInsurance() {
   const up = dealer[0], hole = dealer[1], h = hands[0];
   const peek = cval(up) >= 10;
   const dealerBJ = peek && cval(up) + cval(hole) === 21;
-  if (peek) { say('Miro si tengo blackjack…'); render(); await wait(700); }
+  if (peek) await wait(500);
   if (dealerBJ) {
     await reveal();
     if (insurance) bank += insurance * 3;
     if (isBJ(h)) settleHand(h, h.bet, 'push', 'Los dos tenemos blackjack');
     else settleHand(h, 0, 'lose', 'Tengo blackjack');
+    if (insurance) h.res.text += ` · seguro +${fmt(insurance * 2)}`;
     return finish();
   }
   if (isBJ(h)) {
@@ -1014,24 +962,22 @@ async function afterInsurance() {
   }
   phase = 'play';
   busy = false;
-  sayTurn(insurance ? 'No tengo blackjack: pierdes el seguro.' : '');
   render();
 }
 async function reveal() {
   const hole = dealer[1];
   if (hole && hole.down) { hole.down = false; see(hole); sfx('flip'); render(); await wait(520); }
 }
-function coach(action) {
+function trackPlay(action) {
   const h = hands[active], best = advise(h, dealer[0], canFor(h));
   track(best === action);
-  note = best !== action && S.opts.coach ? `Entrenador: la estrategia básica decía <b>${ACT_NAME[best].toLowerCase()}</b>.` : '';
 }
 async function act(a) {
   if (busy || phase !== 'play') return;
   const h = hands[active], can = canFor(h);
   if (!can[a]) return;
   busy = true;
-  coach(a);
+  trackPlay(a);
   render();
   if (a === 'H') {
     await draw(h.cards);
@@ -1067,7 +1013,7 @@ async function advance() {
       await draw(h.cards);
       if (h.splitAces || total(h.cards).t === 21) h.done = true;
     }
-    if (!h.done) { busy = false; sayTurn(); render(); return; }
+    if (!h.done) { busy = false; render(); return; }
     if (active < hands.length - 1) { active++; render(); await wait(250); continue; }
     break;
   }
@@ -1076,7 +1022,6 @@ async function advance() {
 async function dealerTurn() {
   phase = 'dealer';
   const live = hands.filter((h) => !h.busted && !h.surrendered);
-  say(live.length ? 'Me toca' : 'Descubro mi carta');
   render();
   await reveal();
   if (live.length) while (total(dealer).t < 17) { await draw(dealer); await wait(120); }
@@ -1114,17 +1059,6 @@ function finish() {
   const insWon = insurance && dealer.length === 2 && total(dealer).t === 21 ? insurance * 3 : 0;
   const net = hands.reduce((s, h) => s + h.payout, 0) + insWon - staked;
   const anyBJ = hands.some((h) => h.res && h.res.cls === 'bj');
-  const cls = net > 0 ? 'win' : net < 0 ? 'lose' : 'push';
-  if (hands.length === 1) {
-    const r = hands[0].res;
-    const head = r.cls === 'bj' ? `¡Blackjack! Cobras ${fmt(net)}` : net > 0 ? `¡Ganas ${fmt(net)}!` : net < 0 ? `Pierdes ${fmt(-net)}` : insurance ? 'El seguro te cubre' : 'Empate';
-    say(head, r.label, anyBJ ? 'bj' : cls);
-  } else {
-    const w = hands.filter((h) => h.res.cls === 'win').length, l = hands.filter((h) => h.res.cls === 'lose').length, p = hands.length - w - l;
-    const d = total(dealer).t;
-    say(net > 0 ? `¡Ganas ${fmt(net)} en total!` : net < 0 ? `Pierdes ${fmt(-net)} en total` : 'Ronda empatada',
-      [w && `${w} ganada${w > 1 ? 's' : ''}`, l && `${l} perdida${l > 1 ? 's' : ''}`, p && `${p} empate${p > 1 ? 's' : ''}`].filter(Boolean).join(' · ') + (d > 21 ? ` · me paso con ${d}` : ` · yo tengo ${d}`), cls);
-  }
   sfx(anyBJ ? 'bj' : net > 0 ? 'win' : net < 0 ? 'lose' : 'push');
   bankDelta(net);
   S.bank = bank;
@@ -1134,7 +1068,6 @@ function finish() {
   bet = Math.min(S.lastBet, maxBet());
   save();
   busy = false;
-  if (maxBet() < MIN_BET) say('Te has quedado sin fichas', 'Empieza una partida nueva desde el menú.', 'lose');
   render();
 }
 
@@ -1143,7 +1076,7 @@ async function betChange(nb) {
   if (busy || !(phase === 'bet' || phase === 'done')) return;
   nb = Math.max(0, Math.min(Math.round(nb / MIN_BET) * MIN_BET, maxBet()));
   if (nb === bet && phase === 'bet') return;
-  if (phase === 'done') { phase = 'bet'; busy = true; note = ''; await clearTable(); busy = false; sayBet(); }
+  if (phase === 'done') { phase = 'bet'; busy = true; await clearTable(); busy = false; }
   if (nb > bet) sfx('chip');
   bet = nb;
   render();
@@ -1164,8 +1097,6 @@ function hint() {
   if (busy || phase !== 'play') return;
   const h = hands[active], best = advise(h, dealer[0], canFor(h));
   document.querySelectorAll('#cPlay [data-a]').forEach((b) => b.classList.toggle('hint-on', b.dataset.a === best));
-  const { t, soft } = total(h.cards);
-  setNote(`Consejo: con ${soft && t < 21 ? 'blando ' : ''}${t} contra ${dealer[0].r}, <b>${ACT_NAME[best].toLowerCase()}</b>.`);
 }
 $('#bHint').addEventListener('click', hint);
 
@@ -1204,22 +1135,22 @@ function openMenu() { if (busy) return; renderMenu(); $('#menu').hidden = false;
 function closeMenu() { $('#menu').hidden = true; drawPrint(); render(); }
 $('#bMenu').addEventListener('click', openMenu);
 $('#bCont').addEventListener('click', () => {
-  if (!playing) { playing = true; bank = S.bank; bet = Math.min(S.lastBet, maxBet()); phase = 'bet'; buildShoe(); sayBet(); }
+  if (!playing) { playing = true; bank = S.bank; bet = Math.min(S.lastBet, maxBet()); phase = 'bet'; buildShoe(); }
   closeMenu();
 });
 $('#bStart').addEventListener('click', () => {
   if ($('#bStart').disabled) return;
   wipe();
   const amt = Math.floor(selAmt);
-  playing = true; phase = 'bet'; busy = false; note = '';
+  playing = true; phase = 'bet'; busy = false;
   bank = amt; S.bank = amt; S.sess = blankSess(amt); S.lastBet = defBet(amt); bet = S.lastBet;
   S.stats.best = Math.max(S.stats.best, amt);
-  buildShoe(); save(); sayBet(); closeMenu();
+  buildShoe(); save(); closeMenu();
 });
 
 // ---------- ajustes, estadísticas, ayuda ----------
 function applyFelt() { document.documentElement.dataset.felt = S.opts.felt; document.querySelectorAll('#felts button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.f === S.opts.felt))); }
-const OPTS = { oCount: 'cCount', oChart: 'cChart', oStats: 'cStats', oCoach: 'coach', oFast: 'fast', oSound: 'sound' };
+const OPTS = { oCount: 'cCount', oChart: 'cChart', oStats: 'cStats', oFast: 'fast', oSound: 'sound' };
 const CARD_OPTS = ['cCount', 'cChart', 'cStats'];
 function openSet() { for (const [id, k] of Object.entries(OPTS)) $('#' + id).checked = !!S.opts[k]; applyFelt(); $('#dSet').showModal(); }
 for (const [id, k] of Object.entries(OPTS)) $('#' + id).addEventListener('change', (e) => { S.opts[k] = e.target.checked; save(); if (CARD_OPTS.includes(k)) buildCards(); render(); });
