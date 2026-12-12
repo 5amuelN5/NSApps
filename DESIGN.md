@@ -61,8 +61,9 @@ Las acciones usan `--ink` y no hay un color primario aparte. Todo el texto cumpl
 
 ## Fotos
 
-- Las fotos son de Unsplash, de unos 2000px de ancho, en `photos/`. Hay una por portada y por sección y se declaran en `assets/photos.js` con `src`, `alt`, autor y enlaces.
-- El crédito «Foto: Autor en Unsplash» va siempre en la esquina inferior.
+- Las fotos son de Unsplash y están en `photos/`, en WebP y en dos anchos: `-2000.webp` para pantallas grandes y `-1100.webp` para el móvil (con `srcset`). Hay una para la portada y una por sección: ciudad de noche, plano con lápiz, caballos de ajedrez y biblioteca.
+- Se declaran en `assets/photos.js` con `src` (sin extensión), `alt` y `pos` (encuadre con `object-position`). Si se sabe el autor, se añaden `by` y `page`.
+- El crédito va en la esquina inferior: «Foto: Autor en Unsplash», o «Foto: Unsplash» si no hay autor.
 - Encima de cada foto van, en este orden:
   - un velo degradado hacia `--bg`;
   - en las secciones, un tinte del color de la sección;

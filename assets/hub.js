@@ -108,11 +108,11 @@ function footer() {
 /* foto de cabecera con velo, grano y retícula viva */
 function backdrop(key, { tint = false } = {}) {
   const p = PHOTOS[key];
-  return `${p ? `<div class="photo reveal"><img src="${p.src}" alt="" fetchpriority="high" decoding="async"></div>` : '<div class="photo"></div>'}
+  return `${p ? `<div class="photo reveal"><img src="${p.src}-2000.webp" srcset="${p.src}-1100.webp 1100w, ${p.src}-2000.webp 2000w" sizes="100vw" alt="" fetchpriority="high" decoding="async"${p.pos ? ` style="object-position:${p.pos}"` : ''}></div>` : '<div class="photo"></div>'}
     ${tint ? '<div class="tint" aria-hidden="true"></div>' : ''}
     <div class="veil" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>
     <canvas class="field" aria-hidden="true"></canvas>
-    ${p ? `<p class="credit">Foto: <a href="${esc(p.page)}" rel="noopener">${esc(p.by)}</a> en <a href="https://unsplash.com/" rel="noopener">Unsplash</a></p>` : ''}`;
+    ${p ? `<p class="credit">Foto: ${p.by ? `<a href="${esc(p.page)}" rel="noopener">${esc(p.by)}</a> en ` : ''}<a href="https://unsplash.com/" rel="noopener">Unsplash</a></p>` : ''}`;
 }
 
 function card(i, { big = false, where = false } = {}) {
@@ -211,7 +211,7 @@ let detailP = null;
 const loadDetail = () => detailP || (detailP = new Promise((ok) => {
   if (window.NS_FACT_DETAIL) return ok(window.NS_FACT_DETAIL);
   const s = document.createElement('script');
-  s.src = '/assets/facts-detail.js?v=4'; s.onload = () => ok(window.NS_FACT_DETAIL || {}); s.onerror = () => ok({});
+  s.src = '/assets/facts-detail.js?v=5'; s.onload = () => ok(window.NS_FACT_DETAIL || {}); s.onerror = () => ok({});
   document.head.appendChild(s);
 }));
 async function renderStory() {
