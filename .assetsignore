@@ -8,6 +8,7 @@
 node_modules
 wrangler.jsonc
 README.md
+DESIGN.md
 src
 tools
 worker
