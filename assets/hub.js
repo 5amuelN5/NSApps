@@ -54,14 +54,16 @@ const CATALOG = [
     desc: 'Une fichas iguales hasta llegar a 2048 y entrena a un bot que aprende a jugar solo.',
     tags: ['Puzle', 'IA'] },
 
-  { id: 'direccion-de-proyectos', path: 'apuntes/direccion-de-proyectos', sec: 'apuntes', name: 'Dirección de Proyectos', date: '2026-12-12', soon: true,
-    icon: 'gantt', g1: '#2fd49a', g2: '#4f8cff', label: 'Asignatura',
-    desc: 'Planificación, alcance, plazos, costes y riesgos: los apuntes de la asignatura en una guía interactiva.',
-    tags: ['Gestión', 'CUNEF'] },
-  { id: 'sostenibilidad', path: 'apuntes/sostenibilidad', sec: 'apuntes', name: 'Sostenibilidad', date: '2026-12-11', soon: true,
-    icon: 'leaf', g1: '#2fd49a', g2: '#a3e635', label: 'Asignatura',
-    desc: 'Los conceptos clave de la asignatura de Sostenibilidad, organizados para estudiar y repasar.',
-    tags: ['ESG', 'CUNEF'] },
+  { id: 'sostenibilidad', path: 'apuntes/sostenibilidad', sec: 'apuntes', name: 'Sostenibilidad', date: '2026-12-12', cover: '/covers/sostenibilidad.jpg',
+    icon: 'leaf', label: 'Examen final',
+    desc: 'Preparador del final de Sostenibilidad y Economía Circular: 8 temas explicados, 493 preguntas de test, simulacros, 4 casos y 229 conceptos.',
+    long: 'Todo lo necesario para el examen final en un sitio: el temario explicado con los ejemplos de clase, simulacros con el formato real, tests a medida por tema y dificultad, los 4 casos resueltos y un diccionario de conceptos. Guarda tu progreso en el navegador.',
+    tags: ['Temario', 'Tests', 'CUNEF'] },
+  { id: 'direccion-de-proyectos', path: 'apuntes/direccion-de-proyectos', sec: 'apuntes', name: 'Dirección de Proyectos', date: '2026-12-11', cover: '/covers/direccion-de-proyectos.jpg',
+    icon: 'gantt', label: 'Simulador',
+    desc: 'Simulador de examen de Project Management en español e inglés: 30 preguntas de caso con explicación y un diccionario de 131 conceptos.',
+    long: 'Practica con preguntas tipo caso en modo práctica o examen, consulta las definiciones pulsando los términos resaltados, cambia entre español e inglés y revisa tu historial de intentos.',
+    tags: ['Simulador', 'Bilingüe', 'CUNEF'] },
 ];
 
 /* ---------- iconos ---------- */
