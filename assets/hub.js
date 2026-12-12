@@ -4,6 +4,7 @@
 
 const { FOLDERS, ITEMS } = window.NS_CATALOG;
 const FACTS = window.NS_FACTS || [];
+const PHOTOS = window.NS_PHOTOS || {};
 const here = document.body.dataset.folder || '';
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -20,14 +21,14 @@ const itemsUnder = (p) => ITEMS.filter((i) => !p || i.folder === p || i.folder.s
 const trail = (p) => { const out = []; let cur = p; while (cur) { if (F[cur]) out.unshift(F[cur]); cur = parentOf(cur); } return out; };
 const tone = (p) => { const t = F[topOf(p)] || {}; return `data-s="${topOf(p)}" style="--c:${t.color || 'var(--ink)'};--on:${t.on || '#fff'}"`; };
 const TOKEN = { herramientas: 'tools', juegos: 'games', apuntes: 'notes' };
-const textColor = (p) => `var(--${TOKEN[topOf(p)] || 'ink'}-d, ${(F[topOf(p)] || {}).color || 'var(--ink)'})`;
+const accentOf = (p) => `var(--${TOKEN[topOf(p)] || 'ink'}-d, ${(F[topOf(p)] || {}).color || 'var(--ink)'})`;
 
 const NOUN = { herramientas: ['herramienta', 'herramientas'], juegos: ['juego', 'juegos'], apuntes: ['apunte', 'apuntes'] };
 const VERB = { herramientas: 'Abrir', juegos: 'Jugar', apuntes: 'Estudiar' };
 const FEM = { herramientas: true };
+const nounOf = (p) => NOUN[topOf(p)] || ['elemento', 'elementos'];
 const allOf = (p) => `${FEM[topOf(p)] ? 'Todas las' : 'Todos los'} ${nounOf(p)[1]}`;
 const theOf = (p) => `${FEM[topOf(p)] ? 'Las' : 'Los'} ${nounOf(p)[1]}`;
-const nounOf = (p) => NOUN[topOf(p)] || ['elemento', 'elementos'];
 const plural = (n, [one, many]) => `${n} ${n === 1 ? one : many}`;
 function summary(p) {
   const subs = subfolders(p).length, n = itemsUnder(p).length;
@@ -50,7 +51,6 @@ const href = (u) => {
   return `https://www.nunezsouto.com${u}`;
 };
 const urlOf = (p) => href(p ? `/${p}/` : '/');
-const hostOf = (p) => (p ? `${topOf(p)}.nunezsouto.com` : 'www.nunezsouto.com');
 
 /* ---------- utilidades ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -63,6 +63,7 @@ const ICON = {
   close: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
   arrow: svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),
   left: svg('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
+  down: svg('<path d="m6 9 6 6 6-6"/>'),
   shuffle: svg('<path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/>'),
   sun: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', 'sun'),
   moon: svg('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', 'moon'),
@@ -86,21 +87,32 @@ function header() {
       `<a href="${urlOf(f.path)}" ${tone(f.path)} ${topOf(here) === f.path ? 'aria-current="page"' : ''}><span class="dot"></span>${esc(f.name)}</a>`).join('')}</nav>
     <div class="tools">
       <button class="search-btn" type="button" data-search aria-label="Buscar">${ICON.search}<span class="lbl">Buscar…</span><kbd>${isMac ? '⌘' : 'Ctrl'} K</kbd></button>
-      <button class="icon-btn theme-btn" type="button" id="themeBtn" aria-label="Cambiar entre tema claro y oscuro">${ICON.moon}${ICON.sun}</button>
+      <button class="icon-btn theme-btn" type="button" id="themeBtn" aria-label="Cambiar entre tema oscuro y claro">${ICON.sun}${ICON.moon}</button>
       <button class="icon-btn menu-btn" type="button" id="menuBtn" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav">${ICON.menu}</button>
     </div>
   </div></header>`;
 }
 
 function footer() {
-  const word = [...'Núñez Souto'].map((ch) => (ch === ' ' ? '<span class="sp"></span>' : `<span>${ch}</span>`)).join('');
+  const word = (w, cls = '') => [...w].map((ch) => `<span${cls ? ` class="${cls}"` : ''}>${ch}</span>`).join('');
   return `<footer class="foot"><div class="container">
-    <div class="wordmark" aria-hidden="true" translate="no">${word}</div>
+    <p class="foot-lead">Gracias por pasarte por aquí.</p>
+    <div class="wordmark" aria-hidden="true" translate="no">${word('Núñez')}<span class="sp"></span>${word('Souto', 'it')}</div>
     <div class="foot-row">
       <span>© ${new Date().getFullYear()} Núñez Souto</span>
       <nav aria-label="Pie">${TOPS.map((f) => `<a href="${urlOf(f.path)}">${esc(f.name)}</a>`).join('')}<a href="https://github.com/5amuelN5/NSApps" rel="noopener">Código en GitHub</a></nav>
     </div>
   </div></footer>`;
+}
+
+/* foto de cabecera con velo, grano y retícula viva */
+function backdrop(key, { tint = false } = {}) {
+  const p = PHOTOS[key];
+  return `${p ? `<div class="photo reveal"><img src="${p.src}" alt="" fetchpriority="high" decoding="async"></div>` : '<div class="photo"></div>'}
+    ${tint ? '<div class="tint" aria-hidden="true"></div>' : ''}
+    <div class="veil" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>
+    <canvas class="field" aria-hidden="true"></canvas>
+    ${p ? `<p class="credit">Foto: <a href="${esc(p.page)}" rel="noopener">${esc(p.by)}</a> en <a href="https://unsplash.com/" rel="noopener">Unsplash</a></p>` : ''}`;
 }
 
 function card(i, { big = false, where = false } = {}) {
@@ -110,22 +122,21 @@ function card(i, { big = false, where = false } = {}) {
     ${isNew(i.date) ? '<span class="badge-new">Nuevo</span>' : ''}
     <span class="card-media"><img src="${i.cover}" alt="" width="960" height="720" loading="lazy" decoding="async"></span>
     <span class="card-body">
-      <span class="card-meta mono"><span class="dot"></span><span>${esc(i.kind)} · <time datetime="${i.date}">${fmtDate(i.date)}</time></span></span>
+      <span class="card-meta"><span class="dot"></span><span>${esc(i.kind)} · <time datetime="${i.date}">${fmtDate(i.date)}</time></span></span>
       <span class="card-title">${esc(i.name)}</span>
       ${place ? `<span class="card-where">${esc(place)}</span>` : ''}
       <span class="card-desc">${esc(i.desc)}</span>
-      <span class="card-go mono">${VERB[top] || 'Abrir'} ${ICON.arrow}</span>
+      <span class="card-go">${VERB[top] || 'Abrir'} ${ICON.arrow}</span>
     </span>
   </a>`;
 }
 
 function folderRow(f, n, small = false) {
   const covers = itemsUnder(f.path).slice(0, 3).map((i) => i.cover);
-  return `<li class="rv" style="--d:${n * 0.06}s"><a class="row${small ? ' sm' : ''}" href="${urlOf(f.path)}" ${tone(f.path)} data-peek="${covers.join('|')}">
-    <span class="row-n mono">${String(n + 1).padStart(2, '0')}</span>
+  return `<li class="rv" style="--d:${n * 0.07}s"><a class="row${small ? ' sm' : ''}" href="${urlOf(f.path)}" ${tone(f.path)} data-peek="${covers.join('|')}">
     <span class="row-name"><span class="dot"></span>${esc(f.name)}</span>
     <span class="row-desc">${esc(f.desc || '')}</span>
-    <span class="row-count mono">${summary(f.path)}</span>
+    <span class="row-count">${summary(f.path)}</span>
     <span class="row-go">${ICON.arrow}</span>
     ${covers.length ? `<span class="row-thumbs" aria-hidden="true">${covers.map((c) => `<img src="${c}" alt="" loading="lazy">`).join('')}</span>` : ''}
   </a></li>`;
@@ -137,44 +148,43 @@ function home() {
   const hello = h >= 6 && h < 13 ? 'Buenos días' : h >= 13 && h < 21 ? 'Buenas tardes' : 'Buenas noches';
   const words = TOPS.map((f) => f.name.toLowerCase());
   const recent = [...ITEMS].sort(byNew);
-  return `<section class="hero" aria-labelledby="h1">
-    <canvas class="field" aria-hidden="true"></canvas>
+  return `<section class="hero hero-home" aria-labelledby="h1">
+    ${backdrop('home')}
     <div class="hero-in container">
-      <div>
-        <p class="kicker mono"><span class="live"></span>${hello} · Los Núñez Souto</p>
-        <h1 class="display" id="h1"><span class="sr">Hacemos ${words.join(', ')} para el navegador.</span><span aria-hidden="true">Hacemos<br><span class="rot" id="rot"><span class="w">${words[0]}</span></span><span class="soft">para el navegador.</span></span></h1>
-        <p class="lead">Herramientas, juegos y apuntes hechos por los Núñez Souto. Todo se abre en el navegador, sin instalar nada.</p>
-        <div class="counts">${TOPS.map((f) => { const n = itemsUnder(f.path).length; return `<a class="count" href="${urlOf(f.path)}" ${tone(f.path)}><span class="dot"></span><b>${n}</b> ${esc(nounOf(f.path)[n === 1 ? 0 : 1])} ${ICON.arrow}</a>`; }).join('')}</div>
-      </div>
-      ${factCard()}
+      <p class="kicker rise"><span class="live"></span>${hello}. Esto es lo que hacemos los Núñez Souto.</p>
+      <h1 class="display rise" id="h1" style="--d:.1s"><span class="sr">Hacemos ${words.join(', ')} que caben en una pestaña.</span><span aria-hidden="true">Hacemos <span class="rot" id="rot"><span class="w">${words[1] || words[0]}</span></span><br>que caben en una pestaña.</span></h1>
+      <p class="lead rise" style="--d:.2s">Juegos para echar una partida con amigos, herramientas que resuelven algo concreto y apuntes para preparar exámenes. Sin instalar nada: abres el enlace y funciona.</p>
+      <div class="counts rise" style="--d:.3s">${TOPS.map((f) => { const n = itemsUnder(f.path).length; return `<a class="count" href="${urlOf(f.path)}" ${tone(f.path)}><span class="dot"></span><b>${n}</b> ${esc(nounOf(f.path)[n === 1 ? 0 : 1])} ${ICON.arrow}</a>`; }).join('')}</div>
     </div>
+    ${headline()}
   </section>
+  <section class="story" id="story" aria-label="El dato, explicado"><div><div class="story-in container" id="storyIn"></div></div></section>
 
   <section class="block container" aria-labelledby="h-sec">
-    <div class="h-sec rv"><span class="mono">01</span><h2 id="h-sec">Secciones</h2></div>
+    <div class="h-sec rv"><h2 id="h-sec">Secciones</h2><p>Elige por dónde empezar.</p></div>
     <ol class="index">${TOPS.map((f, n) => folderRow(f, n)).join('')}</ol>
   </section>
 
   <section class="block container" aria-labelledby="h-new">
-    <div class="h-sec rv"><span class="mono">02</span><h2 id="h-new">Lo último</h2>
+    <div class="h-sec rv"><h2 id="h-new">Lo último</h2><p>Lo más reciente que hemos subido.</p>
       <div class="end"><button class="icon-btn" type="button" data-rail="-1" aria-label="Anterior">${ICON.left}</button><button class="icon-btn" type="button" data-rail="1" aria-label="Siguiente">${ICON.arrow}</button></div></div>
     <div class="rail" id="rail" tabindex="0" role="region" aria-label="Lo último, desplazable con las flechas">${recent.map((i) => card(i, { where: true })).join('')}</div>
     <div class="rail-bar" aria-hidden="true"><i id="railBar"></i></div>
   </section>
 
   <section class="block container" aria-labelledby="h-people">
-    <div class="h-sec rv"><span class="mono">03</span><h2 id="h-people">Quiénes somos</h2></div>
+    <div class="h-sec rv"><h2 id="h-people">Quiénes somos</h2><p>Dos hermanos, dos páginas.</p></div>
     <div class="people">${['Samuel', 'Gabriel'].map((n, k) => `<div class="person rv" style="--d:${k * 0.08}s">
       <span class="initial" aria-hidden="true">${n[0]}</span>
-      <span class="mono">${n.toLowerCase()}.nunezsouto.com</span>
-      <span class="person-name">${n}</span>
+      <span class="label">${n.toLowerCase()}.nunezsouto.com</span>
+      <span class="person-name">${n} <em>Núñez</em></span>
       <span class="person-state"><span class="dot"></span>Página personal en preparación</span>
     </div>`).join('')}</div>
   </section>`;
 }
 
-/* ---------- dato curioso ---------- */
-const FACT_TONE = { Espacio: 'herramientas', 'Tecnología': 'herramientas', Juegos: 'juegos', Historia: 'juegos', Naturaleza: 'apuntes', Sostenibilidad: 'apuntes' };
+/* ---------- el dato curioso: titular que se despliega en una ficha ---------- */
+const FACT_TONE = { Espacio: 'herramientas', 'Tecnología': 'herramientas', Economía: 'herramientas', Juegos: 'juegos', Historia: 'juegos', Ciencia: 'juegos', Naturaleza: 'apuntes', Sostenibilidad: 'apuntes' };
 let factIdx = -1;
 function pickFact() {
   if (!FACTS.length) return -1;
@@ -183,32 +193,74 @@ function pickFact() {
   try { localStorage.setItem('ns_fact', i); } catch (e) { /* sin almacenamiento */ }
   return (factIdx = i);
 }
-function factInner(i) {
-  const d = FACTS[i];
-  const k = FACT_TONE[d.t];
-  return `<p class="note-topic" ${k ? tone(k) : ''}><span class="dot"></span>${esc(d.t)}</p><p class="note-text">${esc(d.f)}</p>`;
-}
-function factCard() {
+const factTitle = (d) => d.h || d.f;
+function headline() {
   const i = pickFact();
   if (i < 0) return '';
-  return `<aside class="note rv" aria-labelledby="fact-h">
-    <div class="note-top"><h2 class="mono" id="fact-h">¿Sabías que…?</h2><span class="mono" id="factN">${i + 1} / ${FACTS.length}</span></div>
-    <div class="note-body" id="factBody" aria-live="polite">${factInner(i)}</div>
-    <div class="note-foot"><button class="btn-quiet" type="button" id="factNext">${ICON.shuffle} Otro dato</button><span class="progress" id="factSeen" aria-hidden="true"></span></div>
-  </aside>`;
+  const d = FACTS[i];
+  return `<div class="headline rise" style="--d:.45s"><div class="headline-in container">
+    <span class="headline-tag" id="factTag" ${FACT_TONE[d.t] ? tone(FACT_TONE[d.t]) : ''}><span class="dot"></span>¿Sabías que…? · ${esc(d.t)}</span>
+    <button class="headline-btn" type="button" id="factBtn" aria-expanded="false" aria-controls="story">
+      <span class="headline-h" id="factH">${esc(factTitle(d))}</span>
+      <span class="headline-more">Descúbrelo ${ICON.down}</span>
+    </button>
+    <button class="headline-next" type="button" id="factNext">${ICON.shuffle} Otro dato</button>
+  </div></div>`;
+}
+let detailP = null;
+const loadDetail = () => detailP || (detailP = new Promise((ok) => {
+  if (window.NS_FACT_DETAIL) return ok(window.NS_FACT_DETAIL);
+  const s = document.createElement('script');
+  s.src = '/assets/facts-detail.js?v=3'; s.onload = () => ok(window.NS_FACT_DETAIL || {}); s.onerror = () => ok({});
+  document.head.appendChild(s);
+}));
+async function renderStory() {
+  const d = FACTS[factIdx], k = FACT_TONE[d.t];
+  const all = await loadDetail();
+  const x = (all[d.id] || {});
+  const paras = (x.intro || '').split(/\n\n+/).filter(Boolean);
+  const accent = k ? accentOf(k) : 'var(--ink)';
+  $('#story').style.setProperty('--rc', accent);
+  $('#storyIn').innerHTML = `<div>
+      <div class="story-top"><span class="headline-tag" ${k ? tone(k) : ''}><span class="dot"></span>${esc(d.t)}</span>
+        <button class="close-btn" type="button" id="storyClose">${ICON.close} Cerrar</button></div>
+      <h2 class="story-h" tabindex="-1" id="storyH">${esc(factTitle(d))}</h2>
+      <p class="story-f">${esc(d.f)}</p>
+      ${paras.length ? `<div class="story-body">${paras.map((p) => `<p>${esc(p)}</p>`).join('')}</div>` : ''}
+      ${x.nums && x.nums.length ? `<div class="story-nums">${x.nums.map((n) => `<div class="num"><b>${esc(n.v)}<small>${esc(n.u || '')}</small></b><span>${esc(n.l)}</span></div>`).join('')}</div>` : ''}
+      ${x.ex && x.ex.length ? `<ol class="story-ex">${x.ex.map((e, n) => `<li data-n="${n + 1}">${esc(e)}</li>`).join('')}</ol>` : ''}
+      ${x.src ? `<p class="story-src">Fuente: ${esc(x.src)}</p>` : ''}
+    </div>
+    ${x.viz ? `<figure class="story-viz"><div class="frame viz">${x.viz}</div>${x.cap ? `<figcaption>${esc(x.cap)}</figcaption>` : ''}</figure>` : ''}`;
+  $('#storyClose').addEventListener('click', () => toggleStory(false));
+}
+function toggleStory(open) {
+  const story = $('#story'), btn = $('#factBtn');
+  btn.setAttribute('aria-expanded', String(open));
+  if (open) {
+    renderStory().then(() => {
+      story.classList.add('open');
+      setTimeout(() => { story.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); $('#storyH')?.focus({ preventScroll: true }); }, 250);
+    });
+  } else {
+    story.classList.remove('open');
+    btn.focus({ preventScroll: true });
+    $('.headline').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+  }
 }
 function bindFact() {
-  const btn = $('#factNext'); if (!btn) return;
-  const seen = new Set([factIdx]);
-  const dots = () => { $('#factSeen').innerHTML = Array.from({ length: 5 }, (_, k) => `<i class="${k < Math.min(seen.size, 5) ? 'on' : ''}"></i>`).join(''); };
-  dots();
-  btn.addEventListener('click', () => {
-    const body = $('#factBody');
-    const i = pickFact(); seen.add(i);
-    body.classList.remove('swap'); void body.offsetWidth; body.classList.add('swap');
-    body.innerHTML = factInner(i);
-    $('#factN').textContent = `${i + 1} / ${FACTS.length}`;
-    dots();
+  const btn = $('#factBtn'); if (!btn) return;
+  btn.addEventListener('click', () => toggleStory(btn.getAttribute('aria-expanded') !== 'true'));
+  btn.addEventListener('pointerenter', loadDetail, { once: true });
+  $('#factNext').addEventListener('click', () => {
+    const d = FACTS[pickFact()], k = FACT_TONE[d.t];
+    const h = $('#factH'), tag = $('#factTag');
+    h.classList.remove('headline-swap'); void h.offsetWidth; h.classList.add('headline-swap');
+    h.textContent = factTitle(d);
+    tag.innerHTML = `<span class="dot"></span>¿Sabías que…? · ${esc(d.t)}`;
+    const t = k ? F[k] : null;
+    tag.style.setProperty('--c', t ? t.color : 'var(--ink)');
+    if (btn.getAttribute('aria-expanded') === 'true') renderStory();
   });
 }
 
@@ -217,11 +269,11 @@ const state = { kind: '', sort: 'new' };
 function sectionView(p) {
   const f = F[p];
   if (!f) {
-    return `<section class="hero s-hero" aria-labelledby="h1"><div class="hero-in container"><div>
-      <nav class="crumbs mono" aria-label="Ruta"><a href="${urlOf('')}">nunezsouto</a></nav>
+    return `<section class="hero hero-sec" aria-labelledby="h1">${backdrop('home')}<div class="hero-in container">
+      <nav class="crumbs" aria-label="Ruta"><a href="${urlOf('')}">nunezsouto</a></nav>
       <h1 class="display s-title" id="h1">No encontrada</h1>
       <p class="lead">Esta carpeta no existe. <a href="${urlOf('')}" style="text-decoration:underline">Vuelve al inicio</a> para ver todo el contenido.</p>
-    </div></div></section>`;
+    </div></section>`;
   }
   const t = trail(p);
   const all = itemsUnder(p);
@@ -229,27 +281,21 @@ function sectionView(p) {
   const crumbs = [`<a href="${urlOf('')}">nunezsouto</a>`, ...t.slice(0, -1).map((x) => `<a href="${urlOf(x.path)}">${esc(x.name.toLowerCase())}</a>`), `<span aria-current="page">${esc(f.name.toLowerCase())}</span>`]
     .join('<span class="sep" aria-hidden="true">/</span>');
   const last = all[0];
-  return `<section class="hero s-hero" ${tone(p)} aria-labelledby="h1">
-    <canvas class="field" aria-hidden="true"></canvas>
+  return `<section class="hero hero-sec" ${tone(p)} aria-labelledby="h1">
+    ${backdrop(topOf(p), { tint: true })}
     <div class="hero-in container">
-      <div>
-        <nav class="crumbs mono" aria-label="Ruta">${crumbs}</nav>
-        <h1 class="display s-title" id="h1"><span class="mark" aria-hidden="true"></span>${esc(f.name)}</h1>
-        <p class="lead">${esc(f.desc || '')}</p>
-      </div>
-      <div class="s-meta rv"><dl>
-        <div><dt>Contenido</dt><dd>${summary(p)}</dd></div>
-        ${last ? `<div><dt>Lo último</dt><dd>${esc(last.name)}</dd></div><div><dt>Actualizado</dt><dd>${fmtDate(last.date)}</dd></div>` : ''}
-        <div><dt>Dirección</dt><dd class="mono" style="font-size:11px">${hostOf(p)}</dd></div>
-      </dl></div>
+      <nav class="crumbs rise" aria-label="Ruta">${crumbs}</nav>
+      <h1 class="display s-title rise" id="h1" style="--d:.08s"><span class="mark" aria-hidden="true"></span>${esc(f.name)}</h1>
+      <p class="lead rise" style="--d:.16s">${esc(f.desc || '')}</p>
+      <div class="s-stats rise" style="--d:.24s"><span><b>${summary(p)}</b></span>${last ? `<span>Lo último: <b>${esc(last.name)}</b>, ${fmtDate(last.date)}</span>` : ''}</div>
     </div>
   </section>
   ${subs.length ? `<section class="block container" aria-labelledby="h-subs">
-    <div class="h-sec rv"><span class="mono">01</span><h2 id="h-subs">Carpetas</h2></div>
+    <div class="h-sec rv"><h2 id="h-subs">Carpetas</h2><p>${plural(subs.length, ['carpeta', 'carpetas'])}</p></div>
     <ol class="index">${subs.map((s, n) => folderRow(s, n, true)).join('')}</ol>
   </section>` : ''}
   <section class="block container" aria-labelledby="h-items">
-    <div class="h-sec rv"><span class="mono">${subs.length ? '02' : '01'}</span><h2 id="h-items">${subs.length ? 'Todo lo que hay dentro' : esc(allOf(p))}</h2></div>
+    <div class="h-sec rv"><h2 id="h-items">${subs.length ? 'Todo lo que hay dentro' : esc(allOf(p))}</h2></div>
     ${all.length ? toolbar(all) : ''}
     <div class="grid" id="grid"></div>
   </section>`;
@@ -288,16 +334,10 @@ function field() {
   const c = $('.field'); if (!c) return;
   const host = c.parentElement;
   const ctx = c.getContext('2d');
-  const GAP = 26, R = 160;
-  let w = 0, h = 0, pts = [], mx = -1e4, my = -1e4, tx = -1e4, ty = -1e4, raf = 0, visible = true, dotCol = '#ccc', accCol = '#000';
-  const readColors = () => {
-    const s = getComputedStyle(c);
-    dotCol = s.getPropertyValue('--line-2').trim() || '#ccc';
-    accCol = s.getPropertyValue('--rc').trim() || '#000';
-    // --rc puede ser var(...): se resuelve leyendo el color calculado de un elemento
-    const probe = document.createElement('i'); probe.style.color = accCol; probe.style.display = 'none'; host.appendChild(probe);
-    accCol = getComputedStyle(probe).color; probe.remove();
-  };
+  const GAP = 28, R = 170;
+  let w = 0, h = 0, pts = [], mx = -1e4, my = -1e4, tx = -1e4, ty = -1e4, raf = 0, visible = true, dotCol = '#888', accCol = '#fff';
+  const resolve = (v) => { const i = document.createElement('i'); i.style.color = v; i.style.display = 'none'; host.appendChild(i); const out = getComputedStyle(i).color; i.remove(); return out; };
+  const readColors = () => { const s = getComputedStyle(c); dotCol = resolve(s.getPropertyValue('--dot').trim() || '#888'); accCol = resolve(s.getPropertyValue('--rc').trim() || '#fff'); };
   const size = () => {
     const r = c.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
     w = r.width; h = r.height; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -311,9 +351,9 @@ function field() {
       const x = pts[i], y = pts[i + 1], dx = x - mx, dy = y - my, d = Math.sqrt(dx * dx + dy * dy);
       let k = d < R ? 1 - d / R : 0; k *= k;
       const wave = reduce ? 0 : Math.sin(x * 0.011 + t * 0.8) * Math.sin(y * 0.014 - t * 0.6);
-      const r = 1 + k * 2.4 + Math.max(0, wave - 0.55) * 1.6;
-      const push = d > 0 ? (k * 14) / d : 0;
-      ctx.globalAlpha = k > 0.04 ? 0.35 + 0.65 * k : 0.85;
+      const r = 0.9 + k * 2.6 + Math.max(0, wave - 0.55) * 1.6;
+      const push = d > 0 ? (k * 16) / d : 0;
+      ctx.globalAlpha = k > 0.04 ? 0.4 + 0.6 * k : 1;
       ctx.fillStyle = k > 0.04 ? accCol : dotCol;
       ctx.beginPath(); ctx.arc(x + dx * push, y + dy * push, r, 0, 6.2832); ctx.fill();
     }
@@ -329,12 +369,26 @@ function field() {
   document.addEventListener('ns:colors', () => { readColors(); kick(); });
 }
 
+/* foto con profundidad al hacer scroll y cabecera que se vuelve sólida */
+function scrollFx() {
+  const bar = $('#bar'), img = $('.photo img'), hero = $('.hero');
+  let ticking = false;
+  const run = () => {
+    ticking = false;
+    const y = window.scrollY;
+    bar.classList.toggle('solid', y > 24);
+    if (img && !reduce && hero && y < hero.offsetHeight) img.style.setProperty('--py', `${y * 0.28}px`);
+  };
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(run); } }, { passive: true });
+  run();
+}
+
 /* palabra que rota en el titular, con el color de su sección */
-function setAccent(p) { document.documentElement.style.setProperty('--rc', textColor(p)); document.dispatchEvent(new Event('ns:colors')); }
+function setAccent(p) { document.documentElement.style.setProperty('--rc', accentOf(p)); document.dispatchEvent(new Event('ns:colors')); }
 function rotator() {
   const el = $('#rot'); if (!el) return;
-  let k = 0;
-  setAccent(TOPS[0].path);
+  let k = TOPS.length > 1 ? 1 : 0;
+  setAccent(TOPS[k].path);
   if (reduce) return;
   setInterval(() => {
     if (document.hidden) return;
@@ -344,9 +398,9 @@ function rotator() {
       k = (k + 1) % TOPS.length;
       cur.textContent = TOPS[k].name.toLowerCase(); cur.classList.remove('out'); cur.classList.add('in');
       setAccent(TOPS[k].path);
-      setTimeout(() => cur.classList.remove('in'), 460);
+      setTimeout(() => cur.classList.remove('in'), 520);
     }, 300);
-  }, 2800);
+  }, 3000);
 }
 
 /* vista previa de carátulas que sigue al cursor */
@@ -389,9 +443,9 @@ function rail() {
   const update = () => {
     const max = r.scrollWidth - r.clientWidth;
     const vis = Math.min(1, r.clientWidth / r.scrollWidth);
-    bar.style.width = `${Math.max(12, vis * 100)}%`;
-    const room = 100 / Math.max(12, vis * 100) - 1;
-    bar.style.transform = `translateX(${max > 0 ? (r.scrollLeft / max) * room * 100 : 0}%)`;
+    const wpc = Math.max(12, vis * 100);
+    bar.style.width = `${wpc}%`;
+    bar.style.transform = `translateX(${max > 0 ? (r.scrollLeft / max) * (100 / wpc - 1) * 100 : 0}%)`;
     $$('[data-rail]').forEach((b) => { b.disabled = max <= 0; b.style.opacity = max <= 0 ? '.4' : ''; });
   };
   r.addEventListener('scroll', update, { passive: true });
@@ -418,19 +472,16 @@ const io = 'IntersectionObserver' in window && !reduce
   : null;
 function reveal(root = document) { $$('.rv', root).forEach((el) => (io ? io.observe(el) : el.classList.add('in'))); }
 
-/* tema claro u oscuro, compartido por todos los subdominios */
+/* tema oscuro (por defecto) o claro, compartido por todos los subdominios */
 function theme() {
-  const btn = $('#themeBtn');
-  btn.addEventListener('click', () => {
+  $('#themeBtn').addEventListener('click', () => {
     const root = document.documentElement;
-    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-    const next = dark ? 'light' : 'dark';
-    root.dataset.theme = next;
+    const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+    if (next === 'dark') delete root.dataset.theme; else root.dataset.theme = 'light';
     document.cookie = `ns_theme=${next}; path=/; max-age=31536000; SameSite=Lax${LIVE ? '; domain=.nunezsouto.com' : ''}`;
-    $('meta[name="theme-color"]')?.setAttribute('content', next === 'dark' ? '#0E0F11' : '#F6F6F3');
+    $('meta[name="theme-color"]')?.setAttribute('content', next === 'dark' ? '#0D0E10' : '#F5F4EF');
     document.dispatchEvent(new Event('ns:colors'));
   });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => document.dispatchEvent(new Event('ns:colors')));
 }
 
 function menu() {
@@ -519,5 +570,5 @@ const main = $('#main');
 main.innerHTML = here ? sectionView(here) : home();
 document.body.insertAdjacentHTML('beforeend', footer());
 if (here) { setAccent(here); if (F[here]) { bindToolbar(); drawGrid(); } }
-theme(); menu(); palette(); bindFact(); rotator(); field(); peek(); rail(); spotlight(); reveal();
+theme(); menu(); palette(); bindFact(); rotator(); field(); scrollFx(); peek(); rail(); spotlight(); reveal();
 })();

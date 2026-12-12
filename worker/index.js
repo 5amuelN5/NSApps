@@ -6,12 +6,12 @@
 //   apuntes.nunezsouto.com/x/     → carpeta /apuntes/x/
 //   nunezsouto.com                → redirige a www
 //
-// /assets, /covers e /icons son comunes y se sirven igual en todos los subdominios.
+// /assets, /covers, /icons y /photos son comunes y se sirven igual en todos los subdominios.
 
 const DOMAIN = 'nunezsouto.com';
 const WWW = `https://www.${DOMAIN}`;
 const SECTIONS = new Set(['juegos', 'herramientas', 'apuntes']);
-const SHARED = /^\/(assets|covers|icons)\/|^\/(logo\.svg|manifest\.webmanifest|favicon\.ico|robots\.txt)$/;
+const SHARED = /^\/(assets|covers|icons|photos)\/|^\/(logo\.svg|manifest\.webmanifest|favicon\.ico|robots\.txt)$/;
 
 const redirect = (to) => Response.redirect(to, 301);
 const sectionUrl = (section, rest, search) => `https://${section}.${DOMAIN}${rest || '/'}${search}`;
