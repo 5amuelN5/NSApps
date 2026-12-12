@@ -210,7 +210,7 @@ let detailP = null;
 const loadDetail = () => detailP || (detailP = new Promise((ok) => {
   if (window.NS_FACT_DETAIL) return ok(window.NS_FACT_DETAIL);
   const s = document.createElement('script');
-  s.src = '/assets/facts-detail.js?v=6'; s.onload = () => ok(window.NS_FACT_DETAIL || {}); s.onerror = () => ok({});
+  s.src = '/assets/facts-detail.js?v=7'; s.onload = () => ok(window.NS_FACT_DETAIL || {}); s.onerror = () => ok({});
   document.head.appendChild(s);
 }));
 async function renderStory() {
@@ -294,11 +294,11 @@ function sectionView(p) {
     <div class="h-sec rv"><h2 id="h-subs">Carpetas</h2><p>${plural(subs.length, ['carpeta', 'carpetas'])}</p></div>
     <ol class="index">${subs.map((s, n) => folderRow(s, n, true)).join('')}</ol>
   </section>` : ''}
-  <section class="block container" aria-labelledby="h-items">
-    <div class="h-sec rv"><h2 id="h-items">${subs.length ? 'Todo lo que hay dentro' : esc(allOf(p))}</h2></div>
+  ${subs.length ? '' : `<section class="block container" aria-labelledby="h-items">
+    <div class="h-sec rv"><h2 id="h-items">${esc(allOf(p))}</h2></div>
     ${all.length ? toolbar(all) : ''}
     <div class="grid" id="grid"></div>
-  </section>`;
+  </section>`}`;
 }
 function toolbar(all) {
   const kinds = [...new Set(all.map((i) => i.kind))];

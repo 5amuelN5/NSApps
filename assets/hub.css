@@ -405,7 +405,7 @@ kbd { font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: va
 /* ---------- pie ---------- */
 .foot { border-top: 1px solid var(--line); padding: clamp(56px, 9vh, 104px) 0 28px; overflow: hidden; }
 .foot-lead { color: var(--ink-3); font-size: 15px; margin-bottom: 12px; }
-.wordmark { display: flex; flex-wrap: wrap; font-family: var(--serif); font-size: clamp(64px, 15vw, 196px); line-height: .9; letter-spacing: -.02em; user-select: none; }
+.wordmark { display: flex; flex-wrap: wrap; font-family: var(--serif); font-size: clamp(40px, 7vw, 88px); line-height: .95; letter-spacing: -.02em; user-select: none; }
 .wordmark span { display: inline-block; transition: transform .5s var(--ease), color .3s; }
 .wordmark span.sp { width: .24em; }
 .wordmark span.it { font-style: italic; }
