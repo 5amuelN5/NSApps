@@ -53,8 +53,8 @@ window.NS_CATALOG = {
       date: '2026-12-12', cover: '/covers/sostenibilidad.jpg',
       desc: 'Sostenibilidad y Economía Circular: 8 temas explicados, 493 preguntas de test, simulacros, 4 casos y 229 conceptos.' },
     { id: 'direccion-de-proyectos', folder: 'apuntes/4-empresa-y-tecnologia/1-cuatrimestre',
-      url: '/apuntes/4-empresa-y-tecnologia/1-cuatrimestre/direccion-de-proyectos/', name: 'Dirección de Proyectos', kind: 'Simulador de examen',
-      date: '2026-12-11', cover: '/covers/direccion-de-proyectos.jpg',
-      desc: 'Project Management en español e inglés: 30 preguntas de caso con explicación y 131 conceptos.' },
+      url: '/apuntes/4-empresa-y-tecnologia/1-cuatrimestre/direccion-de-proyectos/', name: 'Dirección de Proyectos', kind: 'Preparador del examen final',
+      date: '2026-12-12', cover: '/covers/direccion-de-proyectos.jpg?v=2',
+      desc: 'Temario en 100 lecciones, 482 preguntas de examen y ejercicios numéricos con la solución paso a paso.' },
   ],
 };
