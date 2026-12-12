@@ -154,7 +154,6 @@ function home() {
       <p class="kicker rise"><span class="live"></span>${hello}. Esto es lo que hacemos los Núñez Souto.</p>
       <h1 class="display rise" id="h1" style="--d:.1s"><span class="sr">Hacemos ${words.join(', ')} que caben en una pestaña.</span><span aria-hidden="true">Hacemos <span class="rot" id="rot"><span class="w">${words[1] || words[0]}</span></span><br>que caben en una pestaña.</span></h1>
       <p class="lead rise" style="--d:.2s">Juegos para echar una partida con amigos, herramientas que resuelven algo concreto y apuntes para preparar exámenes. Sin instalar nada: abres el enlace y funciona.</p>
-      <div class="counts rise" style="--d:.3s">${TOPS.map((f) => { const n = itemsUnder(f.path).length; return `<a class="count" href="${urlOf(f.path)}" ${tone(f.path)}><span class="dot"></span><b>${n}</b> ${esc(nounOf(f.path)[n === 1 ? 0 : 1])} ${ICON.arrow}</a>`; }).join('')}</div>
     </div>
     ${headline()}
   </section>
@@ -211,7 +210,7 @@ let detailP = null;
 const loadDetail = () => detailP || (detailP = new Promise((ok) => {
   if (window.NS_FACT_DETAIL) return ok(window.NS_FACT_DETAIL);
   const s = document.createElement('script');
-  s.src = '/assets/facts-detail.js?v=5'; s.onload = () => ok(window.NS_FACT_DETAIL || {}); s.onerror = () => ok({});
+  s.src = '/assets/facts-detail.js?v=6'; s.onload = () => ok(window.NS_FACT_DETAIL || {}); s.onerror = () => ok({});
   document.head.appendChild(s);
 }));
 async function renderStory() {
