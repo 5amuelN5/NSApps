@@ -210,7 +210,7 @@ let detailP = null;
 const loadDetail = () => detailP || (detailP = new Promise((ok) => {
   if (window.NS_FACT_DETAIL) return ok(window.NS_FACT_DETAIL);
   const s = document.createElement('script');
-  s.src = '/assets/facts-detail.js?v=9'; s.onload = () => ok(window.NS_FACT_DETAIL || {}); s.onerror = () => ok({});
+  s.src = '/assets/facts-detail.js?v=10'; s.onload = () => ok(window.NS_FACT_DETAIL || {}); s.onerror = () => ok({});
   document.head.appendChild(s);
 }));
 async function renderStory() {

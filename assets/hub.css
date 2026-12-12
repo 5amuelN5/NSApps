@@ -217,9 +217,11 @@ kbd { font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: va
 }
 
 /* ficha que se despliega */
-.story { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .7s var(--ease); background: var(--surface); }
-.story.open { grid-template-rows: 1fr; border-bottom: 1px solid var(--line); }
-.story > div { overflow: hidden; min-height: 0; }
+/* cerrada no ocupa nada en ningún navegador: fila a minmax(0, 0fr), sin fondo y con el contenido oculto */
+.story { display: grid; grid-template-rows: minmax(0, 0fr); transition: grid-template-rows .7s var(--ease), background-color .5s; background: transparent; }
+.story.open { grid-template-rows: minmax(0, 1fr); background: var(--surface); border-bottom: 1px solid var(--line); }
+.story > div { overflow: hidden; min-height: 0; height: 100%; }
+.story:not(.open) > div { visibility: hidden; transition: visibility 0s .7s; }
 .story-in { display: grid; gap: clamp(28px, 4vw, 56px); padding-block: clamp(40px, 7vh, 80px); opacity: 0; transform: translateY(16px); transition: opacity .5s .15s, transform .6s .15s var(--ease); }
 .story.open .story-in { opacity: 1; transform: none; }
 @media (min-width: 900px) { .story-in { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; } .story-viz { position: sticky; top: calc(var(--head) + 24px); } }
