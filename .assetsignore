@@ -1,0 +1,11 @@
+# Lo que NO se publica en hub.nunezsouto.com
+.git
+.github
+.gitignore
+.assetsignore
+.wrangler
+.DS_Store
+node_modules
+wrangler.jsonc
+README.md
+src

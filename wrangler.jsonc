@@ -1,0 +1,17 @@
+// Publicación de NS Apps en Cloudflare Workers (sitio estático).
+// Cloudflare ejecuta `npx wrangler deploy` con cada cambio en main.
+{
+  "name": "nsapps",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "./",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  },
+  "routes": [
+    { "pattern": "hub.nunezsouto.com", "custom_domain": true }
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true }
+}

@@ -31,17 +31,17 @@ En esa web, **Salas online** funciona en modo directo: quien crea la sala hace d
 - Algunas redes muy restrictivas (empresas, ciertos móviles) bloquean las conexiones directas.
 - Para actualizar la web: `npm run build` y vuelve a arrastrar `dist` en la pestaña *Deploys* de tu sitio.
 
-## Subirlo a GitHub (GitHub Pages + servidor gratis en Render)
+## Subirlo a GitHub (web en el hub + servidor gratis en Render)
 
 Así el enlace es fijo y las salas funcionan en cualquier red, sin tener el ordenador encendido:
 
 1. Mete esta carpeta entera (sin `node_modules`, `dist` ni `tools`) en tu repositorio, por ejemplo en `hexopolis/`.
 2. **Servidor de salas (Render, gratis):** en https://render.com → *New → Web Service* → elige el repositorio. *Root Directory*: `hexopolis` · *Build Command*: `npm install` · *Start Command*: `npm start` · plan *Free*. Te da una dirección tipo `https://hexopolis-xxxx.onrender.com` (ese enlace ya es un juego completo que funciona).
-3. **Página en GitHub Pages (opcional, junto a tus otros juegos):** genera la web apuntando al servidor:
+3. **Página en el hub (opcional, junto a tus otros juegos):** genera la web apuntando al servidor:
    ```bash
    SERVER_URL=https://hexopolis-xxxx.onrender.com npm run build
    ```
-   y sube el contenido de `dist/` a la carpeta que publique GitHub Pages. Las salas se crean en el servidor de Render y los enlaces de invitación apuntan a la página de GitHub.
+   y copia el contenido de `dist/` a la carpeta `hexopolis/` del repositorio, que Cloudflare publica en `hub.nunezsouto.com`. Las salas se crean en el servidor de Render y los enlaces de invitación apuntan a la página del hub.
 
 El plan gratis de Render se duerme tras 15 minutos sin uso: la primera conexión tarda hasta un minuto (el juego lo avisa y lo despierta al abrirse).
 

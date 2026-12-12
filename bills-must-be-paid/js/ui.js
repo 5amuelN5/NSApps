@@ -583,7 +583,7 @@ function doBankruptcy(forced) {
 // Guarda (si hay partida) y vuelve a la galería de NS Apps: relativa en la web, absoluta si se juega en local
 function exitToNS() {
   if (meta && cyc) save();
-  const url = /\/nsapps\//i.test(location.pathname) ? '../' : 'https://5amueln5.github.io/NSApps/';
+  const url = location.hostname === 'hub.nunezsouto.com' ? '/' : 'https://hub.nunezsouto.com/';
   document.body.style.transition = 'opacity .35s'; document.body.style.opacity = '0';
   setTimeout(() => { location.href = url; }, 350);
 }
