@@ -4,9 +4,13 @@
 
 La web la publica **Cloudflare Workers** (proyecto `nsapps`): cada cambio que entra en `main` se publica solo en `hub.nunezsouto.com`. La configuración está en `wrangler.jsonc`, y `.assetsignore` deja fuera lo que no es web (`src/`, READMEs…).
 
-El hub tiene una portada y tres secciones: **Herramientas** (`/herramientas/`), **Juegos** (`/juegos/`) y **Apuntes** (`/apuntes/`). El diseño compartido está en `assets/` (`hub.css`, `hub.js`, `logo.svg`).
+El hub funciona como un explorador de carpetas: **Herramientas** (`/herramientas/`), **Juegos** (`/juegos/`) y **Apuntes** (`/apuntes/`), con subcarpetas por curso y cuatrimestre (`/apuntes/4-empresa-y-tecnologia/1-cuatrimestre/`). La portada muestra un dato curioso al azar en cada visita (`assets/facts.js`).
 
-Para añadir algo: mete su carpeta en el repositorio (los apuntes van en `apuntes/<nombre>/index.html`), opcionalmente una carátula 4:3 en `covers/<carpeta>.jpg`, y una entrada en la lista `CATALOG` de `assets/hub.js` con `sec: 'herramientas'`, `'juegos'` o `'apuntes'`. Sin carátula se genera una portada automáticamente.
+Para añadir algo:
+
+1. Mete su carpeta en el repositorio (un apunte va dentro de la carpeta de su cuatrimestre, por ejemplo `apuntes/4-empresa-y-tecnologia/2-cuatrimestre/<nombre>/index.html`) y una carátula 4:3 en `covers/<nombre>.jpg`.
+2. Añade una entrada en `ITEMS` de `assets/catalog.js` con su `folder` y su `url`.
+3. Si creas una carpeta nueva, añádela a `FOLDERS` y ejecuta `node tools/hub-pages.mjs` para generar su página.
 
 ## Juegos
 
