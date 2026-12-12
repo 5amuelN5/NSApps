@@ -100,7 +100,7 @@ function footer() {
     <div class="wordmark" aria-hidden="true" translate="no">${word('Núñez')}<span class="sp"></span>${word('Souto', 'it')}</div>
     <div class="foot-row">
       <span>© ${new Date().getFullYear()} Núñez Souto</span>
-      <nav aria-label="Pie">${TOPS.map((f) => `<a href="${urlOf(f.path)}">${esc(f.name)}</a>`).join('')}<a href="https://github.com/5amuelN5/NSApps" rel="noopener">Código en GitHub</a></nav>
+      <nav aria-label="Pie">${TOPS.map((f) => `<a href="${urlOf(f.path)}">${esc(f.name)}</a>`).join('')}</nav>
     </div>
   </div></footer>`;
 }
