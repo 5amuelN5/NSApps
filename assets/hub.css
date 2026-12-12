@@ -191,12 +191,15 @@ kbd { font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: va
 .lead { margin-top: clamp(20px, 3vh, 30px); max-width: 33em; color: var(--ink-2); font-size: clamp(17px, 1.45vw, 20px); line-height: 1.55; }
 
 /* ---------- el dato curioso como titular ---------- */
-.headline { position: relative; z-index: 2; border-top: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); }
-.headline-in { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px 28px; padding-block: 22px 26px; }
+.headline { position: relative; z-index: 2; margin-top: clamp(36px, 6vh, 64px); max-width: 980px; border-top: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); }
+.headline-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "tag tag" "h next"; align-items: center; gap: 12px 32px; padding-top: 24px; }
+.headline-tag { grid-area: tag; }
+.headline-btn { grid-area: h; }
+.headline-next { grid-area: next; }
 .headline-tag { display: flex; align-items: center; gap: 8px; color: var(--ink-3); font-size: 13px; white-space: nowrap; }
 .headline-btn { all: unset; cursor: pointer; display: block; min-width: 0; border-radius: var(--r-s); }
 .headline-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; }
-.headline-h { display: block; font-family: var(--serif); font-size: clamp(24px, 2.6vw, 36px); line-height: 1.12; letter-spacing: -.01em; transition: color .2s; }
+.headline-h { display: block; font-family: var(--serif); font-size: clamp(28px, 3.4vw, 46px); line-height: 1.08; letter-spacing: -.01em; transition: color .2s; }
 .headline-btn:hover .headline-h { color: var(--rc); }
 .headline-more { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--ink-3); font-size: 14px; transition: color .2s; }
 .headline-more svg { width: 15px; height: 15px; transition: transform .35s var(--ease); }
@@ -208,10 +211,8 @@ kbd { font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: va
 .headline-next svg { width: 15px; height: 15px; transition: transform .5s var(--ease); }
 .headline-next:hover svg { transform: rotate(180deg); }
 @media (max-width: 760px) {
-  .headline-in { grid-template-columns: 1fr auto; }
-  .headline-tag { grid-column: 1 / -1; }
-  .headline-btn { grid-column: 1 / -1; }
-  .headline-next { grid-column: 1; justify-self: start; }
+  .headline-in { grid-template-columns: minmax(0, 1fr); grid-template-areas: "tag" "h" "next"; }
+  .headline-next { justify-self: start; }
 }
 
 /* ficha que se despliega */
@@ -310,13 +311,6 @@ kbd { font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: va
   .row { grid-template-columns: minmax(0, 1fr) 44px; grid-template-areas: "name go" "desc desc" "count count" "thumbs thumbs"; }
   .row-name { grid-area: name; } .row-desc { grid-area: desc; } .row-count { grid-area: count; text-align: left; } .row-go { grid-area: go; }
 }
-.peek { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; width: 240px; height: 180px; }
-.peek-in { position: relative; width: 100%; height: 100%; opacity: 0; transform: scale(.85) rotate(-4deg); transition: opacity .25s, transform .4s var(--ease); }
-.peek.on .peek-in { opacity: 1; transform: none; }
-.peek img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 10px; box-shadow: var(--shadow); border: 3px solid var(--surface); }
-.peek img:nth-child(1) { transform: rotate(-7deg) translate(-18px, 10px); }
-.peek img:nth-child(2) { transform: rotate(5deg) translate(16px, 4px); }
-.peek img:nth-child(3) { transform: rotate(-1deg); }
 
 /* tarjetas */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 264px), 1fr)); gap: clamp(16px, 2vw, 24px); }

@@ -39,14 +39,14 @@ const page = (folder) => {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/hub.css?v=7">
+<link rel="stylesheet" href="/assets/hub.css?v=8">
 </head>
 <body data-folder="${esc(folder)}">
 <main id="main" tabindex="-1"></main>
 <noscript><p style="padding:40px;text-align:center">Esta página necesita JavaScript para mostrar su contenido.</p></noscript>
-<script src="/assets/catalog.js?v=7"></script>
-<script src="/assets/photos.js?v=7"></script>
-${folder ? '' : '<script src="/assets/facts.js?v=7"></script>\n'}<script src="/assets/hub.js?v=7"></script>
+<script src="/assets/catalog.js?v=8"></script>
+<script src="/assets/photos.js?v=8"></script>
+${folder ? '' : '<script src="/assets/facts.js?v=8"></script>\n'}<script src="/assets/hub.js?v=8"></script>
 </body>
 </html>
 `;

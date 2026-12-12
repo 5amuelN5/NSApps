@@ -133,7 +133,7 @@ function card(i, { big = false, where = false } = {}) {
 
 function folderRow(f, n, small = false) {
   const covers = itemsUnder(f.path).slice(0, 3).map((i) => i.cover);
-  return `<li class="rv" style="--d:${n * 0.07}s"><a class="row${small ? ' sm' : ''}" href="${urlOf(f.path)}" ${tone(f.path)} data-peek="${covers.join('|')}">
+  return `<li class="rv" style="--d:${n * 0.07}s"><a class="row${small ? ' sm' : ''}" href="${urlOf(f.path)}" ${tone(f.path)}>
     <span class="row-name"><span class="dot"></span>${esc(f.name)}</span>
     <span class="row-desc">${esc(f.desc || '')}</span>
     <span class="row-count">${summary(f.path)}</span>
@@ -154,8 +154,8 @@ function home() {
       <p class="kicker rise"><span class="live"></span>${hello}. Esto es lo que hacemos los Núñez Souto.</p>
       <h1 class="display rise" id="h1" style="--d:.1s"><span class="sr">Hacemos ${words.join(', ')} que caben en una pestaña.</span><span aria-hidden="true">Hacemos <span class="rot" id="rot"><span class="w">${words[1] || words[0]}</span></span><br>que caben en una pestaña.</span></h1>
       <p class="lead rise" style="--d:.2s">Juegos para echar una partida con amigos, herramientas que resuelven algo concreto y apuntes para preparar exámenes. Sin instalar nada: abres el enlace y funciona.</p>
+      ${headline()}
     </div>
-    ${headline()}
   </section>
   <section class="story" id="story" aria-label="El dato, explicado"><div><div class="story-in container" id="storyIn"></div></div></section>
 
@@ -197,7 +197,7 @@ function headline() {
   const i = pickFact();
   if (i < 0) return '';
   const d = FACTS[i];
-  return `<div class="headline rise" style="--d:.45s"><div class="headline-in container">
+  return `<div class="headline rise" style="--d:.3s"><div class="headline-in">
     <span class="headline-tag" id="factTag" ${FACT_TONE[d.t] ? tone(FACT_TONE[d.t]) : ''}><span class="dot"></span>¿Sabías que…? · ${esc(d.t)}</span>
     <button class="headline-btn" type="button" id="factBtn" aria-expanded="false" aria-controls="story">
       <span class="headline-h" id="factH">${esc(factTitle(d))}</span>
@@ -210,7 +210,7 @@ let detailP = null;
 const loadDetail = () => detailP || (detailP = new Promise((ok) => {
   if (window.NS_FACT_DETAIL) return ok(window.NS_FACT_DETAIL);
   const s = document.createElement('script');
-  s.src = '/assets/facts-detail.js?v=7'; s.onload = () => ok(window.NS_FACT_DETAIL || {}); s.onerror = () => ok({});
+  s.src = '/assets/facts-detail.js?v=8'; s.onload = () => ok(window.NS_FACT_DETAIL || {}); s.onerror = () => ok({});
   document.head.appendChild(s);
 }));
 async function renderStory() {
@@ -403,30 +403,6 @@ function rotator() {
   }, 3000);
 }
 
-/* vista previa de carátulas que sigue al cursor */
-function peek() {
-  if (!finePointer) return;
-  const rows = $$('[data-peek]').filter((r) => r.dataset.peek); if (!rows.length) return;
-  const box = document.createElement('div');
-  box.className = 'peek'; box.setAttribute('aria-hidden', 'true'); box.innerHTML = '<div class="peek-in"></div>';
-  document.body.appendChild(box);
-  const inner = box.firstChild;
-  let x = 0, y = 0, cx = 0, cy = 0, on = false, raf = 0;
-  const loop = () => {
-    cx += (x - cx) * 0.2; cy += (y - cy) * 0.2;
-    box.style.transform = `translate(${cx + 28}px, ${cy - 90}px)`;
-    raf = on || Math.abs(x - cx) > 0.5 ? requestAnimationFrame(loop) : 0;
-  };
-  rows.forEach((row) => {
-    row.addEventListener('pointerenter', (e) => {
-      inner.innerHTML = row.dataset.peek.split('|').reverse().map((s) => `<img src="${s}" alt="">`).join('');
-      x = cx = e.clientX; y = cy = e.clientY; on = true; box.classList.add('on'); if (!raf) loop();
-    });
-    row.addEventListener('pointermove', (e) => { x = e.clientX; y = e.clientY; });
-    row.addEventListener('pointerleave', () => { on = false; box.classList.remove('on'); });
-  });
-}
-
 /* foco de luz en las tarjetas */
 function spotlight(root = document) {
   if (!finePointer) return;
@@ -570,5 +546,5 @@ const main = $('#main');
 main.innerHTML = here ? sectionView(here) : home();
 document.body.insertAdjacentHTML('beforeend', footer());
 if (here) { setAccent(here); if (F[here]) { bindToolbar(); drawGrid(); } }
-theme(); menu(); palette(); bindFact(); rotator(); field(); scrollFx(); peek(); rail(); spotlight(); reveal();
+theme(); menu(); palette(); bindFact(); rotator(); field(); scrollFx(); rail(); spotlight(); reveal();
 })();
