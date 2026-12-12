@@ -1,12 +1,12 @@
-# NS Apps
+# NS Hub
 
-Juegos y herramientas para el navegador: https://hub.nunezsouto.com/
+**NS Hub**: herramientas, juegos y apuntes para el navegador → https://hub.nunezsouto.com/
 
 La web la publica **Cloudflare Workers** (proyecto `nsapps`): cada cambio que entra en `main` se publica solo en `hub.nunezsouto.com`. La configuración está en `wrangler.jsonc`, y `.assetsignore` deja fuera lo que no es web (`src/`, READMEs…).
 
-La portada tiene dos secciones: **Juegos** (`#juegos`) y **Herramientas** (`#herramientas`).
+El hub tiene una portada y tres secciones: **Herramientas** (`/herramientas/`), **Juegos** (`/juegos/`) y **Apuntes** (`/apuntes/`). El diseño compartido está en `assets/` (`hub.css`, `hub.js`, `logo.svg`).
 
-Para añadir algo al menú: mete su carpeta aquí, una carátula 4:3 en `covers/<carpeta>.jpg` y una entrada en la lista `APPS` de `index.html` con `sec: 'juegos'` o `sec: 'herramientas'`.
+Para añadir algo: mete su carpeta en el repositorio (los apuntes van en `apuntes/<nombre>/index.html`), opcionalmente una carátula 4:3 en `covers/<carpeta>.jpg`, y una entrada en la lista `CATALOG` de `assets/hub.js` con `sec: 'herramientas'`, `'juegos'` o `'apuntes'`. Sin carátula se genera una portada automáticamente.
 
 ## Juegos
 

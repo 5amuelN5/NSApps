@@ -10,7 +10,7 @@ npm start
 
 Abre <http://localhost:3000>. Para jugar con amigos en tu misma red, compárteles `http://TU-IP-LOCAL:3000`.
 
-## Publicado en NS Apps
+## Publicado en NS Hub
 
 - Web: <https://hub.nunezsouto.com/dominium/> (Cloudflare, carpeta `dominium/` del repositorio).
 - Servidor de salas: <https://dominium-gt9w.onrender.com> (Render, plan gratuito). Ajustes del servicio: *Root Directory* `src/dominium`, *Build Command* `npm install`, *Start Command* `npm start`.
