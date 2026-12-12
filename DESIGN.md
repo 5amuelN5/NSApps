@@ -1,75 +1,116 @@
 # DESIGN.md · nunezsouto.com
 
-Dirección: **papel de taller**. La web es una hoja casi blanca, con una retícula de puntos que reacciona al cursor y tres colores de sección que solo aparecen donde aportan información. La idea sale del logo: una «N» que une cuatro nodos de colores. Todo es tipografía, líneas finas y las carátulas de cada proyecto; nada de degradados ni vidrio.
+Dirección: **revista de noche**. La portada es oscura, con una foto de fondo bajo un velo y grano, y una retícula de puntos que reacciona al cursor. Los titulares van en una serif con mucha personalidad y el resto en una grotesca sobria. Los tres colores de sección solo aparecen donde dan información. La idea de los colores sale del logo: una «N» que une cuatro nodos de colores. No hay degradados decorativos, ni vidrio por todas partes, ni emojis.
 
-Los valores viven como variables CSS en `assets/hub.css`. Las páginas usan siempre los nombres, nunca los valores.
+Los valores son variables CSS en `assets/hub.css`. Las páginas usan siempre los nombres, nunca los valores.
 
 ## Color
 
-| Token | Claro | Oscuro | Papel |
+El tema oscuro es el de siempre. El claro se elige con el botón de la cabecera: queda guardado en la cookie `ns_theme=light` del dominio `.nunezsouto.com`, así que vale para todos los subdominios. Un script en el `<head>` lo aplica antes de pintar la página.
+
+| Token | Oscuro (por defecto) | Claro | Papel |
 |---|---|---|---|
-| `--bg` | `#F6F6F3` | `#0E0F11` | Fondo de página |
-| `--surface` | `#FFFFFF` | `#17191C` | Tarjetas, buscador, notas |
-| `--sunken` | `#EEEEEA` | `#1F2125` | Opción seleccionada, botones discretos al pasar |
-| `--ink` | `#121316` | `#F1F1EE` | Texto principal, botón principal, foco |
-| `--ink-2` | `#464A52` | `#B6B9C0` | Texto secundario (entradillas, descripciones) |
-| `--ink-3` | `#646973` | `#8E929B` | Etiquetas, fechas, numeración (5:1 sobre el fondo) |
-| `--line` | `#E3E3DD` | `#25272B` | Separadores y bordes |
-| `--line-2` | `#CACAC2` | `#35383D` | Bordes de controles, puntos de la retícula |
+| `--bg` | `#0D0E10` | `#F5F4EF` | Fondo de página |
+| `--surface` | `#16181B` | `#FFFFFF` | Tarjetas y buscador |
+| `--sunken` | `#1E2024` | `#ECEBE5` | Ejemplos numerados, botones discretos al pasar el ratón |
+| `--ink` | `#F2F1EC` | `#131417` | Texto principal, botón principal y foco |
+| `--ink-2` | `#B9BBC1` | `#45484F` | Texto secundario (entradillas y descripciones) |
+| `--ink-3` | `#8F939B` | `#63676F` | Etiquetas, fechas y créditos |
+| `--line` | `#24262A` | `#E2E1DA` | Separadores y bordes |
+| `--line-2` | `#34373C` | `#C9C8C0` | Bordes de controles |
+| `--veil` | `13 14 16` | `245 244 239` | Velo sobre las fotos (RGB del fondo, para dar opacidad) |
+| `--dot` | blanco al 20 % | negro al 16 % | Puntos de la retícula |
 
-Colores de sección: se usan para rellenos (`--c`, con su texto encima `--on`) y, en su versión de texto (`--ct`), para etiquetas y enlaces sobre el fondo.
+Colores de sección: el relleno es `--c`, con su texto encima en `--on`. Para etiquetas, enlaces y cifras sobre el fondo se usa la versión de texto `--ct` o `--rc`.
 
-| Sección | Relleno `--c` | Texto encima `--on` | Texto sobre fondo claro / oscuro |
-|---|---|---|---|
-| Herramientas | `#2E5BFF` | `#FFFFFF` | `#2E5BFF` / `#7C98FF` |
-| Juegos | `#F2A900` | `#121316` | `#8F5F00` / `#F2B92E` |
-| Apuntes | `#127A5B` | `#FFFFFF` | `#127A5B` / `#3CC596` |
+| Sección | Relleno | Texto sobre fondo oscuro / claro |
+|---|---|---|
+| Herramientas | `#2E5BFF` | `#7C98FF` / `#2E5BFF` |
+| Juegos | `#F2A900` | `#F2B92E` / `#8F5F00` (en titulares grandes `#BF7E00`) |
+| Apuntes | `#127A5B` | `#3CC596` / `#127A5B` |
 
-No hay color primario aparte: las acciones usan `--ink`. Todo el texto cumple al menos 4,5:1.
+Las acciones usan `--ink` y no hay un color primario aparte. Todo el texto cumple al menos 4,5:1.
 
 ## Tipografía
 
-- **Schibsted Grotesk** (400–800): titulares y texto.
-- **JetBrains Mono** (400–500): etiquetas, numeración, fechas y subdominios. Solo en tamaños pequeños.
+- **Instrument Serif**, normal y cursiva: titulares, nombres de sección, titulares de los datos curiosos y cifras grandes. La cursiva marca la palabra que cambia en el titular.
+- **Schibsted Grotesk**, pesos 400–700: texto, etiquetas e interfaz.
 
-| Rol | Tamaño | Interlineado | Peso |
-|---|---|---|---|
-| Titular grande | `clamp(40px, 8.4vw, 108px)` | 0.95 | 700, tracking −0.045em |
-| Nombre de sección en el índice | `clamp(28px, 4.2vw, 52px)` | 1 | 650 |
-| H2 | 28px | 1.15 | 700 |
-| Título de tarjeta | 19px (destacada 30px) | 1.25 | 650 |
-| Entradilla | `clamp(17px, 1.5vw, 20px)` | 1.5 | 400 |
-| Texto | 16px | 1.55 | 400 |
-| Etiqueta mono | 12–13px | 1.3 | 500, mayúsculas con tracking 0.06em |
+| Rol | Tamaño | Interlineado |
+|---|---|---|
+| Titular de portada | `clamp(50px, 8.6vw, 120px)` | 0.94 |
+| Titular de una ficha abierta | `clamp(34px, 4.4vw, 60px)` | 1 |
+| Nombre de sección en el índice | `clamp(36px, 5vw, 64px)` | 1 |
+| Cifra de una ficha | `clamp(40px, 4.4vw, 56px)` | 1 |
+| Titular del dato curioso | `clamp(24px, 2.6vw, 36px)` | 1.12 |
+| Entradilla | `clamp(17px, 1.45vw, 20px)` | 1.55 |
+| Texto | 16px | 1.6 |
+| Etiqueta | 13px, peso 500 | 1.3 |
 
 ## Espacio y medidas
 
 - Escala de 4: 4, 8, 12, 16, 24, 32, 48, 64, 96, 128.
-- Contenido con **ancho máximo de 1200px** (`--max`) y márgenes laterales `clamp(20px, 4vw, 48px)`. En pantallas grandes la web no se estira; en móvil ocupa todo el ancho.
-- Separación entre bloques: `clamp(64px, 10vh, 120px)`. Cabecera fija de 64px.
+- El contenido tiene un **ancho máximo de 1200px** (`--max`) y márgenes laterales de `clamp(20px, 4vw, 48px)`.
+- Los bloques se separan `clamp(72px, 11vh, 136px)`.
+- La cabecera es fija, de 64px: transparente sobre la foto y sólida con desenfoque al bajar.
 
 ## Forma y profundidad
 
-- Radios: 6px (chips, campos), 12px (tarjetas), 20px (notas, buscador).
-- Una sola sombra (`--shadow`), solo para lo que flota: buscador, nota del dato curioso, vista previa.
+- Radios: 6px para campos, 12px para tarjetas y ejemplos, 20px para marcos de dibujos y tarjetas de persona. Los botones son píldoras.
+- Hay una sola sombra (`--shadow`), solo para lo que flota: el buscador, la vista previa y las tarjetas al pasar el ratón.
+
+## Fotos
+
+- Las fotos son de Unsplash, de unos 2000px de ancho, en `photos/`. Hay una por portada y por sección y se declaran en `assets/photos.js` con `src`, `alt`, autor y enlaces.
+- El crédito «Foto: Autor en Unsplash» va siempre en la esquina inferior.
+- Encima de cada foto van, en este orden:
+  - un velo degradado hacia `--bg`;
+  - en las secciones, un tinte del color de la sección;
+  - grano;
+  - la retícula de puntos.
+- La foto entra con una cortina, respira muy despacio y tiene paralaje al hacer scroll.
+- Si falta una foto, la cabecera queda en el fondo liso con la retícula, sin huecos.
 
 ## Componentes
 
-- **Cabecera**: logo animado, secciones con su punto de color, buscador (⌘K / Ctrl K) y botón de tema claro u oscuro. El tema se guarda en una cookie de `.nunezsouto.com`, así que se mantiene en todos los subdominios.
-- **Índice de secciones**: filas numeradas. Al pasar el ratón, el color de la sección rellena la fila de izquierda a derecha y una vista previa con las carátulas sigue al cursor. En pantallas táctiles, las carátulas van dentro de la fila.
-- **Tarjeta**: carátula 4:3, etiqueta mono con tipo y fecha, título, descripción en 3 líneas y acción (Jugar, Abrir, Estudiar). Al pasar el ratón: un foco de luz sigue al cursor y la imagen se acerca un poco. La más reciente de cada sección sale destacada en doble ancho.
-- **Carril «Lo último»**: fila horizontal con desplazamiento por imán, flechas y arrastre con el ratón.
-- **Botones**: principal (`--ink` sobre `--bg`), secundario (borde `--line-2`) y discreto (sin borde, `--sunken` al pasar). Foco visible: contorno de 2px en `--ink`.
-- **Chips de filtro**: borde `--line-2`; el activo, relleno `--ink`.
+- **Cabecera**: logo, secciones con su punto de color, buscador (⌘K o Ctrl K) y botón de tema.
+- **Dato curioso**: va fundido con el fondo bajo la portada. Muestra la etiqueta «¿Sabías que…? · tema», el titular en serif, «Descúbrelo» y el botón «Otro dato». No dice cuántos datos hay y no repite el último que viste.
+  - Al pulsarlo se despliega una ficha con:
+    - entradilla;
+    - explicación;
+    - tres cifras grandes;
+    - ejemplos numerados;
+    - un dibujo SVG animado que queda fijo a la derecha en escritorio y debajo en móvil;
+    - la fuente.
+  - El texto largo de las fichas está en `assets/facts-detail.js` y se carga solo al abrir la primera ficha.
+- **Índice de secciones**: filas con el nombre en serif. Al pasar el ratón, el color de la sección rellena la fila y una vista previa de las carátulas sigue al cursor. En pantallas táctiles las carátulas van dentro de la fila.
+- **Tarjeta**: carátula 4:3, título en serif, descripción y acción (Jugar, Abrir o Estudiar). Al pasar el ratón, un foco de luz sigue al cursor. La más reciente sale a doble ancho.
+- **Carril «Lo último»**: imán al desplazar, flechas, arrastre y teclado.
+- **Botones**: principal (`--ink` sobre `--bg`), secundario (borde `--line-2`) y discreto. El foco se ve con un contorno de 2px en `--ink`.
+
+## Dibujos de las fichas
+
+Los dibujos son SVG de `viewBox 0 0 520 340` y solo usan clases, para que cambien solos con el tema:
+
+- **Rellenos**: `f1`–`f4` (secciones y coral), `fi`, `fm`, `fl` y `fs` (tinta, tinta suave, línea y superficie).
+- **Trazos**: `s1`–`s4`, `si`, `sm` y `sl`.
+- **Opacidad**: `o5` y `o3`.
+- **Texto**: `t`, `tm` y `tb`.
+- **Animación**:
+  - giros: `a-spin`, `a-spin-rev` y `a-orbit`;
+  - pulso y brillo: `a-pulse`, `a-blink` y `a-glow`;
+  - desplazamiento: `a-float` y `a-travel`;
+  - crecimiento y trazado: `a-grow` y `a-draw`, este último con `pathLength="1"`.
+
+  Se ajustan con `--dur`, `--delay`, `--dx` y `--dy`.
 
 ## Movimiento
 
-- La retícula de puntos de la cabecera se aparta y se colorea cerca del cursor, y ondula despacio.
-- La palabra del titular rota entre las secciones con su color.
-- Los bloques entran con un desplazamiento corto de 14px.
+- La retícula se aparta del cursor y se colorea cerca de él.
+- La palabra del titular rota entre las secciones cada 3 segundos, con su color.
+- Los bloques entran con un desplazamiento corto, y las fotos con cortina y paralaje.
 - Con `prefers-reduced-motion` todo queda quieto.
 
-## Imágenes e iconos
+## Iconos
 
-- Carátulas 4:3 de cada proyecto (`covers/`), sin filtros.
-- Iconos de trazo de 1.9px dibujados a mano en SVG, del mismo estilo que el logo. Sin emojis.
+- Iconos de trazo de 1.9px, dibujados en SVG con el mismo estilo que el logo. No se usan emojis.

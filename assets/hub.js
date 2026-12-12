@@ -230,6 +230,7 @@ async function renderStory() {
       ${x.nums && x.nums.length ? `<div class="story-nums">${x.nums.map((n) => `<div class="num"><b>${esc(n.v)}<small>${esc(n.u || '')}</small></b><span>${esc(n.l)}</span></div>`).join('')}</div>` : ''}
       ${x.ex && x.ex.length ? `<ol class="story-ex">${x.ex.map((e, n) => `<li data-n="${n + 1}">${esc(e)}</li>`).join('')}</ol>` : ''}
       ${x.src ? `<p class="story-src">Fuente: ${esc(x.src)}</p>` : ''}
+      ${x.fix ? `<p class="story-fix">Nota: ${esc(x.fix)}</p>` : ''}
     </div>
     ${x.viz ? `<figure class="story-viz"><div class="frame viz">${x.viz}</div>${x.cap ? `<figcaption>${esc(x.cap)}</figcaption>` : ''}</figure>` : ''}`;
   $('#storyClose').addEventListener('click', () => toggleStory(false));
