@@ -1,4 +1,4 @@
-# Lo que NO se publica en hub.nunezsouto.com
+# Lo que NO se publica en nunezsouto.com
 .git
 .github
 .gitignore
@@ -10,3 +10,4 @@ wrangler.jsonc
 README.md
 src
 tools
+worker

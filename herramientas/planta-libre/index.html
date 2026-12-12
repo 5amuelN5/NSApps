@@ -345,7 +345,7 @@ footer .m{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 <body>
 <div id="app">
   <div class="band band1">
-    <a class="hubback" id="hubBack" href="/" hidden title="Volver a NS Hub">‹ NS Hub</a>
+    <a class="hubback" id="hubBack" href="https://herramientas.nunezsouto.com/" hidden title="Volver a las herramientas">‹ Herramientas</a>
     <div class="brand">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3h18v18H3z"/><path d="M3 12h7M14 3v7M14 14v7M10 12v-3"/></svg>
       <span class="wide-only">Planta Libre</span>
@@ -2010,7 +2010,7 @@ function samplePlan(){const it=[];let n=0;const id=()=>'s'+(++n)+uid().slice(1,5
 /* =========================================================
    Compartir por enlace: el plano va comprimido dentro del enlace
    ========================================================= */
-const SHARE_HOME='https://hub.nunezsouto.com/planta-libre/';
+const SHARE_HOME='https://herramientas.nunezsouto.com/planta-libre/';
 const b64u={enc(b){let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
   dec(t){const s=atob(t.replace(/-/g,'+').replace(/_/g,'/'));const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b}};
 const pipeBytes=async(bytes,tr)=>new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(tr)).arrayBuffer());
@@ -2020,7 +2020,7 @@ async function packPlan(p){const raw=new TextEncoder().encode(JSON.stringify(p))
 async function unpackPlan(code){const t=code[0];let raw=b64u.dec(code.slice(1));
   if(t==='z'){if(typeof DecompressionStream!=='function')throw{code:'old'};raw=await pipeBytes(raw,new DecompressionStream('deflate-raw'))}else if(t!=='j')throw{code:'bad'};
   const p=JSON.parse(new TextDecoder().decode(raw));if(!p||!(Array.isArray(p.items)||Array.isArray(p.variants)))throw{code:'bad'};return p}
-const shareBase=()=>/^https?:$/.test(location.protocol)&&(location.hostname==='hub.nunezsouto.com'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))?location.origin+location.pathname:SHARE_HOME;
+const shareBase=()=>/^https?:$/.test(location.protocol)&&(location.hostname==='herramientas.nunezsouto.com'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))?location.origin+location.pathname:SHARE_HOME;
 const shareKey=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)+'.'+s.length};
 async function shareProject(id){let d=null;try{d=!id||id===curId?payload():await store.load(id)}catch(e){}if(!d){toast('No se encontró ese plano');return}
   const p={name:d.name,items:d.items,variants:d.variants,vi:d.vi,ceil:d.ceil,v:d.v||3};const nm=p.name||'el plano';
@@ -2043,7 +2043,7 @@ window.addEventListener('hashchange',()=>{if(!storeReady)return;const c=takeShar
 /* =========================================================
    Arranque
    ========================================================= */
-if(location.hostname==='hub.nunezsouto.com')$('#hubBack').hidden=false;
+if(location.hostname==='herramientas.nunezsouto.com')$('#hubBack').hidden=false;
 const th=lsGet('planta:theme');if(th)applyTheme(th);
 loadPrefs();renderLib();plan=fromSaved({items:samplePlan()},'Piso de ejemplo');prepareItems();renderVarbar();resetHistory();setTool('select');setSave('sample');
 requestAnimationFrame(()=>{fitView();renderProps()});

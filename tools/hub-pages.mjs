@@ -13,8 +13,8 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 const page = (folder) => {
   const f = F[folder];
-  const title = f ? `${f.name} · NS Hub` : 'NS Hub · Herramientas, juegos y apuntes';
-  const desc = f ? f.desc : 'Herramientas, juegos y apuntes de Samuel Núñez. Todo se abre en el navegador, sin instalar nada.';
+  const title = f ? `${f.name} · Núñez Souto` : 'Núñez Souto · Herramientas, juegos y apuntes';
+  const desc = f ? f.desc : 'Herramientas, juegos y apuntes de los Núñez Souto. Todo se abre en el navegador, sin instalar nada.';
   return `<!doctype html>
 <html lang="es">
 <head>
@@ -27,12 +27,12 @@ const page = (folder) => {
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="apple-mobile-web-app-title" content="NS Hub">
+<meta name="apple-mobile-web-app-title" content="Núñez Souto">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="NS Hub">
+<meta property="og:site_name" content="Núñez Souto">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
-<meta property="og:image" content="https://hub.nunezsouto.com/icons/og.png">
+<meta property="og:image" content="https://www.nunezsouto.com/icons/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,7 +41,7 @@ const page = (folder) => {
 </head>
 <body data-folder="${esc(folder)}">
 <main id="main" tabindex="-1"></main>
-<noscript><p style="padding:40px;text-align:center">NS Hub necesita JavaScript para mostrar las carpetas.</p></noscript>
+<noscript><p style="padding:40px;text-align:center">Esta página necesita JavaScript para mostrar las carpetas.</p></noscript>
 <script src="/assets/catalog.js"></script>
 ${folder ? '' : '<script src="/assets/facts.js"></script>\n'}<script src="/assets/hub.js"></script>
 </body>

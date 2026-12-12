@@ -1,38 +1,47 @@
-# NS Hub
+# nunezsouto.com
 
-**NS Hub**: herramientas, juegos y apuntes para el navegador → https://hub.nunezsouto.com/
+Herramientas, juegos y apuntes de los Núñez Souto → https://www.nunezsouto.com/
 
-La web la publica **Cloudflare Workers** (proyecto `nsapps`): cada cambio que entra en `main` se publica solo en `hub.nunezsouto.com`. La configuración está en `wrangler.jsonc`, y `.assetsignore` deja fuera lo que no es web (`src/`, READMEs…).
+La web la publica **Cloudflare Workers** (Worker `inicio`). La configuración está en `wrangler.jsonc`, y `.assetsignore` deja fuera lo que no es web (`src/`, `worker/`, READMEs…).
 
-El hub funciona como un explorador de carpetas: **Herramientas** (`/herramientas/`), **Juegos** (`/juegos/`) y **Apuntes** (`/apuntes/`), con subcarpetas por curso y cuatrimestre (`/apuntes/4-empresa-y-tecnologia/1-cuatrimestre/`). La portada muestra un dato curioso al azar en cada visita (`assets/facts.js`).
+Cada sección tiene su subdominio, y su contenido está en la carpeta del mismo nombre:
+
+| Dirección | Carpeta |
+|---|---|
+| https://www.nunezsouto.com/ | portada (`index.html`) |
+| https://juegos.nunezsouto.com/ | `juegos/` |
+| https://herramientas.nunezsouto.com/ | `herramientas/` |
+| https://apuntes.nunezsouto.com/ | `apuntes/` (con subcarpetas por curso y cuatrimestre) |
+
+`worker/index.js` hace el reparto: `juegos.nunezsouto.com/dominium/` sirve `juegos/dominium/`, y así con cada sección. `/assets`, `/covers` e `/icons` son comunes a todas. La portada muestra un dato curioso al azar en cada visita (`assets/facts.js`).
 
 Para añadir algo:
 
-1. Mete su carpeta en el repositorio (un apunte va dentro de la carpeta de su cuatrimestre, por ejemplo `apuntes/4-empresa-y-tecnologia/2-cuatrimestre/<nombre>/index.html`) y una carátula 4:3 en `covers/<nombre>.jpg`.
-2. Añade una entrada en `ITEMS` de `assets/catalog.js` con su `folder` y su `url`.
+1. Mete su carpeta dentro de su sección (un juego en `juegos/<nombre>/`, una herramienta en `herramientas/<nombre>/`, un apunte en la carpeta de su cuatrimestre, por ejemplo `apuntes/4-empresa-y-tecnologia/2-cuatrimestre/<nombre>/index.html`) y una carátula 4:3 en `covers/<nombre>.jpg`.
+2. Añade una entrada en `ITEMS` de `assets/catalog.js` con su `folder` y su `url` (la ruta con la carpeta de la sección delante, por ejemplo `/juegos/<nombre>/`).
 3. Si creas una carpeta nueva, añádela a `FOLDERS` y ejecuta `node tools/hub-pages.mjs` para generar su página.
 
 ## Juegos
 
 | Juego | Jugar | Código |
 |---|---|---|
-| Dominium — conquista mundial por turnos, salas online con amigos y bots de 4 niveles | [`dominium/`](https://hub.nunezsouto.com/dominium/) | [`src/dominium`](src/dominium) |
-| Hexópolis — colonizar una isla, salas online con amigos y bots de 4 niveles | [`hexopolis/`](https://hub.nunezsouto.com/hexopolis/) | [`src/hexopolis`](src/hexopolis) |
-| MineMergeMatic — mina, fusiona y automatiza | [`minemergematic/`](https://hub.nunezsouto.com/minemergematic/) | |
-| Bills Must Be Paid — rompe huchas para pagar facturas | [`bills-must-be-paid/`](https://hub.nunezsouto.com/bills-must-be-paid/) | |
-| 2048 — con un bot que aprende a jugar | [`2048/`](https://hub.nunezsouto.com/2048/) | |
+| Dominium — conquista mundial por turnos, salas online con amigos y bots de 4 niveles | [`juegos/dominium/`](https://juegos.nunezsouto.com/dominium/) | [`src/dominium`](src/dominium) |
+| Hexópolis — colonizar una isla, salas online con amigos y bots de 4 niveles | [`juegos/hexopolis/`](https://juegos.nunezsouto.com/hexopolis/) | [`src/hexopolis`](src/hexopolis) |
+| MineMergeMatic — mina, fusiona y automatiza | [`juegos/minemergematic/`](https://juegos.nunezsouto.com/minemergematic/) | |
+| Bills Must Be Paid — rompe huchas para pagar facturas | [`juegos/bills-must-be-paid/`](https://juegos.nunezsouto.com/bills-must-be-paid/) | |
+| 2048 — con un bot que aprende a jugar | [`juegos/2048/`](https://juegos.nunezsouto.com/2048/) | |
 
 ## Herramientas
 
 | Herramienta | Abrir | Código |
 |---|---|---|
-| Planta Libre — dibuja tu piso a escala, amuéblalo y recórrelo en 3D | [`planta-libre/`](https://hub.nunezsouto.com/planta-libre/) | [`planta-libre/index.html`](planta-libre/index.html) (un solo archivo) |
+| Planta Libre — dibuja tu piso a escala, amuéblalo y recórrelo en 3D | [`herramientas/planta-libre/`](https://herramientas.nunezsouto.com/planta-libre/) | [`herramientas/planta-libre/index.html`](herramientas/planta-libre/index.html) (un solo archivo) |
 
-Planta Libre funciona también descargando `planta-libre/index.html` y abriéndolo con doble clic. Los planos se guardan en el navegador; para pasarlos a otro ordenador usa Exportar → JSON.
+Planta Libre funciona también descargando `herramientas/planta-libre/index.html` y abriéndolo con doble clic. Los planos se guardan en el navegador; para pasarlos a otro ordenador usa Exportar → JSON.
 
 ## Cómo está montado Hexópolis
 
-- `hexopolis/` — la web del juego que se publica en el hub (se genera con `npm run build`).
+- `juegos/hexopolis/` — la web del juego que se publica en juegos.nunezsouto.com (se genera con `npm run build`).
 - `src/hexopolis/` — el código. El servidor de salas online corre gratis en Render (*Root Directory* `src/hexopolis`, `npm install`, `npm start`) y se actualiza solo con cada cambio en este repositorio.
 
 Para regenerar la web tras un cambio:
@@ -40,12 +49,12 @@ Para regenerar la web tras un cambio:
 ```bash
 cd src/hexopolis
 SERVER_URL=https://hexopolis.onrender.com npm run build
-rm -rf ../../hexopolis && cp -R dist ../../hexopolis
+rm -rf ../../juegos/hexopolis && cp -R dist ../../juegos/hexopolis
 ```
 
 ## Cómo está montado Dominium
 
-- `dominium/` — la web del juego que se publica en el hub (se genera con `npm run build`).
+- `juegos/dominium/` — la web del juego que se publica en juegos.nunezsouto.com (se genera con `npm run build`).
 - `src/dominium/` — el código. El servidor de salas online corre gratis en Render (*Root Directory* `src/dominium`, `npm install`, `npm start`) y se actualiza solo con cada cambio en este repositorio. No tiene dependencias.
 
 Para regenerar la web tras un cambio:
@@ -53,5 +62,5 @@ Para regenerar la web tras un cambio:
 ```bash
 cd src/dominium
 SERVER_URL=https://dominium-gt9w.onrender.com npm run build
-rm -rf ../../dominium && cp -R dist ../../dominium
+rm -rf ../../juegos/dominium && cp -R dist ../../juegos/dominium
 ```

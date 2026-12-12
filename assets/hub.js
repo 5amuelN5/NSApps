@@ -1,4 +1,4 @@
-/* NS Hub — dibuja la portada y cualquier carpeta a partir de assets/catalog.js. */
+/* nunezsouto.com — dibuja la portada y cualquier carpeta a partir de assets/catalog.js. */
 (() => {
 'use strict';
 
@@ -14,7 +14,17 @@ const subfolders = (p) => FOLDERS.filter((f) => parentOf(f.path) === p);
 const itemsIn = (p) => ITEMS.filter((i) => i.folder === p).sort(byNew);
 const itemsUnder = (p) => ITEMS.filter((i) => !p || i.folder === p || i.folder.startsWith(p + '/')).sort(byNew);
 const byNew = (a, b) => b.date.localeCompare(a.date);
-const urlOf = (p) => (p ? `/${p}/` : '/');
+/* Cada sección vive en su subdominio: /juegos/x/ se abre en juegos.nunezsouto.com/x/.
+   En local (localhost, archivo) se usan las rutas tal cual. */
+const SECTIONS = ['juegos', 'herramientas', 'apuntes'];
+const LIVE = /(^|\.)nunezsouto\.com$/.test(location.hostname);
+const href = (u) => {
+  if (!LIVE) return u;
+  const m = u.match(/^\/([^/]+)(\/.*)?$/);
+  if (m && SECTIONS.includes(m[1])) return `https://${m[1]}.nunezsouto.com${m[2] || '/'}`;
+  return `https://www.nunezsouto.com${u}`;
+};
+const urlOf = (p) => href(p ? `/${p}/` : '/');
 const trail = (p) => { const out = []; let cur = p; while (cur) { out.unshift(F[cur]); cur = parentOf(cur); } return out; };
 
 const NOUN = { herramientas: ['herramienta', 'herramientas'], juegos: ['juego', 'juegos'], apuntes: ['apunte', 'apuntes'] };
@@ -57,7 +67,7 @@ function folderEl(f) {
 }
 function fileEl(i) {
   const { c } = tone(i.folder);
-  return `<a class="file" href="${i.url}" style="--c:${c}">
+  return `<a class="file" href="${href(i.url)}" style="--c:${c}">
     <span class="sheet"><img src="${i.cover}" alt="" width="1200" height="900" loading="lazy"></span>
     <span class="name"><b>${esc(i.name)}</b><time datetime="${i.date}">${fmtDate(i.date)}</time></span>
     <span class="kind">${esc(i.kind)}</span>
@@ -70,16 +80,16 @@ function header() {
   const tops = FOLDERS.filter((f) => !f.path.includes('/'));
   return `<a class="skip" href="#main">Saltar al contenido</a>
   <header class="topbar wrap" id="topbar">
-    <a class="brand" href="/" translate="no"><img src="/assets/logo.svg" alt="" width="30" height="30">NS Hub</a>
+    <a class="brand" href="${urlOf('')}" translate="no"><img src="/assets/logo.svg" alt="" width="30" height="30">Núñez Souto</a>
     <nav class="nav" id="nav" aria-label="Secciones">${tops.map((f) =>
       `<a href="${urlOf(f.path)}" style="--dot:${f.color}" ${topOf(here) === f.path ? 'aria-current="page"' : ''}>${esc(f.name)}</a>`).join('')}</nav>
-    <button class="search-btn" type="button" data-search aria-label="Buscar en el hub">${ICON.search}<span class="lbl">Buscar…</span><kbd>${isMac ? '⌘' : 'Ctrl'}&nbsp;K</kbd></button>
+    <button class="search-btn" type="button" data-search aria-label="Buscar en nunezsouto.com">${ICON.search}<span class="lbl">Buscar…</span><kbd>${isMac ? '⌘' : 'Ctrl'}&nbsp;K</kbd></button>
     <button class="menu-btn" type="button" id="menuBtn" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav">${ICON.menu}</button>
   </header>`;
 }
 function footer() {
   return `<footer class="footer wrap">
-    <span>Samuel Núñez · <span translate="no">hub.nunezsouto.com</span></span>
+    <span>Núñez Souto · <span translate="no">nunezsouto.com</span></span>
     <nav aria-label="Pie">${FOLDERS.filter((f) => !f.path.includes('/')).map((f) => `<a href="${urlOf(f.path)}">${esc(f.name)}</a>`).join('')}<a href="https://github.com/5amuelN5/NSApps" rel="noopener">Código en GitHub</a></nav>
   </footer>`;
 }
@@ -91,7 +101,7 @@ function rootView() {
     const { c } = tone(i.folder);
     const where = trail(i.folder).map((f) => `<a href="${urlOf(f.path)}">${esc(f.name)}</a>`).join(' / ');
     return `<tr style="--c:${c}">
-      <td><a class="item" href="${i.url}"><img src="${i.cover}" alt="" width="56" height="42" loading="lazy"><span>${esc(i.name)}</span></a></td>
+      <td><a class="item" href="${href(i.url)}"><img src="${i.cover}" alt="" width="56" height="42" loading="lazy"><span>${esc(i.name)}</span></a></td>
       <td class="where"><span class="dot" aria-hidden="true"></span>${where}</td>
       <td><time datetime="${i.date}">${fmtDate(i.date)}</time></td></tr>`;
   }).join('');
@@ -100,8 +110,8 @@ function rootView() {
   return `<section class="root wrap">
       <div class="root-head">
         <div>
-          <div class="path" data-depth="0"><span class="root-seg" translate="no">nunezsouto</span><span class="sep" aria-hidden="true">/</span><h1>hub</h1></div>
-          <div class="intro"><p><strong>${hello}</strong> Aquí están las herramientas, los juegos y los apuntes de Samuel Núñez. Todo se abre en el navegador, sin instalar nada.</p></div>
+          <div class="path" data-depth="0"><span class="root-seg" translate="no">nunezsouto</span><span class="sep" aria-hidden="true">/</span><h1>inicio</h1></div>
+          <div class="intro"><p><strong>${hello}</strong> Aquí están nuestras herramientas, juegos y apuntes. Todo se abre en el navegador, sin instalar nada.</p></div>
         </div>
         ${factCard()}
       </div>
@@ -150,10 +160,10 @@ function bindFact() {
 /* ---------- carpeta ---------- */
 function folderView(p) {
   const f = F[p];
-  if (!f) return `<section class="folder-view wrap"><div class="path"><a href="/">hub</a><span class="sep">/</span><h1>No encontrada</h1></div><div class="intro"><p>Esta carpeta no existe. Vuelve al inicio para ver todo el contenido.</p></div></section>`;
+  if (!f) return `<section class="folder-view wrap"><div class="path"><a href="${urlOf('')}">inicio</a><span class="sep">/</span><h1>No encontrada</h1></div><div class="intro"><p>Esta carpeta no existe. Vuelve al inicio para ver todo el contenido.</p></div></section>`;
   const { c } = tone(p);
   const t = trail(p);
-  const crumbs = `<span class="trail">${[`<a href="/">hub</a>`, ...t.slice(0, -1).map((x) => `<a href="${urlOf(x.path)}">${esc(x.name)}</a>`)]
+  const crumbs = `<span class="trail">${[`<a href="${urlOf('')}">inicio</a>`, ...t.slice(0, -1).map((x) => `<a href="${urlOf(x.path)}">${esc(x.name)}</a>`)]
     .join('<span class="sep" aria-hidden="true">/</span>')}<span class="sep" aria-hidden="true">/</span></span><h1>${esc(f.name)}</h1>`;
   const subs = subfolders(p), items = itemsIn(p);
   const label = nounOf(p)[1];
@@ -174,14 +184,14 @@ function palette() {
   const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const entries = [
     ...FOLDERS.map((f) => ({ type: 'Carpetas', name: f.name, sub: trail(f.path).slice(0, -1).map((x) => x.name).join(' / ') || summary(f.path), url: urlOf(f.path), path: f.path, hay: `${f.name} ${f.desc || ''}` })),
-    ...[...ITEMS].sort(byNew).map((i) => ({ type: 'Contenido', name: i.name, sub: `${i.kind} en ${F[i.folder].name}`, url: i.url, cover: i.cover, path: i.folder, hay: `${i.name} ${i.kind} ${i.desc} ${trail(i.folder).map((x) => x.name).join(' ')}` })),
+    ...[...ITEMS].sort(byNew).map((i) => ({ type: 'Contenido', name: i.name, sub: `${i.kind} en ${F[i.folder].name}`, url: href(i.url), cover: i.cover, path: i.folder, hay: `${i.name} ${i.kind} ${i.desc} ${trail(i.folder).map((x) => x.name).join(' ')}` })),
   ];
   const open = () => {
     if (box) return;
     opener = document.activeElement;
     box = document.createElement('div');
     box.className = 'palette';
-    box.innerHTML = `<div class="palette-box" role="dialog" aria-modal="true" aria-label="Buscar en el hub">
+    box.innerHTML = `<div class="palette-box" role="dialog" aria-modal="true" aria-label="Buscar en nunezsouto.com">
       <div class="palette-in">${ICON.search}<input id="pq" type="text" name="q" placeholder="Busca carpetas, juegos o apuntes…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="pl" aria-label="Buscar"><kbd>Esc</kbd></div>
       <div class="palette-list" id="pl" role="listbox" aria-live="polite"></div>
       <div class="palette-foot"><span><kbd>↑</kbd><kbd>↓</kbd> moverse</span><span><kbd>↵</kbd> abrir</span><span><kbd>Esc</kbd> cerrar</span></div>
@@ -238,7 +248,7 @@ function palette() {
 
 /* ---------- montaje ---------- */
 // enlaces antiguos de la portada (#juegos, #herramientas, #apuntes)
-if (!here && /^#(juegos|herramientas|apuntes)$/.test(location.hash)) location.replace(`/${location.hash.slice(1)}/`);
+if (!here && /^#(juegos|herramientas|apuntes)$/.test(location.hash)) location.replace(urlOf(location.hash.slice(1)));
 
 document.body.insertAdjacentHTML('afterbegin', header());
 const main = $('#main');

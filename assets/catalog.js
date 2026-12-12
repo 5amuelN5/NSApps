@@ -1,8 +1,9 @@
-/* NS Hub — catálogo.
+/* nunezsouto.com — catálogo.
  *
  * FOLDERS: cada carpeta del hub. `path` es su dirección (sin barras al principio ni al final).
  *          Las carpetas de primer nivel llevan color; las subcarpetas heredan el de su sección.
- * ITEMS:   cada herramienta, juego o apunte. `folder` es la carpeta donde aparece y `url` dónde se abre.
+ * ITEMS:   cada herramienta, juego o apunte. `folder` es la carpeta donde aparece y `url` dónde se abre, con la carpeta de su sección delante (/juegos/…, /herramientas/…, /apuntes/…):
+ *          en la web se convierte en juegos.nunezsouto.com/…, herramientas.nunezsouto.com/…, etc.
  *
  * Al añadir una carpeta nueva, ejecuta `node tools/hub-pages.mjs` para crear su página.
  */
@@ -23,23 +24,23 @@ window.NS_CATALOG = {
   ],
 
   ITEMS: [
-    { id: 'planta-libre', folder: 'herramientas', url: '/planta-libre/', name: 'Planta Libre', kind: 'Editor de planos 3D',
+    { id: 'planta-libre', folder: 'herramientas', url: '/herramientas/planta-libre/', name: 'Planta Libre', kind: 'Editor de planos 3D',
       date: '2026-11-16', cover: '/covers/planta-libre.jpg',
       desc: 'Dibuja tu piso a escala, amuéblalo con más de 40 muebles y recórrelo por dentro en 3D.' },
 
-    { id: 'dominium', folder: 'juegos', url: '/dominium/', name: 'Dominium', kind: 'Estrategia online',
+    { id: 'dominium', folder: 'juegos', url: '/juegos/dominium/', name: 'Dominium', kind: 'Estrategia online',
       date: '2026-11-14', cover: '/covers/dominium.jpg',
       desc: 'Conquista el mundo por turnos con dados, cartas y alianzas. Salas con amigos o bots de 4 niveles.' },
-    { id: 'hexopolis', folder: 'juegos', url: '/hexopolis/', name: 'Hexópolis', kind: 'Estrategia online',
+    { id: 'hexopolis', folder: 'juegos', url: '/juegos/hexopolis/', name: 'Hexópolis', kind: 'Estrategia online',
       date: '2026-11-13', cover: '/covers/hexopolis.jpg',
       desc: 'Coloniza una isla que cambia en cada partida. Comercia, construye y gana a tus amigos o a los bots.' },
-    { id: 'minemergematic', folder: 'juegos', url: '/minemergematic/', name: 'MineMergeMatic', kind: 'Idle de fusión',
+    { id: 'minemergematic', folder: 'juegos', url: '/juegos/minemergematic/', name: 'MineMergeMatic', kind: 'Idle de fusión',
       date: '2026-10-10', cover: '/covers/minemergematic.jpg',
       desc: 'Mina, fusiona y automatiza tu cueva hasta encontrar el legendario Galactium.' },
-    { id: 'bills-must-be-paid', folder: 'juegos', url: '/bills-must-be-paid/', name: 'Bills Must Be Paid', kind: 'Arcade',
+    { id: 'bills-must-be-paid', folder: 'juegos', url: '/juegos/bills-must-be-paid/', name: 'Bills Must Be Paid', kind: 'Arcade',
       date: '2026-10-09', cover: '/covers/bills-must-be-paid.jpg',
       desc: 'Rompe cerditos hucha a martillazos para pagar todas tus facturas antes de que te ahoguen.' },
-    { id: '2048', folder: 'juegos', url: '/2048/', name: '2048', kind: 'Puzle con IA',
+    { id: '2048', folder: 'juegos', url: '/juegos/2048/', name: '2048', kind: 'Puzle con IA',
       date: '2026-10-06', cover: '/covers/2048.jpg',
       desc: 'Une fichas iguales hasta llegar a 2048 y entrena a un bot que aprende a jugar solo.' },
 
