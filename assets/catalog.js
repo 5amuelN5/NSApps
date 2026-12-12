@@ -44,6 +44,10 @@ window.NS_CATALOG = {
       date: '2026-10-06', cover: '/covers/2048.jpg',
       desc: 'Une fichas iguales hasta llegar a 2048 y entrena a un bot que aprende a jugar solo.' },
 
+    { id: 'privacidad-y-proteccion-de-datos', folder: 'apuntes/4-empresa-y-tecnologia/1-cuatrimestre',
+      url: '/apuntes/4-empresa-y-tecnologia/1-cuatrimestre/privacidad-y-proteccion-de-datos/', name: 'Privacidad y Protección de Datos', kind: 'Preparador del examen final',
+      date: '2026-12-12', cover: '/covers/privacidad-y-proteccion-de-datos.jpg',
+      desc: 'RGPD y más: 5 temas con diapositivas y simuladores, 246 preguntas de test con ayuda, 4 simulacros y 45 conceptos.' },
     { id: 'sostenibilidad', folder: 'apuntes/4-empresa-y-tecnologia/1-cuatrimestre',
       url: '/apuntes/4-empresa-y-tecnologia/1-cuatrimestre/sostenibilidad/', name: 'Sostenibilidad', kind: 'Preparador del examen final',
       date: '2026-12-12', cover: '/covers/sostenibilidad.jpg',
