@@ -77,16 +77,20 @@ kbd { font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: va
   border-bottom-color: var(--line);
 }
 .bar-in { height: 100%; display: flex; align-items: center; gap: clamp(16px, 3vw, 40px); }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; letter-spacing: -.01em; flex: none; }
-.logo { width: 30px; height: 30px; flex: none; }
-.logo .frame { fill: var(--ink); transition: fill .3s; }
-.logo .stroke { stroke: var(--bg); stroke-dasharray: 100; stroke-dashoffset: 100; animation: draw 1.1s .15s var(--ease) forwards; }
-.logo circle { transform-box: fill-box; transform-origin: center; transform: scale(0); animation: pop .5s var(--ease) forwards; }
-.logo circle:nth-of-type(1) { animation-delay: .1s; } .logo circle:nth-of-type(2) { animation-delay: .35s; }
-.logo circle:nth-of-type(3) { animation-delay: .6s; } .logo circle:nth-of-type(4) { animation-delay: .85s; }
-.logo .n4 { fill: var(--bg); }
-.brand:hover .logo circle { animation: bob .6s var(--ease); transform: scale(1); }
-.brand:hover .logo circle:nth-of-type(2) { animation-delay: .06s; } .brand:hover .logo circle:nth-of-type(3) { animation-delay: .12s; } .brand:hover .logo circle:nth-of-type(4) { animation-delay: .18s; }
+.brand { display: flex; align-items: center; gap: 9px; font-family: var(--serif); font-weight: 400; font-size: 23px; letter-spacing: -.005em; line-height: 1; flex: none; }
+.brand span { padding-top: 2px; }
+/* Logo: cuatro cuartos de círculo, uno por sección y uno por nosotros. Giran como baldosas */
+.logo { width: 28px; height: 28px; flex: none; overflow: visible; }
+.logo path { transform-box: fill-box; transform-origin: 50% 50%; animation: logo-in .7s var(--ease) backwards; transition: transform .55s var(--ease), fill .3s; }
+.logo .q1 { fill: #4F78FF; animation-delay: .05s; }
+.logo .q2 { fill: #F2B92E; animation-delay: .15s; transition-delay: .05s; }
+.logo .q3 { fill: #2FB585; animation-delay: .25s; transition-delay: .1s; }
+.logo .q4 { fill: var(--ink); animation-delay: .35s; transition-delay: .15s; }
+.brand:hover .logo .q1, .brand:focus-visible .logo .q1 { transform: rotate(90deg); }
+.brand:hover .logo .q2, .brand:focus-visible .logo .q2 { transform: rotate(-90deg); }
+.brand:hover .logo .q3, .brand:focus-visible .logo .q3 { transform: rotate(-90deg); }
+.brand:hover .logo .q4, .brand:focus-visible .logo .q4 { transform: rotate(90deg); }
+@keyframes logo-in { from { transform: scale(0) rotate(-90deg); } }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes pop { 0% { transform: scale(0); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
 @keyframes bob { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.35); } }

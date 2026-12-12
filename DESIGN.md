@@ -111,6 +111,24 @@ Los dibujos son SVG de `viewBox 0 0 520 340` y solo usan clases, para que cambie
 - Los bloques entran con un desplazamiento corto, y las fotos con cortina y paralaje.
 - Con `prefers-reduced-motion` todo queda quieto.
 
+## Logo
+
+- El símbolo son **cuatro cuartos de círculo** en una cuadrícula de 2×2, separados por una ranura fina. Juntos dibujan una N/S abstracta, de Núñez Souto.
+- Cada pieza es una parte de la casa:
+
+  | Pieza | Color | Significado |
+  |---|---|---|
+  | Arriba a la izquierda | azul `#4F78FF` | herramientas |
+  | Arriba a la derecha | ámbar `#F2B92E` | juegos |
+  | Abajo a la izquierda | verde `#2FB585` | apuntes |
+  | Abajo a la derecha | `--ink` | nosotros |
+
+- `assets/logo.svg` y los iconos de `icons/` llevan el símbolo sobre una placa `#131417` con radio 16/64. La cuarta pieza es `#F2F1EC`.
+- En la cabecera el símbolo va sin placa y se anima:
+  - al cargar, las piezas entran girando una tras otra;
+  - al pasar el ratón o al enfocar con el teclado, cada pieza gira 90°, como baldosas que se recolocan.
+- Al lado, «Núñez Souto» va en Instrument Serif de 23px.
+
 ## Iconos
 
 - Iconos de trazo de 1.9px, dibujados en SVG con el mismo estilo que el logo. No se usan emojis.

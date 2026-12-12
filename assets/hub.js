@@ -72,11 +72,11 @@ const ICON = {
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
 /* ---------- piezas comunes ---------- */
-const LOGO = `<svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
-  <rect class="frame" width="64" height="64" rx="15"/>
-  <path class="stroke" d="M19 45V19l26 26V19" fill="none" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" pathLength="100"/>
-  <circle cx="19" cy="45" r="5.4" fill="#2E5BFF"/><circle cx="19" cy="19" r="5.4" fill="#F2A900"/>
-  <circle cx="45" cy="45" r="5.4" fill="#1FA37A"/><circle class="n4" cx="45" cy="19" r="5.4"/>
+const LOGO = `<svg class="logo" viewBox="10 10 44 44" aria-hidden="true">
+  <path class="q1" d="M12 31.2L12 12A19.2 19.2 0 0 1 31.2 31.2Z"/>
+  <path class="q2" d="M32.8 31.2L32.8 12A19.2 19.2 0 0 1 52 31.2Z"/>
+  <path class="q3" d="M31.2 32.8L31.2 52A19.2 19.2 0 0 1 12 32.8Z"/>
+  <path class="q4" d="M52 32.8L52 52A19.2 19.2 0 0 1 32.8 32.8Z"/>
 </svg>`;
 
 function header() {
@@ -211,7 +211,7 @@ let detailP = null;
 const loadDetail = () => detailP || (detailP = new Promise((ok) => {
   if (window.NS_FACT_DETAIL) return ok(window.NS_FACT_DETAIL);
   const s = document.createElement('script');
-  s.src = '/assets/facts-detail.js?v=3'; s.onload = () => ok(window.NS_FACT_DETAIL || {}); s.onerror = () => ok({});
+  s.src = '/assets/facts-detail.js?v=4'; s.onload = () => ok(window.NS_FACT_DETAIL || {}); s.onerror = () => ok({});
   document.head.appendChild(s);
 }));
 async function renderStory() {

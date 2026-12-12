@@ -1,8 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="NS Hub">
-  <rect width="64" height="64" rx="15" fill="#14161B"/>
-  <path d="M19 45V19l26 26V19" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="19" cy="45" r="5.4" fill="#2E5BFF"/>
-  <circle cx="19" cy="19" r="5.4" fill="#F2A900"/>
-  <circle cx="45" cy="45" r="5.4" fill="#1FA37A"/>
-  <circle cx="45" cy="19" r="5.4" fill="#fff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Núñez Souto">
+  <rect width="64" height="64" rx="16" fill="#131417"/>
+  <path fill="#4F78FF" d="M12 31.2L12 12A19.2 19.2 0 0 1 31.2 31.2Z"/>
+  <path fill="#F2B92E" d="M32.8 31.2L32.8 12A19.2 19.2 0 0 1 52 31.2Z"/>
+  <path fill="#2FB585" d="M31.2 32.8L31.2 52A19.2 19.2 0 0 1 12 32.8Z"/>
+  <path fill="#F2F1EC" d="M52 32.8L52 52A19.2 19.2 0 0 1 32.8 32.8Z"/>
 </svg>
