@@ -21,7 +21,7 @@ Las páginas personales van aparte, cada una en su propio Worker:
 |---|---|---|
 | https://samuel.nunezsouto.com/ | `samuel/` (lo publicado está en `samuel/public/`) | `samuel` |
 
-Cada uno tiene su `wrangler.jsonc` y se despliega solo cuando cambia su carpeta en `main`. La foto de Samuel va en `samuel/public/foto.webp` (y, para la tarjeta de la portada, en `photos/samuel.webp` con `photo` en `PEOPLE` de `assets/hub.js`).
+Cada uno tiene su `wrangler.jsonc` y se despliega solo cuando cambia su carpeta en `main`. La foto de Samuel va en `samuel/public/foto.webp` (y, para la tarjeta de la portada, en `photos/samuel-480.webp` con `photo` en `PEOPLE` de `assets/hub.js`).
 
 Para añadir algo:
 

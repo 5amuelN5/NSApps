@@ -379,8 +379,11 @@ kbd { font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: va
 .person.live .person-state .dot { background: var(--notes-d); animation: none; }
 .person.live .person-state svg { width: 15px; height: 15px; transition: transform .25s var(--ease); }
 .person.live:hover .person-state svg { transform: translateX(3px); }
-.person-photo { position: absolute; right: clamp(20px, 3vw, 32px); top: clamp(20px, 3vw, 32px); width: clamp(88px, 10vw, 124px); height: clamp(88px, 10vw, 124px); border-radius: 50%; object-fit: cover; border: 1px solid var(--line-2); transition: transform .6s var(--ease); }
+.person-photo { position: absolute; right: clamp(20px, 3vw, 32px); top: clamp(20px, 3vw, 32px); width: var(--ph); height: var(--ph); border-radius: 50%; object-fit: cover; border: 1px solid var(--line-2); transition: transform .6s var(--ease); }
 .person.live:hover .person-photo { transform: scale(1.04) rotate(-2deg); }
+.person.has-photo { --ph: clamp(112px, 12.5vw, 168px); }
+/* si la foto no cabe al lado del nombre, la tarjeta crece y la foto queda encima */
+@media (max-width: 1299px) { .person.has-photo { min-height: calc(var(--ph) + clamp(20px, 3vw, 32px) + 160px); } }
 
 /* ---------- página de sección ---------- */
 .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ink-3); font-size: 14px; margin-bottom: clamp(16px, 2.6vh, 24px); }
