@@ -187,7 +187,7 @@ function home() {
 
 /* las páginas personales; photo: retrato cuadrado en /photos (null = inicial dibujada) */
 const PEOPLE = [
-  { name: 'Samuel', url: 'https://samuel.nunezsouto.com/', photo: null },
+  { name: 'Samuel', url: 'https://samuel.nunezsouto.com/', photo: '/photos/samuel-480.webp' },
   { name: 'Gabriel', url: null, photo: null },
 ];
 
