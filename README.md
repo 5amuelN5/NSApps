@@ -20,6 +20,7 @@ Las páginas personales van aparte, cada una en su propio Worker:
 | Dirección | Carpeta | Worker |
 |---|---|---|
 | https://samuel.nunezsouto.com/ | `samuel/` (lo publicado está en `samuel/public/`) | `samuel` |
+| https://gabriel.nunezsouto.com/ | `gabriel/` (lo publicado está en `gabriel/public/`) | `gabriel` |
 
 Cada uno tiene su `wrangler.jsonc` y se despliega solo cuando cambia su carpeta en `main`. La foto de Samuel va en `samuel/public/foto.webp` (y, para la tarjeta de la portada, en `photos/samuel-480.webp` con `photo` en `PEOPLE` de `assets/hub.js`).
 

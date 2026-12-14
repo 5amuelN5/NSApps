@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<script>try{if(/(?:^|; )ns_theme=light/.test(document.cookie))document.documentElement.dataset.theme='light'}catch(e){}</script>
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/gabriel.css?v=1">
+<title>Gabriel Núñez Souto</title>
+<meta name="description" content="Página personal de Gabriel Núñez Souto.">
+<link rel="canonical" href="https://gabriel.nunezsouto.com/">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="Gabriel Núñez Souto">
+<meta property="og:url" content="https://gabriel.nunezsouto.com/">
+</head>
+<body>
+<header class="bar">
+  <a class="home" href="https://www.nunezsouto.com/" title="Ir a nunezsouto.com"><img src="/logo.svg" alt="">nunezsouto.com</a>
+  <button class="theme" type="button" id="theme">Tema claro</button>
+</header>
+<main>
+  <section class="intro">
+    <p class="tag">Página personal</p>
+    <h1>Gabriel <em>Núñez Souto</em></h1>
+    <p class="lead">Esta página está en construcción. Muy pronto habrá aquí algo más.</p>
+    <a class="btn" href="https://www.nunezsouto.com/">Ver nunezsouto.com</a>
+  </section>
+</main>
+<footer>© Gabriel Núñez Souto · <a href="https://www.nunezsouto.com/">nunezsouto.com</a></footer>
+<script>
+(function(){var b=document.getElementById("theme"),r=document.documentElement;
+function label(){b.textContent=r.dataset.theme==="light"?"Tema oscuro":"Tema claro"}label();
+b.addEventListener("click",function(){var l=r.dataset.theme!=="light";if(l)r.dataset.theme="light";else delete r.dataset.theme;
+document.cookie="ns_theme="+(l?"light":"dark")+";domain=.nunezsouto.com;path=/;max-age=31536000;samesite=lax";label()})})();
+</script>
+</body>
+</html>
