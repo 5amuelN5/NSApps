@@ -15,6 +15,14 @@ Cada sección tiene su subdominio, y su contenido está en la carpeta del mismo 
 
 `worker/index.js` hace el reparto: `juegos.nunezsouto.com/dominium/` sirve `juegos/dominium/`, y así con cada sección. `/assets`, `/covers` e `/icons` son comunes a todas. La portada muestra un dato curioso al azar en cada visita (`assets/facts.js`).
 
+Las páginas personales van aparte, cada una en su propio Worker:
+
+| Dirección | Carpeta | Worker |
+|---|---|---|
+| https://samuel.nunezsouto.com/ | `samuel/` (lo publicado está en `samuel/public/`) | `samuel` |
+
+Cada uno tiene su `wrangler.jsonc` y se despliega solo cuando cambia su carpeta en `main`. La foto de Samuel va en `samuel/public/foto.webp` (y, para la tarjeta de la portada, en `photos/samuel.webp` con `photo` en `PEOPLE` de `assets/hub.js`).
+
 Para añadir algo:
 
 1. Mete su carpeta dentro de su sección (un juego en `juegos/<nombre>/`, una herramienta en `herramientas/<nombre>/`, un apunte en la carpeta de su cuatrimestre, por ejemplo `apuntes/4-empresa-y-tecnologia/2-cuatrimestre/<nombre>/index.html`) y una carátula 4:3 en `covers/<nombre>.jpg`.

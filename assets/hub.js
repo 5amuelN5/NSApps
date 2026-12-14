@@ -173,14 +173,23 @@ function home() {
 
   <section class="block container" aria-labelledby="h-people">
     <div class="h-sec rv"><h2 id="h-people">Quiénes somos</h2><p>Dos hermanos, dos páginas.</p></div>
-    <div class="people">${['Samuel', 'Gabriel'].map((n, k) => `<div class="person rv" style="--d:${k * 0.08}s">
-      <span class="initial" aria-hidden="true">${n[0]}</span>
-      <span class="label">${n.toLowerCase()}.nunezsouto.com</span>
-      <span class="person-name">${n} <em>Núñez</em></span>
-      <span class="person-state"><span class="dot"></span>Página personal en preparación</span>
-    </div>`).join('')}</div>
+    <div class="people">${PEOPLE.map((m, k) => {
+      const tag = m.url ? 'a' : 'div';
+      return `<${tag} class="person rv${m.url ? ' live' : ''}${m.photo ? ' has-photo' : ''}" style="--d:${k * 0.08}s"${m.url ? ` href="${m.url}"` : ''}>
+      ${m.photo ? `<img class="person-photo" src="${m.photo}" alt="${esc(m.name)} Núñez Souto" width="240" height="240" loading="lazy" decoding="async">` : `<span class="initial" aria-hidden="true">${m.name[0]}</span>`}
+      <span class="label">${m.name.toLowerCase()}.nunezsouto.com</span>
+      <span class="person-name">${m.name} <em>Núñez</em></span>
+      <span class="person-state"><span class="dot"></span>${m.url ? `Ver su página ${ICON.arrow}` : 'Página personal en preparación'}</span>
+    </${tag}>`;
+    }).join('')}</div>
   </section>`;
 }
+
+/* las páginas personales; photo: retrato cuadrado en /photos (null = inicial dibujada) */
+const PEOPLE = [
+  { name: 'Samuel', url: 'https://samuel.nunezsouto.com/', photo: null },
+  { name: 'Gabriel', url: null, photo: null },
+];
 
 /* ---------- el dato curioso: titular que se despliega en una ficha ---------- */
 const FACT_TONE = { Espacio: 'herramientas', 'Tecnología': 'herramientas', Economía: 'herramientas', Juegos: 'juegos', Historia: 'juegos', Ciencia: 'juegos', Naturaleza: 'apuntes', Sostenibilidad: 'apuntes' };
@@ -210,7 +219,7 @@ let detailP = null;
 const loadDetail = () => detailP || (detailP = new Promise((ok) => {
   if (window.NS_FACT_DETAIL) return ok(window.NS_FACT_DETAIL);
   const s = document.createElement('script');
-  s.src = '/assets/facts-detail.js?v=11'; s.onload = () => ok(window.NS_FACT_DETAIL || {}); s.onerror = () => ok({});
+  s.src = '/assets/facts-detail.js?v=12'; s.onload = () => ok(window.NS_FACT_DETAIL || {}); s.onerror = () => ok({});
   document.head.appendChild(s);
 }));
 async function renderStory() {

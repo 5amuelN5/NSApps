@@ -1,0 +1,97 @@
+/* samuel.nunezsouto.com — mismos tokens que nunezsouto.com (ver DESIGN.md en la raíz del repositorio) */
+:root {
+  --bg: #0D0E10; --surface: #16181B; --sunken: #1E2024;
+  --ink: #F2F1EC; --ink-2: #B9BBC1; --ink-3: #8F939B;
+  --line: #24262A; --line-2: #34373C;
+  --dot: rgb(255 255 255 / .13);
+  --accent: #F2B92E;
+  --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --font: "Schibsted Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --max: 1200px; --gutter: clamp(20px, 4vw, 48px);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #F5F4EF; --surface: #FFFFFF; --sunken: #ECEBE5;
+  --ink: #131417; --ink-2: #45484F; --ink-3: #63676F;
+  --line: #E2E1DA; --line-2: #C9C8C0;
+  --dot: rgb(0 0 0 / .12);
+  --accent: #BF7E00;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100dvh; display: flex; flex-direction: column;
+  background:
+    radial-gradient(var(--dot) 1px, transparent 1.4px) 0 0 / 28px 28px,
+    var(--bg);
+  color: var(--ink); font: 400 16px/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color .4s, color .4s;
+}
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+.wrap { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; }
+
+/* cabecera */
+.bar { height: 64px; }
+.bar-in { height: 100%; display: flex; align-items: center; justify-content: space-between; }
+.brand { display: flex; align-items: center; gap: 9px; font-family: var(--serif); font-size: 23px; line-height: 1; }
+.logo { width: 28px; height: 28px; overflow: visible; }
+.logo path, .mark path { transform-box: fill-box; transform-origin: 50% 50%; transition: transform .55s var(--ease); }
+.q1 { fill: #4F78FF; } .q2 { fill: #F2B92E; } .q3 { fill: #2FB585; } .q4 { fill: var(--ink); }
+.brand:hover .q1, .brand:hover .q4 { transform: rotate(90deg); }
+.brand:hover .q2, .brand:hover .q3 { transform: rotate(-90deg); }
+.icon-btn { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 999px; border: 1px solid var(--line-2); background: color-mix(in srgb, var(--surface) 70%, transparent); color: var(--ink); cursor: pointer; transition: border-color .15s; }
+.icon-btn:hover { border-color: var(--ink-3); }
+.icon-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.icon-btn .moon { display: none; }
+:root[data-theme="light"] .icon-btn .sun { display: none; }
+:root[data-theme="light"] .icon-btn .moon { display: block; }
+
+/* portada personal */
+.hero { flex: 1; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center; gap: clamp(40px, 6vw, 96px); padding-block: clamp(40px, 8vh, 96px); }
+.kicker { display: flex; align-items: center; gap: 10px; margin: 0 0 22px; color: var(--ink-3); font-size: 14px; }
+.live { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: live 2.4s infinite; }
+@keyframes live { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 10px transparent; } }
+.name { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(60px, 9.4vw, 136px); line-height: .9; letter-spacing: -.025em; }
+.name em { color: var(--ink-2); }
+.lead { margin: clamp(22px, 3vh, 32px) 0 0; max-width: 30em; color: var(--ink-2); font-size: clamp(17px, 1.45vw, 20px); line-height: 1.55; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: clamp(28px, 4vh, 40px); }
+.btn { display: inline-flex; align-items: center; gap: 9px; height: 46px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line-2); font-weight: 500; font-size: 15px; transition: border-color .2s, background-color .2s, transform .2s; }
+.btn:hover { border-color: var(--ink-3); }
+.btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s var(--ease); }
+.btn:hover svg { transform: translateX(3px); }
+.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn.primary svg { fill: currentColor; stroke: none; }
+.btn.primary:hover svg { transform: none; }
+
+/* retrato: arco con la marca de la casa */
+.portrait { position: relative; margin: 0; justify-self: center; width: min(100%, 420px); }
+.frame { position: relative; aspect-ratio: 4 / 5; border-radius: 999px 999px 24px 24px; overflow: hidden; background: var(--sunken); border: 1px solid var(--line); animation: rise 1s .1s var(--ease) both; }
+.frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mono { position: absolute; inset: 0; display: none; place-items: center; font-family: var(--serif); font-size: clamp(96px, 11vw, 150px); letter-spacing: -.04em; line-height: 1; color: var(--ink-3); }
+.mono em { color: var(--ink-2); }
+.portrait.empty img { display: none; }
+.portrait.empty .mono { display: flex; align-items: center; justify-content: center; }
+.mark { position: absolute; left: -22px; bottom: 30px; width: 76px; height: 76px; padding: 12px; border-radius: 20px; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 24px 48px -20px rgb(0 0 0 / .5); animation: rise 1s .35s var(--ease) both; }
+.portrait:hover .mark .q1, .portrait:hover .mark .q4 { transform: rotate(90deg); }
+.portrait:hover .mark .q2, .portrait:hover .mark .q3 { transform: rotate(-90deg); }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+.text > * { animation: rise .9s var(--ease) both; }
+.text > :nth-child(2) { animation-delay: .08s; } .text > :nth-child(3) { animation-delay: .16s; } .text > :nth-child(4) { animation-delay: .24s; }
+
+/* pie */
+.foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 22px 0 28px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 14px; }
+.foot a { color: var(--ink-2); }
+.foot a:hover { color: var(--ink); }
+
+@media (max-width: 820px) {
+  .hero { grid-template-columns: 1fr; padding-top: 24px; }
+  .portrait { order: -1; width: min(58%, 230px); justify-self: start; }
+  .mark { left: auto; right: -18px; bottom: 18px; width: 56px; height: 56px; padding: 9px; border-radius: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

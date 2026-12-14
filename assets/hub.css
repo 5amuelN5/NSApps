@@ -374,6 +374,13 @@ kbd { font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: va
 @keyframes blink { 50% { opacity: .25; } }
 .person .initial { position: absolute; right: -.02em; top: -.24em; font-family: var(--serif); font-style: italic; font-size: 260px; line-height: 1; color: transparent; -webkit-text-stroke: 1px var(--line-2); transition: transform .9s var(--ease); user-select: none; }
 .person:hover .initial { transform: translateY(12px) rotate(-5deg); }
+.person.live { border-style: solid; transition: border-color .25s, background-color .25s; }
+.person.live:hover { border-color: var(--ink-3); background: color-mix(in srgb, var(--surface) 60%, transparent); }
+.person.live .person-state .dot { background: var(--notes-d); animation: none; }
+.person.live .person-state svg { width: 15px; height: 15px; transition: transform .25s var(--ease); }
+.person.live:hover .person-state svg { transform: translateX(3px); }
+.person-photo { position: absolute; right: clamp(20px, 3vw, 32px); top: clamp(20px, 3vw, 32px); width: clamp(88px, 10vw, 124px); height: clamp(88px, 10vw, 124px); border-radius: 50%; object-fit: cover; border: 1px solid var(--line-2); transition: transform .6s var(--ease); }
+.person.live:hover .person-photo { transform: scale(1.04) rotate(-2deg); }
 
 /* ---------- página de sección ---------- */
 .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ink-3); font-size: 14px; margin-bottom: clamp(16px, 2.6vh, 24px); }
