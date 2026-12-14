@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/samuel.css?v=21">
+<link rel="stylesheet" href="/samuel.css?v=22">
 </head>
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -75,100 +75,157 @@
   </section>
 </div>
 
-<section class="sec about" id="sobre-mi" aria-labelledby="about-t">
-  <div class="sec-side">
+<section class="sec" id="sobre-mi" aria-labelledby="about-t">
+  <header class="sec-head">
     <h2 id="about-t">Sobre mí</h2>
-    <dl class="facts">
-      <div><dt>Base</dt><dd>Madrid</dd></div>
-      <div><dt>Estudios</dt><dd>Empresa y Tecnología, CUNEF</dd></div>
-      <div><dt>Ahora</dt><dd>CTO en Doyfi · Prácticas en Azenea · ZARA</dd></div>
-      <div><dt>Interés</dt><dd>Finanzas y tecnología</dd></div>
-    </dl>
-  </div>
-  <div class="sec-main prose">
-    <p class="big">Me interesa el punto donde se cruzan la tecnología y los modelos de negocio, y quiero construir un perfil que conecte operaciones, datos y decisiones estratégicas.</p>
-    <p>Ahora mismo compagino el final de mis estudios en Empresa y Tecnología en CUNEF con mis prácticas en Azenea y con mi papel como CTO de Doyfi, donde lidero la parte tecnológica del proyecto.</p>
-    <p>Desde 2022 formo parte del equipo de ZARA (Inditex) en Madrid. Ahí he desarrollado habilidades de atención al cliente, resolución de problemas y orientación a resultados en un entorno dinámico y muy competitivo.</p>
-    <p>Mi formación refuerza ese interés por unir tecnología y empresa. Busco aplicar lo que sé en los sectores financiero y tecnológico, mejorando procesos y abriendo nuevas oportunidades en un entorno que no deja de cambiar.</p>
-    <p>Fuera de las aulas sigo de cerca los mercados: gestiono mi propia cartera en eToro y me formo en análisis bursátil, finanzas corporativas y criptoactivos.</p>
+    <p>Mi tesis, en una línea: unir cómo funciona un negocio con cómo se construye la tecnología.</p>
+  </header>
+  <div class="about">
+    <article class="thesis">
+      <p class="claim">Quiero construir un perfil que conecte <mark class="m1">operaciones</mark>, <mark class="m2">datos</mark> y <mark class="m3">decisiones estratégicas</mark>.</p>
+      <div class="route">
+        <svg class="route-line" viewBox="0 0 600 90" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 78 C 60 76, 90 70, 100 66 S 170 74, 200 58 S 270 40, 300 44 S 370 50, 400 30 S 470 18, 500 16 S 570 8, 600 4"/></svg>
+        <ol>
+          <li class="r1"><b>Operaciones</b><span>ZARA · Azenea · INSIDE LVMH</span></li>
+          <li class="r2"><b>Datos</b><span>CUNEF · AWS · Doyfi</span></li>
+          <li class="r3"><b>Decisiones</b><span>Mercados · IEB · eToro</span></li>
+        </ol>
+      </div>
+      <div class="cols">
+        <p>Compagino el final de Empresa y Tecnología en CUNEF con mis prácticas en Azenea y con mi papel como CTO de Doyfi, donde llevo la parte tecnológica del proyecto.</p>
+        <p>Desde 2022 formo parte del equipo de ZARA (Inditex) en Madrid: atención al cliente, resolución de problemas y orientación a resultados en un entorno dinámico y muy competitivo.</p>
+        <p>Busco aplicar lo que sé en los sectores financiero y tecnológico, mejorando procesos y abriendo nuevas oportunidades en un entorno que no deja de cambiar.</p>
+        <p>Fuera de clase sigo los mercados de cerca: gestiono mi propia cartera y me formo en análisis bursátil, finanzas corporativas y criptoactivos.</p>
+      </div>
+    </article>
+    <aside class="sheet" aria-label="Ficha">
+      <h3>Ficha <span>SNS · Madrid</span></h3>
+      <dl>
+        <div><dt>Sector</dt><dd>Empresa × Tecnología</dd></div>
+        <div><dt>Posiciones abiertas</dt><dd>4</dd></div>
+        <div><dt>Antigüedad</dt><dd>ZARA · <span data-dur="2022-10"></span></dd></div>
+        <div><dt>Cartera propia, 2 años</dt><dd class="upt">▲ +67 %</dd></div>
+        <div><dt>Avance del grado</dt><dd><span class="deg">81 %</span></dd></div>
+        <div><dt>Certificaciones</dt><dd>4</dd></div>
+      </dl>
+      <p class="fine">Rentabilidades pasadas no garantizan rentabilidades futuras.</p>
+    </aside>
   </div>
 </section>
 
 <section class="sec" id="experiencia" aria-labelledby="exp-t">
-  <div class="sec-side">
+  <header class="sec-head">
     <h2 id="exp-t">Experiencia</h2>
-    <p class="side-note">De lo más reciente a lo más antiguo. Las duraciones se actualizan solas.</p>
-  </div>
-  <ol class="sec-main jobs">
-    <li class="job">
-      <div class="job-top"><h3>CTO <span>Doyfi</span></h3><p class="when">may 2026 – hoy · <span data-dur="2026-05"></span></p></div>
-      <p>Lidero la parte tecnológica del proyecto: el producto, las herramientas y cómo se construye.</p>
+    <p>Cuatro posiciones abiertas. El tiempo en cada una se actualiza solo.</p>
+  </header>
+  <div class="book">
+    <article class="pos" style="--c: var(--s2)">
+      <p class="pos-st"><i></i>Abierta · entrada may 2026</p>
+      <h3>CTO</h3><p class="pos-co">Doyfi</p>
+      <p class="pos-big"><span data-dur="2026-05"></span><small>en el puesto</small></p>
+      <svg class="spark" data-seed="11" viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <p class="pos-d">Llevo la parte tecnológica del proyecto: el producto, las herramientas y cómo se construye.</p>
       <ul class="tags"><li>Dirección tecnológica</li><li>Producto</li><li>Startup</li></ul>
       <a class="job-link" id="doyfi-link" hidden rel="noopener">Visitar Doyfi</a>
-    </li>
-    <li class="job">
-      <div class="job-top"><h3>Empleado en prácticas <span>Azenea</span></h3><p class="when">abr 2026 – hoy · <span data-dur="2026-04"></span></p></div>
-      <p>Prácticas que compagino con el final del grado: mi primer paso en la empresa fuera de la tienda.</p>
-      <ul class="tags"><li>Prácticas</li><li>Empresa</li></ul>
-    </li>
-    <li class="job">
-      <div class="job-top"><h3>Inversor particular <span>eToro</span></h3><p class="when">ene 2024 – hoy · <span data-dur="2024-01"></span></p></div>
-      <p>Gestiono mi propia cartera de inversión, con una rentabilidad del <b class="upt">+67 %</b> en los últimos dos años. Rentabilidades pasadas no garantizan rentabilidades futuras.</p>
+    </article>
+    <article class="pos" style="--c: var(--s1)">
+      <p class="pos-st"><i></i>Abierta · entrada abr 2026</p>
+      <h3>Empleado en prácticas</h3><p class="pos-co">Azenea</p>
+      <p class="pos-big"><span data-dur="2026-04"></span><small>en el puesto</small></p>
+      <svg class="spark" data-seed="5" viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <p class="pos-d">Prácticas que compagino con el final del grado: mi primer paso en la empresa fuera de la tienda.</p>
+      <ul class="tags"><li>Prácticas</li><li>Empresa</li><li>Procesos</li></ul>
+    </article>
+    <article class="pos" style="--c: var(--s3)">
+      <p class="pos-st"><i></i>Abierta · entrada ene 2024</p>
+      <h3>Inversor particular</h3><p class="pos-co">eToro</p>
+      <p class="pos-big up">+67 %<small>en los últimos 2 años</small></p>
+      <svg class="spark" data-seed="29" data-gain="1" viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <p class="pos-d">Gestiono mi propia cartera de inversión desde hace <span data-dur="2024-01"></span>. Rentabilidades pasadas no garantizan rentabilidades futuras.</p>
       <ul class="tags"><li>Mercados</li><li>Gestión de carteras</li></ul>
-    </li>
-    <li class="job">
-      <div class="job-top"><h3>Dependiente de tienda <span>Inditex · ZARA, Madrid</span></h3><p class="when">oct 2022 – hoy · <span data-dur="2022-10"></span></p></div>
-      <p>Atención al cliente, resolución de problemas y orientación a resultados en un entorno dinámico y muy competitivo.</p>
-      <ul class="tags"><li>Atención al cliente</li><li>Resolución de problemas</li><li>Orientación a resultados</li><li>Trabajo en equipo</li></ul>
-    </li>
-  </ol>
+    </article>
+    <article class="pos" style="--c: var(--s1)">
+      <p class="pos-st"><i></i>Abierta · entrada oct 2022</p>
+      <h3>Dependiente de tienda</h3><p class="pos-co">Inditex · ZARA, Madrid</p>
+      <p class="pos-big"><span data-dur="2022-10"></span><small>en el equipo</small></p>
+      <svg class="spark" data-seed="17" viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <p class="pos-d">Atención al cliente, resolución de problemas y orientación a resultados en un entorno dinámico y muy competitivo.</p>
+      <ul class="tags"><li>Atención al cliente</li><li>Resolución de problemas</li><li>Trabajo en equipo</li></ul>
+    </article>
+  </div>
 </section>
 
 <section class="sec" id="aptitudes" aria-labelledby="skills-t">
-  <div class="sec-side">
+  <header class="sec-head">
     <h2 id="skills-t">Aptitudes</h2>
-    <p class="side-note">Tres áreas que quiero unir en un mismo perfil.</p>
-  </div>
-  <div class="sec-main skills">
-    <article class="skill s1">
+    <p>Mi mapa de calor: tres sectores y dónde he aprendido cada cosa.</p>
+  </header>
+  <div class="heat">
+    <div class="sector" style="--c: var(--s1)">
       <h3>Negocio y operaciones</h3>
-      <ul><li>Atención al cliente</li><li>Resolución de problemas</li><li>Orientación a resultados</li><li>Operaciones (INSIDE LVMH)</li></ul>
-    </article>
-    <article class="skill s2">
+      <ul>
+        <li class="xl" style="--p: 46%"><b>Atención al cliente</b><small>ZARA</small></li>
+        <li style="--p: 34%"><b>Resolución de problemas</b><small>ZARA</small></li>
+        <li style="--p: 28%"><b>Orientación a resultados</b><small>ZARA</small></li>
+        <li style="--p: 22%"><b>Operaciones</b><small>INSIDE LVMH</small></li>
+        <li style="--p: 30%"><b>Trabajo en equipo</b><small>ZARA · Azenea</small></li>
+      </ul>
+    </div>
+    <div class="sector" style="--c: var(--s2)">
       <h3>Tecnología</h3>
-      <ul><li>Dirección tecnológica (Doyfi)</li><li>Cloud (AWS Academy)</li><li>Empresa y Tecnología (CUNEF)</li></ul>
-    </article>
-    <article class="skill s3">
+      <ul>
+        <li class="xl" style="--p: 46%"><b>Dirección tecnológica</b><small>Doyfi</small></li>
+        <li style="--p: 30%"><b>Cloud</b><small>AWS Academy</small></li>
+        <li style="--p: 24%"><b>Producto digital</b><small>Doyfi</small></li>
+        <li class="w" style="--p: 32%"><b>Empresa y Tecnología</b><small>CUNEF</small></li>
+      </ul>
+    </div>
+    <div class="sector" style="--c: var(--s3)">
       <h3>Finanzas</h3>
-      <ul><li>Análisis bursátil</li><li>Gestión de carteras</li><li>Finanzas corporativas</li><li>Criptoactivos</li></ul>
-    </article>
+      <ul>
+        <li class="xl" style="--p: 46%"><b>Análisis bursátil</b><small>IEB</small></li>
+        <li style="--p: 36%"><b>Gestión de carteras</b><small>IEB · eToro</small></li>
+        <li style="--p: 26%"><b>Finanzas corporativas</b><small>HTL</small></li>
+        <li style="--p: 20%"><b>Criptoactivos</b><small>HTL · en curso</small></li>
+        <li style="--p: 30%"><b>Mercados</b><small>eToro</small></li>
+      </ul>
+    </div>
   </div>
 </section>
 
 <section class="sec" id="formacion" aria-labelledby="edu-t">
-  <div class="sec-side">
+  <header class="sec-head">
     <h2 id="edu-t">Formación</h2>
-    <div class="deg-box">
-      <p>Avance del grado</p>
-      <b class="deg">81 %</b>
-      <span class="meter"><i id="deg-bar"></i></span>
-      <small>Septiembre de 2024 a junio de 2027</small>
+    <p>Calendario de vencimientos: lo que ya he completado y lo que sigue en curso.</p>
+  </header>
+  <div class="school">
+    <div class="gauge">
+      <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="g-bg" cx="60" cy="60" r="52"/><circle class="g-fg" id="deg-ring" cx="60" cy="60" r="52" pathLength="100"/></svg><p><b class="deg">81 %</b><span>del grado</span></p></div>
+      <small>CUNEF · sep 2024 a jun 2027</small>
     </div>
+    <ol class="mat">
+      <li data-from="2024-09" data-to="2027-06"><div><b>Grado en Empresa y Tecnología</b><em>CUNEF Universidad</em></div><span class="per">sep 2024 – jun 2027</span><span class="m-bar"><i></i></span><span class="st"></span></li>
+      <li data-from="2026-10" data-to="2027-04"><div><b>Criptoactivos</b><em>HTL Escuela de Empresa Online</em></div><span class="per">oct 2026 – abr 2027</span><span class="m-bar"><i></i></span><span class="st"></span></li>
+      <li data-from="2026-04" data-to="2026-10"><div><b>Finanzas Corporativas</b><em>HTL Escuela de Empresa Online</em></div><span class="per">abr – oct 2026</span><span class="m-bar"><i></i></span><span class="st"></span></li>
+      <li data-from="2026-07" data-to="2026-07"><div><b>Análisis Bursátil y Gestión de Cartera</b><em>IEB</em></div><span class="per">jul 2026</span><span class="m-bar"><i></i></span><span class="st"></span></li>
+    </ol>
   </div>
-  <div class="sec-main">
-    <ul class="edu">
-      <li><span>2024 – 2027</span><b>Grado en Empresa y Tecnología</b><em>CUNEF Universidad</em></li>
-      <li><span>2026 – 2027</span><b>Criptoactivos</b><em>HTL Escuela de Empresa Online · en curso</em></li>
-      <li><span>2026</span><b>Análisis Bursátil y Gestión de Cartera</b><em>IEB</em></li>
-      <li><span>2026</span><b>Finanzas Corporativas</b><em>HTL Escuela de Empresa Online</em></li>
-    </ul>
-    <h3 class="sub">Certificaciones</h3>
-    <ul class="certs">
-      <li>Especialista en Análisis Bursátil y Gestión de Carteras</li>
-      <li>AWS Academy Graduate · Cloud Foundations</li>
-      <li>INSIDE LVMH Certificate 2026 · Operations</li>
-      <li>Curso de Finanzas Corporativas</li>
-    </ul>
+  <div class="tape" aria-label="Certificaciones">
+    <p class="tape-t">Certificaciones</p>
+    <div class="tape-in">
+      <ul class="tape-run">
+        <li>Especialista en Análisis Bursátil y Gestión de Carteras</li>
+        <li>AWS Academy Graduate · Cloud Foundations</li>
+        <li>INSIDE LVMH Certificate 2026 · Operations</li>
+        <li>Curso de Finanzas Corporativas</li>
+      </ul>
+      <ul class="tape-run" aria-hidden="true">
+        <li>Especialista en Análisis Bursátil y Gestión de Carteras</li>
+        <li>AWS Academy Graduate · Cloud Foundations</li>
+        <li>INSIDE LVMH Certificate 2026 · Operations</li>
+        <li>Curso de Finanzas Corporativas</li>
+      </ul>
+    </div>
   </div>
 </section>
 </main>
@@ -179,6 +236,6 @@
   <span class="disc">El gráfico del fondo es decorativo, no es una cotización real.</span>
 </footer>
 
-<script src="/samuel.js?v=21" defer></script>
+<script src="/samuel.js?v=22" defer></script>
 </body>
 </html>

@@ -18,12 +18,38 @@
   Array.prototype.forEach.call(document.querySelectorAll('[data-dur]'), function (e) { e.textContent = dur(months(e.dataset.dur)); });
   var degP = Math.max(0, Math.min(1, (NOW - new Date(2024, 8, 1)) / (new Date(2027, 5, 30) - new Date(2024, 8, 1))));
   Array.prototype.forEach.call(document.querySelectorAll('.deg'), function (e) { e.textContent = Math.round(degP * 100) + ' %'; });
-  /* la barra del grado se llena al llegar a ella */
-  var bar = $('#deg-bar');
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { bar.style.width = (degP * 100).toFixed(1) + '%'; io.disconnect(); } }, { threshold: .5 });
-    io.observe(bar);
-  } else bar.style.width = (degP * 100).toFixed(1) + '%';
+  /* ---------- vencimientos de la formación ---------- */
+  function ym(s, end) { var p = s.split('-'); return end ? new Date(+p[0], +p[1], 0, 23, 59) : new Date(+p[0], +p[1] - 1, 1); }
+  var mats = Array.prototype.map.call(document.querySelectorAll('.mat li'), function (li) {
+    var f = ym(li.dataset.from), t = ym(li.dataset.to, true);
+    var pr = Math.max(0, Math.min(1, (NOW - f) / (t - f)));
+    var st = li.querySelector('.st');
+    if (pr >= 1) { li.classList.add('done'); st.textContent = '✓ Completado'; }
+    else if (pr <= 0) st.textContent = 'Próximamente';
+    else st.textContent = 'En curso · ' + Math.round(pr * 100) + ' %';
+    return { bar: li.querySelector('.m-bar i'), p: pr };
+  });
+  function fillSchool() {
+    mats.forEach(function (m) { m.bar.style.width = (m.p * 100).toFixed(1) + '%'; });
+    $('#deg-ring').style.strokeDasharray = (degP * 100).toFixed(1) + ' 100';
+  }
+
+  /* ---------- minigráficas de cada puesto (decorativas, siempre al alza) ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll('.spark'), function (sv) {
+    var sd = +sv.dataset.seed, r = function () { sd = (sd * 16807) % 2147483647; return (sd - 1) / 2147483646; };
+    var n = 42, y = 50, pts = [], gain = sv.dataset.gain ? 1.5 : 1;
+    for (var i = 0; i < n; i++) { y -= (0.9 * gain) + (r() - 0.5) * 7; y = Math.max(4, Math.min(60, y)); pts.push((i / (n - 1) * 300).toFixed(1) + ' ' + y.toFixed(1)); }
+    var d = 'M' + pts.join(' L');
+    sv.innerHTML = '<path class="ar" d="' + d + ' L300 64 L0 64 Z"/><path class="ln" pathLength="1" d="' + d + '"/>';
+  });
+
+  /* se animan al llegar a cada bloque */
+  var targets = [].slice.call(document.querySelectorAll('.route, .pos, .school'));
+  function show(el) { el.classList.add('on'); if (el.classList.contains('school')) fillSchool(); }
+  if ('IntersectionObserver' in window && !reduced) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { show(e.target); io.unobserve(e.target); } }); }, { threshold: .35 });
+    targets.forEach(function (t) { io.observe(t); });
+  } else targets.forEach(show);
   /* Enlace de Doyfi: cuando haya web, poner aquí la dirección y aparece en Experiencia. */
   var DOYFI_URL = '';
   if (DOYFI_URL) { var dl = $('#doyfi-link'); dl.href = DOYFI_URL; dl.hidden = false; }
