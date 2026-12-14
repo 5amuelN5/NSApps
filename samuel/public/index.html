@@ -19,9 +19,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/samuel.css?v=4">
+<link rel="stylesheet" href="/samuel.css?v=5">
 </head>
 <body>
+<canvas id="topo" aria-hidden="true"></canvas>
 <div class="progress" aria-hidden="true"><span id="progress"></span></div>
 
 <header class="bar">
@@ -50,8 +51,9 @@
 
 <main>
 <section class="wrap hero">
+  <svg class="route" id="route" aria-hidden="true"></svg>
   <div class="text">
-    <p class="kicker"><span class="live"></span>Madrid · Empresa, tecnología y finanzas</p>
+    <p class="kicker"><span class="live"></span>Madrid, 40°25′ N 3°42′ O</p>
     <h1 class="name">Samuel<br><em>Núñez Souto</em></h1>
     <p class="roles" aria-live="polite">
       <span class="roles-pre">Ahora mismo,</span>
@@ -77,8 +79,6 @@
       <path class="q3" d="M31.2 32.8L31.2 52A19.2 19.2 0 0 1 12 32.8Z"/>
       <path class="q4" d="M52 32.8L52 52A19.2 19.2 0 0 1 32.8 32.8Z"/>
     </svg>
-    <span class="badge b1">CTO · Doyfi</span>
-    <span class="badge b2">CUNEF · 2027</span>
   </figure>
 </section>
 
@@ -91,8 +91,7 @@
 
 <section class="wrap sec" id="ahora">
   <header class="sec-head rv">
-    <p class="eyebrow">01 · Ahora</p>
-    <h2>Cuatro frentes <em>a la vez</em></h2>
+    <h2>Cuatro frentes a la vez</h2>
     <p class="sec-lead">Estudio, dirijo la tecnología de una startup, aprendo en prácticas y sigo en tienda. Cada sitio me enseña una parte distinta de cómo funciona una empresa.</p>
   </header>
   <div class="now">
@@ -124,8 +123,7 @@
 
 <section class="wrap sec" id="trayectoria">
   <header class="sec-head rv">
-    <p class="eyebrow">02 · Trayectoria</p>
-    <h2>Experiencia <em>profesional</em></h2>
+    <h2>Experiencia profesional</h2>
     <p class="sec-lead">De lo más reciente a lo más antiguo.</p>
   </header>
   <ol class="cv">
@@ -168,8 +166,7 @@
 
 <section class="wrap sec" id="perfil">
   <header class="sec-head rv">
-    <p class="eyebrow">03 · Perfil</p>
-    <h2>Operaciones, datos <em>y decisiones</em></h2>
+    <h2>Operaciones, datos y decisiones</h2>
     <p class="sec-lead">Mi objetivo es conectar tres mundos. Pasa el ratón o toca cada círculo.</p>
   </header>
   <div class="venn-wrap rv">
@@ -185,8 +182,7 @@
 
 <section class="wrap sec last" id="formacion">
   <header class="sec-head rv">
-    <p class="eyebrow">04 · Formación</p>
-    <h2>Lo que he <em>aprendido</em></h2>
+    <h2>Lo que he aprendido</h2>
   </header>
   <div class="edu">
     <article class="edu-item rv"><span class="edu-when">2024 – 2027</span><h3>Grado en Empresa y Tecnología</h3><p>CUNEF Universidad</p></article>
@@ -210,6 +206,7 @@
   <a href="https://www.nunezsouto.com/">nunezsouto.com</a>
 </footer>
 
-<script src="/samuel.js?v=4" defer></script>
+<script src="/samuel.js?v=5" defer></script>
+<script src="/topo.js?v=1" defer></script>
 </body>
 </html>
