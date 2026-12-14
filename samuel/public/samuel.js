@@ -9,9 +9,6 @@
   /* Enlace de Doyfi: cuando haya web, poner aquí la dirección y el botón aparece solo. */
   var DOYFI_URL = '';
 
-  /* El correo se monta aquí para que los robots que leen el HTML no lo encuentren. */
-  var MAIL = ['samuelnunezsouto03', 'gmail.com'].join('@');
-
   /* ---------- utilidades de fechas ---------- */
   var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   var MES3 = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -187,27 +184,4 @@
   /* ---------- Doyfi ---------- */
   if (DOYFI_URL) { var dl = $('#doyfi-link'); dl.href = DOYFI_URL; dl.hidden = false; }
 
-  /* ---------- tarjeta de visita y contacto ---------- */
-  var card = $('#vcard');
-  $('#vc-mail').textContent = MAIL;
-  $('#mail-btn').href = 'mailto:' + MAIL;
-  card.addEventListener('click', function () {
-    var f = card.classList.toggle('flip');
-    card.setAttribute('aria-pressed', f);
-  });
-  if (!reduced && matchMedia('(hover: hover)').matches) {
-    card.addEventListener('mousemove', function (e) {
-      var r = card.getBoundingClientRect();
-      card.style.setProperty('--rx', ((e.clientY - r.top) / r.height - .5) * -8 + 'deg');
-      card.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 10 + 'deg');
-    });
-    card.addEventListener('mouseleave', function () { card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); });
-  }
-  var toast = $('#toast'), tt = 0;
-  function say(t) { toast.textContent = t; toast.classList.add('show'); clearTimeout(tt); tt = setTimeout(function () { toast.classList.remove('show'); }, 2200); }
-  $('#copy-btn').addEventListener('click', function () {
-    var done = function () { say('Correo copiado: ' + MAIL); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(MAIL).then(done, function () { say(MAIL); });
-    else say(MAIL);
-  });
 })();
