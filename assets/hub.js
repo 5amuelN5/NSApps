@@ -159,18 +159,6 @@ function home() {
   </section>
   <section class="story" id="story" aria-label="El dato, explicado"><div><div class="story-in container" id="storyIn"></div></div></section>
 
-  <section class="block container" aria-labelledby="h-sec">
-    <div class="h-sec rv"><h2 id="h-sec">Secciones</h2><p>Elige por dónde empezar.</p></div>
-    <ol class="index">${TOPS.map((f, n) => folderRow(f, n)).join('')}</ol>
-  </section>
-
-  <section class="block container" aria-labelledby="h-new">
-    <div class="h-sec rv"><h2 id="h-new">Lo último</h2><p>Lo más reciente que hemos subido.</p>
-      <div class="end"><button class="icon-btn" type="button" data-rail="-1" aria-label="Anterior">${ICON.left}</button><button class="icon-btn" type="button" data-rail="1" aria-label="Siguiente">${ICON.arrow}</button></div></div>
-    <div class="rail" id="rail" tabindex="0" role="region" aria-label="Lo último, desplazable con las flechas">${recent.map((i) => card(i, { where: true })).join('')}</div>
-    <div class="rail-bar" aria-hidden="true"><i id="railBar"></i></div>
-  </section>
-
   <section class="block container" aria-labelledby="h-people">
     <div class="h-sec rv"><h2 id="h-people">Quiénes somos</h2><p>Dos hermanos, dos páginas.</p></div>
     <div class="people">${PEOPLE.map((m, k) => {
@@ -182,6 +170,18 @@ function home() {
       <span class="person-state"><span class="dot"></span>${m.url ? `Ver su página ${ICON.arrow}` : 'Página personal en preparación'}</span>
     </${tag}>`;
     }).join('')}</div>
+  </section>
+
+  <section class="block container" aria-labelledby="h-sec">
+    <div class="h-sec rv"><h2 id="h-sec">Secciones</h2><p>Elige por dónde empezar.</p></div>
+    <ol class="index">${TOPS.map((f, n) => folderRow(f, n)).join('')}</ol>
+  </section>
+
+  <section class="block container" aria-labelledby="h-new">
+    <div class="h-sec rv"><h2 id="h-new">Lo último</h2><p>Lo más reciente que hemos subido.</p>
+      <div class="end"><button class="icon-btn" type="button" data-rail="-1" aria-label="Anterior">${ICON.left}</button><button class="icon-btn" type="button" data-rail="1" aria-label="Siguiente">${ICON.arrow}</button></div></div>
+    <div class="rail" id="rail" tabindex="0" role="region" aria-label="Lo último, desplazable con las flechas">${recent.map((i) => card(i, { where: true })).join('')}</div>
+    <div class="rail-bar" aria-hidden="true"><i id="railBar"></i></div>
   </section>`;
 }
 
@@ -219,7 +219,7 @@ let detailP = null;
 const loadDetail = () => detailP || (detailP = new Promise((ok) => {
   if (window.NS_FACT_DETAIL) return ok(window.NS_FACT_DETAIL);
   const s = document.createElement('script');
-  s.src = '/assets/facts-detail.js?v=12'; s.onload = () => ok(window.NS_FACT_DETAIL || {}); s.onerror = () => ok({});
+  s.src = '/assets/facts-detail.js?v=13'; s.onload = () => ok(window.NS_FACT_DETAIL || {}); s.onerror = () => ok({});
   document.head.appendChild(s);
 }));
 async function renderStory() {
