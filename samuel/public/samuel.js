@@ -1,169 +1,190 @@
-/* samuel.nunezsouto.com — "Informe anual". Sin dependencias.
- * Todas las cifras que dependen de la fecha (duraciones, avance del grado,
- * gráfico) se calculan con el día de hoy, así el informe nunca se queda viejo. */
+/* samuel.nunezsouto.com — gráfico de velas de fondo y datos que dependen de la fecha.
+ * El gráfico es decorativo: un paseo aleatorio con tendencia alcista (como una
+ * carrera que sube), que sigue moviéndose como un par de divisas en directo. */
 (function () {
   'use strict';
-  var $ = function (s, r) { return (r || document).querySelector(s); };
-  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $ = function (s) { return document.querySelector(s); };
   var NOW = new Date();
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* Enlace de Doyfi: cuando haya web, poner aquí la dirección y aparece en Experiencia. */
-  var DOYFI_URL = '';
-
-  var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-  function ym(s) { var p = s.split('-'); return { y: +p[0], m: +p[1] - 1 }; }
-  function idx(d) { return d.y * 12 + d.m; }
-  var nowYM = { y: NOW.getFullYear(), m: NOW.getMonth() }, NOWI = idx(nowYM);
-  /* como en LinkedIn: cuentan el mes de inicio y el actual */
-  function months(from) { return NOWI - idx(from) + 1; }
+  /* ---------- fechas: duraciones y avance del grado ---------- */
+  function months(s) { var p = s.split('-'); return (NOW.getFullYear() * 12 + NOW.getMonth()) - (+p[0] * 12 + (+p[1] - 1)) + 1; }
   function dur(n) {
     var y = Math.floor(n / 12), m = n % 12, out = [];
     if (y) out.push(y + (y === 1 ? ' año' : ' años'));
     if (m) out.push(m + (m === 1 ? ' mes' : ' meses'));
     return out.join(' y ') || '1 mes';
   }
-
-  /* ---------- fechas del documento ---------- */
-  $$('.yr').forEach(function (e) { e.textContent = NOW.getFullYear(); });
-  $('#sign-date').textContent = MESES[NOW.getMonth()] + ' de ' + NOW.getFullYear();
-  $('#updated').textContent = NOW.getDate() + ' de ' + MESES[NOW.getMonth()] + ' de ' + NOW.getFullYear();
-  $$('[data-dur]').forEach(function (e) { e.textContent = dur(months(ym(e.dataset.dur))); });
-  var degA = new Date(2024, 8, 1), degB = new Date(2027, 5, 30);
-  var degP = Math.max(0, Math.min(1, (NOW - degA) / (degB - degA)));
+  Array.prototype.forEach.call(document.querySelectorAll('[data-dur]'), function (e) { e.textContent = dur(months(e.dataset.dur)); });
+  var degP = Math.max(0, Math.min(1, (NOW - new Date(2024, 8, 1)) / (new Date(2027, 5, 30) - new Date(2024, 8, 1))));
   $('#degree').textContent = Math.round(degP * 100) + ' %';
-  if (DOYFI_URL) { var dl = $('#doyfi-link'); dl.href = DOYFI_URL; dl.hidden = false; }
+  $('#y').textContent = NOW.getFullYear();
 
-  /* ---------- tema claro / oscuro (cookie compartida con nunezsouto.com) ---------- */
-  var root = document.documentElement, modeBtn = $('#mode');
+  /* ---------- tema (cookie compartida con nunezsouto.com) ---------- */
+  var root = document.documentElement, modeBtn = $('#mode'), meta = $('meta[name=theme-color]');
+  var C = {};
+  function readColors() {
+    var cs = getComputedStyle(root);
+    ['--bg', '--ink', '--ink-2', '--ink-3', '--line', '--up', '--down', '--ma'].forEach(function (k) { C[k.slice(2)] = cs.getPropertyValue(k).trim(); });
+    C.dark = root.dataset.theme === 'dark';
+  }
   function label() { modeBtn.setAttribute('aria-label', root.dataset.theme === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'); }
   label();
   modeBtn.addEventListener('click', function () {
     var dark = root.dataset.theme !== 'dark';
     if (dark) root.dataset.theme = 'dark'; else delete root.dataset.theme;
+    meta.content = dark ? '#0B111A' : '#F7F8FA';
     var dom = /nunezsouto\.com$/.test(location.hostname) ? '; domain=.nunezsouto.com' : '';
     document.cookie = 'ns_theme=' + (dark ? 'dark' : 'light') + dom + '; path=/; max-age=31536000; samesite=lax';
-    label();
+    label(); readColors(); draw();
   });
 
-  /* ---------- teletipo ---------- */
-  var TK = [
-    ['Samuel Núñez Souto', 'Madrid', ''],
-    ['CTO', 'Doyfi', dur(months(ym('2026-05')))],
-    ['Prácticas', 'Azenea', dur(months(ym('2026-04')))],
-    ['ZARA', 'Inditex', dur(months(ym('2022-10')))],
-    ['Cartera', 'eToro, 2 años', '+67 %'],
-    ['Grado', 'CUNEF', Math.round(degP * 100) + ' %'],
-    ['Certificaciones', 'bolsa, cloud, operaciones y finanzas', '4', true]
-  ];
-  var one = TK.map(function (t) {
-    return '<span class="tk"><b>' + t[0] + '</b><span>' + t[1] + '</span>' + (t[2] ? '<i' + (t[3] ? ' class="flat"' : '') + '>' + t[2] + '</i>' : '') + '</span>';
-  }).join('');
-  /* dos copias seguidas para que el bucle no tenga salto; la segunda no se lee en voz alta */
-  $('#ticker').innerHTML = '<span class="tk-set">' + one + '</span><span class="tk-set" aria-hidden="true">' + one + '</span>';
-
-  /* ---------- cosas que se animan al llegar a ellas ---------- */
-  function onView(el, fn) {
-    if (!('IntersectionObserver' in window)) { fn(); return; }
-    var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); fn(); } }, { threshold: 0.35 });
-    io.observe(el);
+  /* ---------- gráfico de velas ---------- */
+  var cv = $('#fx'), ctx = cv.getContext('2d');
+  var W = 0, H = 0, DPR = 1, CW = 12;          /* ancho de cada vela con su hueco */
+  var seed = 7;
+  function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+  function gauss() { var u = 0, v = 0; while (!u) u = rnd(); while (!v) v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+  var candles = [], vol = 0.0008;
+  function nextCandle(open) {
+    vol = Math.max(0.0003, Math.min(0.0022, vol * 0.86 + 0.00012 + Math.abs(gauss()) * 0.00011));
+    var c = open + 0.00009 + gauss() * vol;      /* deriva ligeramente alcista */
+    return { o: open, c: c, h: Math.max(open, c) + Math.abs(gauss()) * vol * 0.55, l: Math.min(open, c) - Math.abs(gauss()) * vol * 0.55 };
   }
-  onView($('.kpi'), function () { $('#degree-bar').style.width = (degP * 100).toFixed(1) + '%'; });
-
-  /* ---------- gráfico: actividades en paralelo por mes ---------- */
-  var ACT = [
-    { n: 'Equipo de ZARA (Inditex)', a: '2022-10' },
-    { n: 'Cartera propia en eToro', a: '2024-01' },
-    { n: 'Grado en CUNEF', a: '2024-09', b: '2027-06' },
-    { n: 'Finanzas Corporativas, HTL', a: '2026-04', b: '2026-10' },
-    { n: 'Prácticas en Azenea', a: '2026-04' },
-    { n: 'CTO de Doyfi', a: '2026-05' },
-    { n: 'Programa del IEB', a: '2026-07', b: '2026-07' },
-    { n: 'Criptoactivos, HTL', a: '2026-10', b: '2027-04' }
-  ];
-  var EV = [['2022-10', 'ZARA'], ['2024-01', 'eToro'], ['2024-09', 'CUNEF'], ['2026-04', 'Azenea'], ['2026-05', 'Doyfi']];
-  var START = idx(ym('2022-10')), N = NOWI - START + 1, series = [];
-  for (var k = 0; k < N; k++) {
-    var mi = START + k;
-    var act = ACT.filter(function (x) { return idx(ym(x.a)) <= mi && (!x.b || idx(ym(x.b)) >= mi); });
-    series.push({ i: mi, n: act.length, list: act.map(function (x) { return x.n; }) });
+  function seedHistory(n) {
+    candles = []; var p = 1.0712;
+    for (var i = 0; i < n; i++) { var k = nextCandle(p); candles.push(k); p = k.c; }
   }
-  var svg = $('#chart-svg'), tip = $('#chart-tip'), chartBox = $('#chart'), geo = null, state = 'wait';
-  var NS = 'http://www.w3.org/2000/svg';
-  function el(n, a) { var e = document.createElementNS(NS, n); for (var key in a) e.setAttribute(key, a[key]); svg.appendChild(e); return e; }
-  function drawChart() {
-    var W = svg.clientWidth, H = svg.clientHeight;
+  var lo = 0, hi = 1, tLo = 0, tHi = 1, shift = 0, mouse = null;
+  function measure() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    CW = W < 700 ? 9 : 12;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    var need = Math.ceil(W / CW) + 24;
+    if (candles.length < need) {
+      /* reconstruir con más historia si la ventana crece */
+      seed = 7; seedHistory(need); /* la semilla fija da siempre la misma historia */
+    }
+    range(true);
+  }
+  function visible() { return candles.slice(-Math.ceil(W / CW) - 2); }
+  function range(snap) {
+    var v = visible(), a = Infinity, b = -Infinity;
+    v.forEach(function (k) { if (k.l < a) a = k.l; if (k.h > b) b = k.h; });
+    /* margen arriba y abajo para que las velas ocupen la pantalla sin tocar los bordes */
+    tLo = a - (b - a) * 0.22; tHi = b + (b - a) * 0.3;
+    if (snap) { lo = tLo; hi = tHi; }
+  }
+  function Y(p) { return H - (p - lo) / (hi - lo) * H; }
+  function fmt(p) { return p.toFixed(4).replace('.', ','); }
+  function rgba(hex, a) {
+    var h = hex.replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&');
+    var n = parseInt(h, 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+  function draw() {
     if (!W) return;
-    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-    svg.innerHTML = '';
-    var small = W < 560;
-    var L = 28, R = 10, T = 36, B = 30, maxN = Math.max.apply(null, series.map(function (s) { return s.n; })) + 1;
-    var x = function (k) { return L + (W - L - R) * k / N; };
-    var y = function (v) { return T + (H - T - B) * (1 - v / maxN); };
-    for (var v = 0; v <= maxN; v++) {
-      el('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), class: 'c-grid' });
-      if (v % (small ? 2 : 1) === 0) el('text', { x: L - 10, y: y(v) + 4, 'text-anchor': 'end', class: 'c-axis' }).textContent = v;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    var axisW = W < 700 ? 0 : 64;             /* columna de precios a la derecha */
+    var right = W - axisW;
+    /* rejilla horizontal con precios redondos */
+    var span = hi - lo, raw = span / 6, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    var step = [1, 2, 2.5, 5, 10].map(function (m) { return m * mag; }).filter(function (s) { return s >= raw; })[0];
+    ctx.font = '500 11px Geist, system-ui, sans-serif';
+    ctx.textBaseline = 'middle';
+    for (var g = Math.ceil(lo / step) * step; g < hi; g += step) {
+      var gy = Math.round(Y(g)) + .5;
+      ctx.strokeStyle = rgba(C.ink, C.dark ? .06 : .05); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(right, gy); ctx.stroke();
+      if (axisW) { ctx.fillStyle = rgba(C['ink-3'], .9); ctx.fillText(fmt(g), right + 10, gy); }
     }
-    for (var yr = ym('2022-10').y + 1; yr <= nowYM.y; yr++) {
-      var kx = yr * 12 - START;
-      el('line', { x1: x(kx), x2: x(kx), y1: T - 6, y2: H - B, class: 'c-grid' });
-      el('text', { x: x(kx) + 6, y: H - 8, class: 'c-axis' }).textContent = yr;
+    var v = visible(), n = v.length, x0 = right - n * CW + CW - shift;
+    /* rejilla vertical cada 12 velas */
+    ctx.strokeStyle = rgba(C.ink, C.dark ? .045 : .035);
+    for (var i = 0; i < n; i++) {
+      if ((candles.length - n + i) % 12) continue;
+      var vx = Math.round(x0 + i * CW - CW / 2) + .5;
+      ctx.beginPath(); ctx.moveTo(vx, 0); ctx.lineTo(vx, H); ctx.stroke();
     }
-    /* escalones: cada mes ocupa su ancho */
-    var d = '';
-    series.forEach(function (s, k) { d += (k ? 'L' : 'M') + x(k).toFixed(1) + ' ' + y(s.n).toFixed(1) + 'L' + x(k + 1).toFixed(1) + ' ' + y(s.n).toFixed(1); });
-    el('path', { d: d + 'L' + x(N) + ' ' + y(0) + 'L' + x(0) + ' ' + y(0) + 'Z', class: 'c-area' });
-    var line = el('path', { d: d, class: 'c-line' });
-    /* hitos con su nombre; se alternan en altura para que no se pisen */
-    EV.forEach(function (e, j) {
-      var k = idx(ym(e[0])) - START, s = series[k];
-      var cx = x(k), cy = y(s.n);
-      el('circle', { cx: cx, cy: cy, r: 4, class: 'c-ev' });
-      /* Azenea y Doyfi empiezan con un mes de diferencia: una etiqueta a la izquierda y otra encima */
-      var left = e[1] === 'Azenea';
-      el('text', { x: left ? cx - 9 : cx, y: left ? cy + 4 : cy - 12, 'text-anchor': j === 0 ? 'start' : left ? 'end' : 'middle', class: 'c-evt' }).textContent = e[1];
-    });
-    geo = { x: x, y: y, L: L, W: W, R: R };
-    geo.cur = el('line', { x1: 0, x2: 0, y1: T - 6, y2: H - B, class: 'c-cur', opacity: 0 });
-    geo.dot = el('circle', { cx: 0, cy: 0, r: 5, class: 'c-dot', opacity: 0 });
-    /* la línea se dibuja una vez, cuando el gráfico entra en pantalla */
-    if (state !== 'done' && !reduced) {
-      var len = line.getTotalLength();
-      line.style.strokeDasharray = len; line.style.strokeDashoffset = len;
-      if (state === 'wait') {
-        state = 'armed';
-        onView(chartBox, function () {
-          state = 'done';
-          var ln = $('.c-line', svg);
-          ln.style.transition = 'stroke-dashoffset 1.8s cubic-bezier(.45,0,.2,1)';
-          ln.getBoundingClientRect();
-          ln.style.strokeDashoffset = 0;
-        });
-      }
+    /* velas */
+    var bw = Math.max(3, Math.round(CW * 0.62)), aBody = C.dark ? .55 : .5, aWick = C.dark ? .5 : .42;
+    for (i = 0; i < n; i++) {
+      var k = v[i], cx = Math.round(x0 + i * CW - CW / 2), up = k.c >= k.o, col = up ? C.up : C.down;
+      ctx.strokeStyle = rgba(col, aWick); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(cx + .5, Y(k.h)); ctx.lineTo(cx + .5, Y(k.l)); ctx.stroke();
+      var yt = Y(Math.max(k.o, k.c)), yb = Y(Math.min(k.o, k.c));
+      ctx.fillStyle = rgba(col, aBody);
+      ctx.fillRect(cx - (bw >> 1) + .5, yt, bw, Math.max(1, yb - yt));
+    }
+    /* media móvil de 20 velas */
+    ctx.strokeStyle = rgba(C.ma, C.dark ? .7 : .6); ctx.lineWidth = 1.5; ctx.beginPath();
+    var started = false, all = candles, off = all.length - n;
+    for (i = 0; i < n; i++) {
+      var j = off + i; if (j < 19) continue;
+      var s = 0; for (var q = j - 19; q <= j; q++) s += all[q].c;
+      var mx = x0 + i * CW - CW / 2, my = Y(s / 20);
+      if (!started) { ctx.moveTo(mx, my); started = true; } else ctx.lineTo(mx, my);
+    }
+    ctx.stroke();
+    /* precio actual: línea discontinua y etiqueta */
+    var last = v[n - 1], ly = Math.round(Y(last.c)) + .5, lup = last.c >= last.o;
+    ctx.setLineDash([3, 4]); ctx.strokeStyle = rgba(lup ? C.up : C.down, .7);
+    ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(right, ly); ctx.stroke(); ctx.setLineDash([]);
+    if (axisW) tag(right, ly, fmt(last.c), lup ? C.up : C.down, '#fff');
+    /* cruz que sigue al cursor */
+    if (mouse) {
+      ctx.setLineDash([2, 4]); ctx.strokeStyle = rgba(C['ink-2'], .55);
+      ctx.beginPath(); ctx.moveTo(0, mouse.y + .5); ctx.lineTo(right, mouse.y + .5); ctx.moveTo(mouse.x + .5, 0); ctx.lineTo(mouse.x + .5, H); ctx.stroke();
+      ctx.setLineDash([]);
+      if (axisW) tag(right, mouse.y, fmt(lo + (H - mouse.y) / H * (hi - lo)), C.ink, C.bg);
     }
   }
-  function showAt(clientX) {
-    if (!geo) return;
-    var r = svg.getBoundingClientRect(), px = clientX - r.left;
-    var k = Math.max(0, Math.min(N - 1, Math.floor((px - geo.L) / ((geo.W - geo.L - geo.R) / N))));
-    var s = series[k], cx = geo.x(k + .5), cy = geo.y(s.n);
-    geo.cur.setAttribute('x1', cx); geo.cur.setAttribute('x2', cx); geo.cur.setAttribute('opacity', 1);
-    geo.dot.setAttribute('cx', cx); geo.dot.setAttribute('cy', cy); geo.dot.setAttribute('opacity', 1);
-    var m = s.i % 12, y0 = Math.floor(s.i / 12);
-    tip.innerHTML = '<b>' + MESES[m].charAt(0).toUpperCase() + MESES[m].slice(1) + ' de ' + y0 + ': ' + s.n + (s.n === 1 ? ' actividad' : ' actividades') + '</b><ul>' +
-      s.list.map(function (n) { return '<li>' + n + '</li>'; }).join('') + '</ul>';
-    var tw = tip.offsetWidth, left = cx + 14;
-    if (left + tw > r.width) left = cx - tw - 14;
-    tip.style.left = Math.max(0, left) + 'px';
-    tip.style.top = Math.max(0, cy - 20) + 'px';
-    tip.classList.add('on');
+  function tag(x, y, text, bg, fg) {
+    y = Math.max(12, Math.min(H - 12, y));
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x + 4, y - 10, 58, 20, 4); else ctx.rect(x + 4, y - 10, 58, 20);
+    ctx.fill();
+    ctx.fillStyle = fg; ctx.fillText(text, x + 10, y);
   }
-  function hide() { if (!geo) return; tip.classList.remove('on'); geo.cur.setAttribute('opacity', 0); geo.dot.setAttribute('opacity', 0); }
-  svg.addEventListener('pointermove', function (e) { showAt(e.clientX); });
-  svg.addEventListener('pointerdown', function (e) { showAt(e.clientX); });
-  svg.addEventListener('pointerleave', hide);
-  drawChart();
+
+  /* precio en la cabecera, con la variación desde la primera vela visible */
+  var pxEl = $('#px'), chgEl = $('#chg');
+  function header() {
+    var v = visible(), first = v[0].o, last = v[v.length - 1].c, ch = (last - first) / first * 100;
+    pxEl.textContent = fmt(last);
+    chgEl.textContent = (ch >= 0 ? '+' : '−') + Math.abs(ch).toFixed(2).replace('.', ',') + ' %';
+    chgEl.className = ch >= 0 ? '' : 'dn';
+  }
+
+  /* ---------- movimiento: la última vela oscila y cada pocos segundos abre otra ---------- */
+  var ticks = 0, anim = 0;
+  function loop() {
+    anim = 0;
+    var moving = false;
+    if (shift > 0.05) { shift *= 0.82; moving = true; } else shift = 0;
+    if (Math.abs(tLo - lo) > 1e-7 || Math.abs(tHi - hi) > 1e-7) { lo += (tLo - lo) * 0.12; hi += (tHi - hi) * 0.12; moving = true; }
+    draw();
+    if (moving) anim = requestAnimationFrame(loop);
+  }
+  function kick() { if (!anim) anim = requestAnimationFrame(loop); }
+  function tick() {
+    if (document.hidden) return;
+    var last = candles[candles.length - 1];
+    last.c += gauss() * vol * 0.32 + 0.00002;
+    last.h = Math.max(last.h, last.c); last.l = Math.min(last.l, last.c);
+    if (++ticks % 7 === 0) { candles.push(nextCandle(last.c)); if (candles.length > 2000) candles.splice(0, 500); shift = CW; }
+    range(false); header(); kick();
+  }
+
+  readColors(); measure(); draw(); header();
+  if (!reduced) setInterval(tick, 650);
   var rt = 0;
-  addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { hide(); drawChart(); }, 120); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawChart);
+  addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { measure(); draw(); }, 100); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+  if (matchMedia('(hover: hover)').matches) {
+    addEventListener('pointermove', function (e) { mouse = { x: e.clientX, y: e.clientY }; kick(); }, { passive: true });
+    document.addEventListener('pointerleave', function () { mouse = null; kick(); });
+  }
 })();
