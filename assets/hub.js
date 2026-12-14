@@ -581,7 +581,10 @@ function fitPeople() {
 function people() {
   if (!$('.person.has-photo')) return;
   fitPeople();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPeople);
+  if (document.fonts) {
+    if (document.fonts.ready) document.fonts.ready.then(fitPeople);
+    document.fonts.addEventListener?.('loadingdone', fitPeople);
+  }
   let raf = 0;
   addEventListener('resize', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fitPeople); });
 }
