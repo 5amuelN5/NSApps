@@ -46,8 +46,8 @@ window.NS_CATALOG = {
 
     { id: 'privacidad-y-proteccion-de-datos', folder: 'apuntes/4-empresa-y-tecnologia/1-cuatrimestre',
       url: '/apuntes/4-empresa-y-tecnologia/1-cuatrimestre/privacidad-y-proteccion-de-datos/', name: 'Privacidad y Protección de Datos', kind: 'Preparador del examen final',
-      date: '2026-12-12', cover: '/covers/privacidad-y-proteccion-de-datos.jpg',
-      desc: 'RGPD y más: 5 temas con diapositivas y simuladores, 246 preguntas de test con ayuda, 4 simulacros y 45 conceptos.' },
+      date: '2026-12-14', cover: '/covers/privacidad-y-proteccion-de-datos.jpg',
+      desc: 'RGPD y nuevas tendencias: 5 temas con diapositivas y simuladores, 279 preguntas de test con ayuda, 4 simulacros y 52 conceptos.' },
     { id: 'sostenibilidad', folder: 'apuntes/4-empresa-y-tecnologia/1-cuatrimestre',
       url: '/apuntes/4-empresa-y-tecnologia/1-cuatrimestre/sostenibilidad/', name: 'Sostenibilidad', kind: 'Preparador del examen final',
       date: '2026-12-12', cover: '/covers/sostenibilidad.jpg',
