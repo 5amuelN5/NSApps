@@ -550,10 +550,46 @@ function palette() {
 // enlaces antiguos de la portada (#juegos, #herramientas, #apuntes)
 if (!here && /^#(juegos|herramientas|apuntes)$/.test(location.hash)) location.replace(urlOf(location.hash.slice(1)));
 
+/* ---------- tarjetas con foto: el nombre llena el hueco hasta la foto ----------
+ * El espacio entre el final del nombre y la foto es el mismo que el margen izquierdo
+ * de la tarjeta. Si para eso el nombre tuviera que quedar demasiado pequeño (móvil),
+ * la foto pasa encima del nombre (.stacked) y el nombre recupera su tamaño. */
+const NAME_MIN = 34, NAME_MAX = 100;
+function fitPeople() {
+  const rest = $$('.person:not(.has-photo) .person-name');
+  rest.forEach((n) => { n.style.fontSize = ''; });
+  let fitted = 0;
+  $$('.person.has-photo').forEach((c) => {
+    const n = $('.person-name', c), ph = $('.person-photo', c);
+    if (!n || !ph) return;
+    c.classList.remove('stacked'); n.style.fontSize = '';
+    const pad = parseFloat(getComputedStyle(c).paddingLeft);
+    const base = parseFloat(getComputedStyle(n).fontSize);
+    const r = document.createRange(); r.selectNodeContents(n);
+    const scale = n.getBoundingClientRect().width / (n.offsetWidth || 1) || 1;
+    const textW = r.getBoundingClientRect().width / scale;
+    const avail = ph.offsetLeft - pad - pad;
+    if (!textW || avail <= 0) return;
+    const size = Math.min(base * avail / textW, NAME_MAX);
+    if (size < NAME_MIN) { c.classList.add('stacked'); return; }
+    n.style.fontSize = size.toFixed(2) + 'px';
+    fitted = fitted || size;
+  });
+  // Los demás nombres de la fila, al mismo tamaño para que se vean iguales.
+  if (fitted) rest.forEach((n) => { n.style.fontSize = fitted.toFixed(2) + 'px'; });
+}
+function people() {
+  if (!$('.person.has-photo')) return;
+  fitPeople();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPeople);
+  let raf = 0;
+  addEventListener('resize', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fitPeople); });
+}
+
 document.body.insertAdjacentHTML('afterbegin', header());
 const main = $('#main');
 main.innerHTML = here ? sectionView(here) : home();
 document.body.insertAdjacentHTML('beforeend', footer());
 if (here) { setAccent(here); if (F[here]) { bindToolbar(); drawGrid(); } }
-theme(); menu(); palette(); bindFact(); rotator(); field(); scrollFx(); rail(); spotlight(); reveal();
+theme(); menu(); palette(); bindFact(); rotator(); field(); scrollFx(); rail(); spotlight(); reveal(); people();
 })();
