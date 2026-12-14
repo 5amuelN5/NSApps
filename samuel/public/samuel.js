@@ -11,7 +11,6 @@
 
   /* ---------- utilidades de fechas ---------- */
   var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-  var MES3 = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
   function ym(s) { var p = s.split('-'); return { y: +p[0], m: +p[1] - 1 }; }
   function idx(d) { return d.y * 12 + d.m; }
   var nowYM = { y: NOW.getFullYear(), m: NOW.getMonth() };
@@ -104,57 +103,8 @@
     else { el.classList.add('in'); }
   });
 
-  /* ---------- línea de tiempo ---------- */
-  var T = [
-    { k: 'work', c: 'blue', t: 'Doyfi', r: 'CTO', a: '2026-05', d: 'Lidero la parte tecnológica de Doyfi: el producto, las herramientas y cómo se construye.' },
-    { k: 'work', c: 'green', t: 'Azenea', r: 'Empleado en prácticas', a: '2026-04', d: 'Prácticas que compagino con el último tramo del grado.' },
-    { k: 'work', c: 'yellow', t: 'Inditex · ZARA', r: 'Dependiente de tienda · Madrid', a: '2022-10', d: 'Atención al cliente, resolución de problemas y orientación a resultados en un entorno dinámico y muy competitivo.' },
-    { k: 'money', c: 'green', t: 'eToro', r: 'Inversor particular', a: '2024-01', d: 'Gestiono mi propia cartera: +67 % de rentabilidad en los últimos dos años. Rentabilidades pasadas no garantizan las futuras.' },
-    { k: 'study', c: 'ink', t: 'CUNEF', r: 'Grado en Empresa y Tecnología', a: '2024-09', b: '2027-06', d: 'La base de todo: gestión, finanzas, datos y tecnología en el mismo plan.' },
-    { k: 'study', c: 'blue', t: 'HTL', r: 'Finanzas corporativas', a: '2026-04', b: '2026-10', d: 'Curso de finanzas corporativas y empresariales en HTL Escuela de Empresa Online.' },
-    { k: 'study', c: 'green', t: 'IEB', r: 'Análisis bursátil y gestión de carteras', a: '2026-07', b: '2026-07', d: 'Programa intensivo que acaba con el certificado de Especialista en Análisis Bursátil y Gestión de Carteras.' },
-    { k: 'study', c: 'yellow', t: 'HTL', r: 'Criptoactivos', a: '2026-10', b: '2027-04', d: 'Formación en criptoactivos en HTL Escuela de Empresa Online, en curso.' }
-  ];
-  var Y0 = 2022, Y1 = Math.max(2027, nowYM.y), span = (Y1 - Y0 + 1) * 12;
-  function pct(d) { return (idx(d) - Y0 * 12) / span * 100; }
-  /* hoy, con el día dentro del mes, para que la línea y las barras abiertas acaben en el mismo punto */
-  var dim = new Date(nowYM.y, nowYM.m + 1, 0).getDate();
-  var todayPct = (idx(nowYM) - Y0 * 12 + (NOW.getDate() - .5) / dim) / span * 100;
-  var tl = $('#tl'), det = $('#tl-detail');
-  var html = '<div class="tl-axis" aria-hidden="true"><span></span><div class="tl-years">';
-  for (var y = Y0; y <= Y1; y++) html += '<span>' + y + '</span>';
-  html += '</div></div><div class="tl-rows"><div class="tl-today" style="left:calc(var(--lab) + (100% - var(--lab)) * ' + todayPct / 100 + ')"><span>hoy</span></div>';
-  T.forEach(function (e, i) {
-    var a = ym(e.a), open = !e.b, b = open ? nowYM : ym(e.b);
-    var left = pct(a), width = open ? todayPct - left : Math.max(100 / span, (idx(b) - idx(a) + 1) / span * 100);
-    var short = width < 13; /* si la fecha no cabe dentro, va a la izquierda de la barra */
-    var same = !open && idx(a) === idx(b);
-    var when = MES3[a.m] + ' ' + a.y + (same ? '' : ' – ' + (open ? 'hoy' : MES3[b.m] + ' ' + b.y));
-    html += '<button type="button" class="tl-row" data-k="' + e.k + '" data-i="' + i + '" aria-expanded="false">' +
-      '<span class="tl-lab"><b>' + e.t + '</b><small>' + e.r + '</small></span>' +
-      '<span class="tl-track"><span class="tl-bar c-' + e.c + (open ? ' open' : '') + (short ? ' short' : '') + '" style="left:' + left.toFixed(3) + '%;width:' + width.toFixed(3) + '%"><i>' + when + '</i></span></span></button>';
-  });
-  html += '</div>';
-  tl.innerHTML = html;
-  function show(i, row) {
-    var e = T[i], a = ym(e.a), open = !e.b, b = open ? nowYM : ym(e.b);
-    $$('.tl-row', tl).forEach(function (r) { r.classList.toggle('sel', r === row); r.setAttribute('aria-expanded', r === row); });
-    det.className = 'tl-detail show c-' + e.c;
-    det.innerHTML = '<p class="tl-d-top"><b>' + e.t + '</b> · ' + e.r + '</p><p class="tl-d-when">' + MESES[a.m] + ' de ' + a.y +
-      (!open && idx(a) === idx(b) ? '' : ' – ' + (open ? 'hoy' : MESES[b.m] + ' de ' + b.y)) + ' · ' + dur(months(a, b)) + '</p><p>' + e.d + '</p>';
-  }
-  tl.addEventListener('click', function (ev) {
-    var row = ev.target.closest('.tl-row'); if (!row) return;
-    if (row.classList.contains('sel')) { row.classList.remove('sel'); row.setAttribute('aria-expanded', 'false'); det.className = 'tl-detail'; return; }
-    show(+row.dataset.i, row);
-  });
-  $$('.tl-filters .chip').forEach(function (ch) {
-    ch.addEventListener('click', function () {
-      $$('.tl-filters .chip').forEach(function (c) { c.classList.toggle('on', c === ch); });
-      var f = ch.dataset.f;
-      $$('.tl-row', tl).forEach(function (r) { r.classList.toggle('dim', f !== 'all' && r.dataset.k !== f); });
-    });
-  });
+  /* ---------- trayectoria: duración de cada puesto ---------- */
+  $$('[data-dur]').forEach(function (el) { el.textContent = dur(months(ym(el.dataset.dur))); });
 
   /* ---------- diagrama de las tres facetas ---------- */
   var V = {

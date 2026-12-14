@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/samuel.css?v=3">
+<link rel="stylesheet" href="/samuel.css?v=4">
 </head>
 <body>
 <div class="progress" aria-hidden="true"><span id="progress"></span></div>
@@ -125,18 +125,45 @@
 <section class="wrap sec" id="trayectoria">
   <header class="sec-head rv">
     <p class="eyebrow">02 · Trayectoria</p>
-    <h2>De 2022 <em>a hoy</em></h2>
-    <p class="sec-lead">Pulsa cualquier barra para ver el detalle. Las que siguen abiertas llegan hasta la línea de hoy.</p>
+    <h2>Experiencia <em>profesional</em></h2>
+    <p class="sec-lead">De lo más reciente a lo más antiguo.</p>
   </header>
-  <div class="tl-filters rv" role="group" aria-label="Filtrar trayectoria">
-    <button type="button" class="chip on" data-f="all">Todo</button>
-    <button type="button" class="chip" data-f="work">Trabajo</button>
-    <button type="button" class="chip" data-f="study">Formación</button>
-    <button type="button" class="chip" data-f="money">Inversión</button>
-  </div>
-  <div class="tl rv" id="tl"></div>
-  <div class="tl-detail" id="tl-detail" aria-live="polite"></div>
-  <noscript><p class="sec-lead">Doyfi (CTO, desde 2026) · Azenea (prácticas, desde 2026) · Inditex (ZARA, desde 2022) · eToro (inversión, desde 2024) · CUNEF (2024–2027) · IEB (2026) · HTL (2026–2027).</p></noscript>
+  <ol class="cv">
+    <li class="cv-item c-blue rv">
+      <div class="cv-when"><span>may 2026 – actualidad</span><small data-dur="2026-05"></small></div>
+      <div class="cv-body">
+        <h3>CTO <span>· Doyfi</span></h3>
+        <p>Lidero la parte tecnológica del proyecto: el producto, las herramientas y cómo se construye.</p>
+        <ul class="cv-tags"><li>Dirección tecnológica</li><li>Producto</li><li>Startup</li></ul>
+      </div>
+    </li>
+    <li class="cv-item c-green rv">
+      <div class="cv-when"><span>abr 2026 – actualidad</span><small data-dur="2026-04"></small></div>
+      <div class="cv-body">
+        <h3>Empleado en prácticas <span>· Azenea</span></h3>
+        <p>Prácticas que compagino con el último año del grado en CUNEF.</p>
+        <ul class="cv-tags"><li>Prácticas</li><li>Empresa</li></ul>
+      </div>
+    </li>
+    <li class="cv-item c-green rv">
+      <div class="cv-when"><span>ene 2024 – actualidad</span><small data-dur="2024-01"></small></div>
+      <div class="cv-body">
+        <h3>Inversor particular <span>· eToro</span></h3>
+        <p>Gestiono mi propia cartera de inversión: +67 % de rentabilidad en los últimos dos años.</p>
+        <ul class="cv-tags"><li>Mercados</li><li>Gestión de carteras</li></ul>
+        <p class="cv-note">Rentabilidades pasadas no garantizan rentabilidades futuras.</p>
+      </div>
+    </li>
+    <li class="cv-item c-yellow rv">
+      <div class="cv-when"><span>oct 2022 – actualidad</span><small data-dur="2022-10"></small></div>
+      <div class="cv-body">
+        <h3>Dependiente de tienda <span>· Inditex (ZARA)</span></h3>
+        <p class="cv-place">Madrid</p>
+        <p>Atención al cliente, resolución de problemas y orientación a resultados en un entorno dinámico y muy competitivo.</p>
+        <ul class="cv-tags"><li>Atención al cliente</li><li>Resolución de problemas</li><li>Orientación a resultados</li></ul>
+      </div>
+    </li>
+  </ol>
 </section>
 
 <section class="wrap sec" id="perfil">
@@ -183,6 +210,6 @@
   <a href="https://www.nunezsouto.com/">nunezsouto.com</a>
 </footer>
 
-<script src="/samuel.js?v=3" defer></script>
+<script src="/samuel.js?v=4" defer></script>
 </body>
 </html>
