@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Samuel Núñez Souto</title>
 <meta name="description" content="Samuel Núñez Souto: estudiante de Empresa y Tecnología en CUNEF, CTO de Doyfi, en prácticas en Azenea y en el equipo de ZARA desde 2022.">
-<meta name="theme-color" content="#F7F8FA">
-<meta name="color-scheme" content="light dark">
-<script>try{if(/(?:^|; )ns_theme=dark/.test(document.cookie)){document.documentElement.dataset.theme='dark';document.querySelector('meta[name=theme-color]').content='#0B111A'}}catch(e){}</script>
+<meta name="theme-color" content="#0B111A">
+<meta name="color-scheme" content="dark light">
+<script>try{if(/(?:^|; )ns_theme=light/.test(document.cookie)){document.documentElement.dataset.theme='light';document.querySelector('meta[name=theme-color]').content='#F7F8FA'}}catch(e){}</script>
 <link rel="icon" type="image/svg+xml" href="/logo.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="canonical" href="https://samuel.nunezsouto.com/">
@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/samuel.css?v=20">
+<link rel="stylesheet" href="/samuel.css?v=21">
 </head>
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -33,19 +33,30 @@
     </svg>
     nunezsouto.com
   </a>
+  <nav class="links" aria-label="Secciones">
+    <a href="#sobre-mi">Sobre mí</a>
+    <a href="#experiencia">Experiencia</a>
+    <a href="#aptitudes">Aptitudes</a>
+    <a href="#formacion">Formación</a>
+  </nav>
   <p class="pair" aria-hidden="true"><b>SNS/EUR</b><span id="px">1,0842</span><i id="chg">+0,00 %</i></p>
-  <button class="mode" id="mode" type="button" aria-label="Cambiar a tema oscuro"><span></span></button>
+  <button class="mode" id="mode" type="button" aria-label="Cambiar a tema claro"><span></span></button>
 </header>
 
-<main class="stage">
+<main>
+<div class="stage">
   <section class="intro">
     <img class="face" src="/foto.webp" alt="Samuel Núñez Souto" width="800" height="1000" decoding="async" fetchpriority="high">
+    <p class="where">Madrid · Empresa, tecnología y finanzas</p>
     <h1>Samuel<br>Núñez Souto</h1>
     <p class="lead">Estudio Empresa y Tecnología en CUNEF. Soy CTO de Doyfi, hago prácticas en Azenea y formo parte del equipo de ZARA desde 2022.</p>
-    <a class="btn" href="https://www.linkedin.com/in/samuel-n%C3%BA%C3%B1ez-souto-4b54a7264/" rel="noopener">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.6 4.77 6v5.45h-4v-4.83c0-1.15-.02-2.64-1.6-2.64-1.62 0-1.86 1.26-1.86 2.56v4.91h-4z"/></svg>
-      LinkedIn
-    </a>
+    <div class="actions">
+      <a class="btn" href="https://www.linkedin.com/in/samuel-n%C3%BA%C3%B1ez-souto-4b54a7264/" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.6 4.77 6v5.45h-4v-4.83c0-1.15-.02-2.64-1.6-2.64-1.62 0-1.86 1.26-1.86 2.56v4.91h-4z"/></svg>
+        LinkedIn
+      </a>
+      <a class="btn ghost" href="#sobre-mi">Conóceme</a>
+    </div>
   </section>
 
   <section class="watch" aria-labelledby="watch-t">
@@ -57,30 +68,117 @@
         <tr><th scope="row"><b>Azenea</b><span>Empleado en prácticas</span></th><td class="r">abr 2026</td><td class="r up" data-dur="2026-04"></td></tr>
         <tr><th scope="row"><b>Inditex · ZARA</b><span>Dependiente de tienda, Madrid</span></th><td class="r">oct 2022</td><td class="r up" data-dur="2022-10"></td></tr>
         <tr><th scope="row"><b>eToro</b><span>Cartera propia, últimos 2 años</span></th><td class="r">ene 2024</td><td class="r up">+67 %</td></tr>
-        <tr><th scope="row"><b>CUNEF</b><span>Grado en Empresa y Tecnología</span></th><td class="r">sep 2024</td><td class="r" id="degree">81 %</td></tr>
+        <tr><th scope="row"><b>CUNEF</b><span>Grado en Empresa y Tecnología</span></th><td class="r">sep 2024</td><td class="r"><span class="deg">81 %</span></td></tr>
       </tbody>
     </table>
     <p class="note">En eToro, rentabilidades pasadas no garantizan las futuras. En CUNEF, avance del grado hasta junio de 2027.</p>
   </section>
-</main>
+</div>
 
-<section class="more" aria-labelledby="edu-t">
-  <h2 id="edu-t">Formación y certificaciones</h2>
-  <ul class="edu">
-    <li><span>2024 – 2027</span><b>Grado en Empresa y Tecnología</b><em>CUNEF Universidad</em></li>
-    <li><span>2026 – 2027</span><b>Criptoactivos</b><em>HTL Escuela de Empresa Online</em></li>
-    <li><span>2026</span><b>Análisis Bursátil y Gestión de Carteras</b><em>IEB, certificado de especialista</em></li>
-    <li><span>2026</span><b>Finanzas Corporativas</b><em>HTL Escuela de Empresa Online</em></li>
-    <li><span>2026</span><b>INSIDE LVMH, Operations</b><em>Certificado</em></li>
-    <li><span></span><b>AWS Academy Cloud Foundations</b><em>Certificado</em></li>
-  </ul>
+<section class="sec about" id="sobre-mi" aria-labelledby="about-t">
+  <div class="sec-side">
+    <h2 id="about-t">Sobre mí</h2>
+    <dl class="facts">
+      <div><dt>Base</dt><dd>Madrid</dd></div>
+      <div><dt>Estudios</dt><dd>Empresa y Tecnología, CUNEF</dd></div>
+      <div><dt>Ahora</dt><dd>CTO en Doyfi · Prácticas en Azenea · ZARA</dd></div>
+      <div><dt>Interés</dt><dd>Finanzas y tecnología</dd></div>
+    </dl>
+  </div>
+  <div class="sec-main prose">
+    <p class="big">Me interesa el punto donde se cruzan la tecnología y los modelos de negocio, y quiero construir un perfil que conecte operaciones, datos y decisiones estratégicas.</p>
+    <p>Ahora mismo compagino el final de mis estudios en Empresa y Tecnología en CUNEF con mis prácticas en Azenea y con mi papel como CTO de Doyfi, donde lidero la parte tecnológica del proyecto.</p>
+    <p>Desde 2022 formo parte del equipo de ZARA (Inditex) en Madrid. Ahí he desarrollado habilidades de atención al cliente, resolución de problemas y orientación a resultados en un entorno dinámico y muy competitivo.</p>
+    <p>Mi formación refuerza ese interés por unir tecnología y empresa. Busco aplicar lo que sé en los sectores financiero y tecnológico, mejorando procesos y abriendo nuevas oportunidades en un entorno que no deja de cambiar.</p>
+    <p>Fuera de las aulas sigo de cerca los mercados: gestiono mi propia cartera en eToro y me formo en análisis bursátil, finanzas corporativas y criptoactivos.</p>
+  </div>
 </section>
+
+<section class="sec" id="experiencia" aria-labelledby="exp-t">
+  <div class="sec-side">
+    <h2 id="exp-t">Experiencia</h2>
+    <p class="side-note">De lo más reciente a lo más antiguo. Las duraciones se actualizan solas.</p>
+  </div>
+  <ol class="sec-main jobs">
+    <li class="job">
+      <div class="job-top"><h3>CTO <span>Doyfi</span></h3><p class="when">may 2026 – hoy · <span data-dur="2026-05"></span></p></div>
+      <p>Lidero la parte tecnológica del proyecto: el producto, las herramientas y cómo se construye.</p>
+      <ul class="tags"><li>Dirección tecnológica</li><li>Producto</li><li>Startup</li></ul>
+      <a class="job-link" id="doyfi-link" hidden rel="noopener">Visitar Doyfi</a>
+    </li>
+    <li class="job">
+      <div class="job-top"><h3>Empleado en prácticas <span>Azenea</span></h3><p class="when">abr 2026 – hoy · <span data-dur="2026-04"></span></p></div>
+      <p>Prácticas que compagino con el final del grado: mi primer paso en la empresa fuera de la tienda.</p>
+      <ul class="tags"><li>Prácticas</li><li>Empresa</li></ul>
+    </li>
+    <li class="job">
+      <div class="job-top"><h3>Inversor particular <span>eToro</span></h3><p class="when">ene 2024 – hoy · <span data-dur="2024-01"></span></p></div>
+      <p>Gestiono mi propia cartera de inversión, con una rentabilidad del <b class="upt">+67 %</b> en los últimos dos años. Rentabilidades pasadas no garantizan rentabilidades futuras.</p>
+      <ul class="tags"><li>Mercados</li><li>Gestión de carteras</li></ul>
+    </li>
+    <li class="job">
+      <div class="job-top"><h3>Dependiente de tienda <span>Inditex · ZARA, Madrid</span></h3><p class="when">oct 2022 – hoy · <span data-dur="2022-10"></span></p></div>
+      <p>Atención al cliente, resolución de problemas y orientación a resultados en un entorno dinámico y muy competitivo.</p>
+      <ul class="tags"><li>Atención al cliente</li><li>Resolución de problemas</li><li>Orientación a resultados</li><li>Trabajo en equipo</li></ul>
+    </li>
+  </ol>
+</section>
+
+<section class="sec" id="aptitudes" aria-labelledby="skills-t">
+  <div class="sec-side">
+    <h2 id="skills-t">Aptitudes</h2>
+    <p class="side-note">Tres áreas que quiero unir en un mismo perfil.</p>
+  </div>
+  <div class="sec-main skills">
+    <article class="skill s1">
+      <h3>Negocio y operaciones</h3>
+      <ul><li>Atención al cliente</li><li>Resolución de problemas</li><li>Orientación a resultados</li><li>Operaciones (INSIDE LVMH)</li></ul>
+    </article>
+    <article class="skill s2">
+      <h3>Tecnología</h3>
+      <ul><li>Dirección tecnológica (Doyfi)</li><li>Cloud (AWS Academy)</li><li>Empresa y Tecnología (CUNEF)</li></ul>
+    </article>
+    <article class="skill s3">
+      <h3>Finanzas</h3>
+      <ul><li>Análisis bursátil</li><li>Gestión de carteras</li><li>Finanzas corporativas</li><li>Criptoactivos</li></ul>
+    </article>
+  </div>
+</section>
+
+<section class="sec" id="formacion" aria-labelledby="edu-t">
+  <div class="sec-side">
+    <h2 id="edu-t">Formación</h2>
+    <div class="deg-box">
+      <p>Avance del grado</p>
+      <b class="deg">81 %</b>
+      <span class="meter"><i id="deg-bar"></i></span>
+      <small>Septiembre de 2024 a junio de 2027</small>
+    </div>
+  </div>
+  <div class="sec-main">
+    <ul class="edu">
+      <li><span>2024 – 2027</span><b>Grado en Empresa y Tecnología</b><em>CUNEF Universidad</em></li>
+      <li><span>2026 – 2027</span><b>Criptoactivos</b><em>HTL Escuela de Empresa Online · en curso</em></li>
+      <li><span>2026</span><b>Análisis Bursátil y Gestión de Cartera</b><em>IEB</em></li>
+      <li><span>2026</span><b>Finanzas Corporativas</b><em>HTL Escuela de Empresa Online</em></li>
+    </ul>
+    <h3 class="sub">Certificaciones</h3>
+    <ul class="certs">
+      <li>Especialista en Análisis Bursátil y Gestión de Carteras</li>
+      <li>AWS Academy Graduate · Cloud Foundations</li>
+      <li>INSIDE LVMH Certificate 2026 · Operations</li>
+      <li>Curso de Finanzas Corporativas</li>
+    </ul>
+  </div>
+</section>
+</main>
 
 <footer class="end">
   <span>© <span id="y">2026</span> Samuel Núñez Souto, Madrid</span>
-  <span>El gráfico del fondo es decorativo, no es una cotización real.</span>
+  <span class="end-links"><a href="https://www.linkedin.com/in/samuel-n%C3%BA%C3%B1ez-souto-4b54a7264/" rel="noopener">LinkedIn</a><a href="https://www.nunezsouto.com/">nunezsouto.com</a></span>
+  <span class="disc">El gráfico del fondo es decorativo, no es una cotización real.</span>
 </footer>
 
-<script src="/samuel.js?v=20" defer></script>
+<script src="/samuel.js?v=21" defer></script>
 </body>
 </html>

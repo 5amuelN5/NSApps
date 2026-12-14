@@ -17,7 +17,16 @@
   }
   Array.prototype.forEach.call(document.querySelectorAll('[data-dur]'), function (e) { e.textContent = dur(months(e.dataset.dur)); });
   var degP = Math.max(0, Math.min(1, (NOW - new Date(2024, 8, 1)) / (new Date(2027, 5, 30) - new Date(2024, 8, 1))));
-  $('#degree').textContent = Math.round(degP * 100) + ' %';
+  Array.prototype.forEach.call(document.querySelectorAll('.deg'), function (e) { e.textContent = Math.round(degP * 100) + ' %'; });
+  /* la barra del grado se llena al llegar a ella */
+  var bar = $('#deg-bar');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { bar.style.width = (degP * 100).toFixed(1) + '%'; io.disconnect(); } }, { threshold: .5 });
+    io.observe(bar);
+  } else bar.style.width = (degP * 100).toFixed(1) + '%';
+  /* Enlace de Doyfi: cuando haya web, poner aquí la dirección y aparece en Experiencia. */
+  var DOYFI_URL = '';
+  if (DOYFI_URL) { var dl = $('#doyfi-link'); dl.href = DOYFI_URL; dl.hidden = false; }
   $('#y').textContent = NOW.getFullYear();
 
   /* ---------- tema (cookie compartida con nunezsouto.com) ---------- */
@@ -26,13 +35,13 @@
   function readColors() {
     var cs = getComputedStyle(root);
     ['--bg', '--ink', '--ink-2', '--ink-3', '--line', '--up', '--down', '--ma'].forEach(function (k) { C[k.slice(2)] = cs.getPropertyValue(k).trim(); });
-    C.dark = root.dataset.theme === 'dark';
+    C.dark = root.dataset.theme !== 'light';
   }
-  function label() { modeBtn.setAttribute('aria-label', root.dataset.theme === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'); }
+  function label() { modeBtn.setAttribute('aria-label', root.dataset.theme === 'light' ? 'Cambiar a tema oscuro' : 'Cambiar a tema claro'); }
   label();
   modeBtn.addEventListener('click', function () {
-    var dark = root.dataset.theme !== 'dark';
-    if (dark) root.dataset.theme = 'dark'; else delete root.dataset.theme;
+    var dark = root.dataset.theme === 'light';
+    if (dark) delete root.dataset.theme; else root.dataset.theme = 'light';
     meta.content = dark ? '#0B111A' : '#F7F8FA';
     var dom = /nunezsouto\.com$/.test(location.hostname) ? '; domain=.nunezsouto.com' : '';
     document.cookie = 'ns_theme=' + (dark ? 'dark' : 'light') + dom + '; path=/; max-age=31536000; samesite=lax';
@@ -59,7 +68,7 @@
   function measure() {
     DPR = Math.min(window.devicePixelRatio || 1, 2);
     W = innerWidth; H = innerHeight;
-    CW = W < 700 ? 9 : 12;
+    CW = W < 700 ? 15 : 24;
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
     var need = Math.ceil(W / CW) + 24;
     if (candles.length < need) {
@@ -73,7 +82,7 @@
     var v = visible(), a = Infinity, b = -Infinity;
     v.forEach(function (k) { if (k.l < a) a = k.l; if (k.h > b) b = k.h; });
     /* margen arriba y abajo para que las velas ocupen la pantalla sin tocar los bordes */
-    tLo = a - (b - a) * 0.22; tHi = b + (b - a) * 0.3;
+    tLo = a - (b - a) * 0.12; tHi = b + (b - a) * 0.16;
     if (snap) { lo = tLo; hi = tHi; }
   }
   function Y(p) { return H - (p - lo) / (hi - lo) * H; }
@@ -108,7 +117,7 @@
       ctx.beginPath(); ctx.moveTo(vx, 0); ctx.lineTo(vx, H); ctx.stroke();
     }
     /* velas */
-    var bw = Math.max(3, Math.round(CW * 0.62)), aBody = C.dark ? .55 : .5, aWick = C.dark ? .5 : .42;
+    var bw = Math.max(3, Math.round(CW * 0.64)), aBody = C.dark ? .5 : .46, aWick = C.dark ? .5 : .42;
     for (i = 0; i < n; i++) {
       var k = v[i], cx = Math.round(x0 + i * CW - CW / 2), up = k.c >= k.o, col = up ? C.up : C.down;
       ctx.strokeStyle = rgba(col, aWick); ctx.lineWidth = 1;
