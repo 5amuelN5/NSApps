@@ -18,9 +18,9 @@ export function create(ctx) {
       enter.hidden = true; soon.hidden = false; soon.textContent = ready ? 'Entrando en la sala…' : 'Próximamente';
       $('#back').hidden = ready;
       cap.classList.add('on');
-      // las salas hechas se abren solas en cuanto la bola llega
+      // la bola tarda 2 s en salir; las salas hechas se abren solas 2 s después
       clearTimeout(autoGo);
-      if (ready) autoGo = setTimeout(() => { if (current === s) ctx.go(s.id); }, 1000);
+      if (ready) autoGo = setTimeout(() => { if (current === s) ctx.go(s.id); }, 2000);   // 2 s mirando la bola y se entra
       else setTimeout(() => $('#back').focus({ preventScroll: true }), 300);
     },
     onReset() { clearTimeout(autoGo); current = null; $('#back').hidden = false; cap.classList.remove('on'); hint.classList.remove('off'); list.querySelectorAll('button').forEach(b => b.disabled = false); },

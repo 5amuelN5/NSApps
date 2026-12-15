@@ -316,13 +316,13 @@ export function createBingo(ctx) {
       // perfil de giro del bombo
       // el bombo gira siempre; al marcar una sala acelera un instante y suelta la bola enseguida
       let target = 3.2;
-      if (phase === 'spin') { target = 8; if (tPhase > .3) { phase = 'drop'; tPhase = 0; startDrop(); } }
+      if (phase === 'spin') { target = 8; if (tPhase > .8) { phase = 'drop'; tPhase = 0; startDrop(); } }
       else if (phase === 'drop') target = 2;
       omega = damp(omega, target, phase === 'spin' ? 6 : 2.5, dt);
       ang += omega * dt; drum.rotation.x = ang;
       physics(dt);
       if (phase === 'drop' && outPath) {
-        const k = clamp(tPhase / .75, 0, 1), e = k < .2 ? k / .2 * .25 : .25 + ease((k - .2) / .8) * .75;
+        const k = clamp(tPhase / 1.2, 0, 1), e = k < .2 ? k / .2 * .25 : .25 + ease((k - .2) / .8) * .75;
         outBall.position.copy(outPath.getPointAt(Math.min(1, e)));
         const vel = outPath.getTangentAt(Math.min(1, e)); axisV.set(0, 1, 0).cross(vel).normalize(); q.setFromAxisAngle(axisV, dt * 14 * (1 - k)); outBall.quaternion.premultiply(q);
         if (k >= 1) { phase = 'present'; tPhase = 0; ui.onBall(SECTIONS[sel]); }
