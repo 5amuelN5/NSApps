@@ -20,7 +20,7 @@ if (renderer) {
   // pantalla a resolución nativa (hasta 2x) para que lo que va encima del post se vea nítido;
   // la escena con post se calcula a una resolución propia que baja sola si el equipo va justo
   const SCREEN_DPR = Math.min(devicePixelRatio, 2);
-  let sceneDPR = Math.min(devicePixelRatio, mobile ? 1.5 : 2), lowQ = false;   // empieza a resolución nativa; baja sola si hace falta
+  let sceneDPR = Math.min(devicePixelRatio, 2), lowQ = false;   // empieza a resolución nativa; baja sola si hace falta
   renderer.setPixelRatio(SCREEN_DPR);
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;

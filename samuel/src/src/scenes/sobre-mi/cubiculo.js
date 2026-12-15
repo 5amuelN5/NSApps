@@ -7,7 +7,7 @@ import { rng, canvasTex, ease, clamp } from '../../core/util.js';
 import { brushed, box, roundBox, tube, rectLight, roomEnv } from '../../core/real.js';
 import { mergeStatic } from '../../core/merge.js';
 import { SKILLS } from './cv.js';
-import { drawProfile, drawExperience, drawFormation, drawNote, drawCard, drawTape, drawCorkCaption, rr as roundRect } from './paint.js';
+import { drawProfile, drawExperience, drawProfileP, drawExperienceP, drawFormation, drawNote, drawCard, drawTape, drawCorkCaption, rr as roundRect } from './paint.js';
 import fotoURL from '../../assets/foto.webp';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -165,92 +165,125 @@ export async function createCubiculo(ctx) {
   }
 
   /* ---------- corcho en el panel derecho: aptitudes en pósits ---------- */
-  // el tablero es un grupo girado hacia el interior; sus hijos usan coordenadas locales (x a lo ancho, y arriba, z hacia fuera)
-  const cork = new THREE.Group(); scene.add(cork);
-  const CK = { w: .84, h: .56, x: SX - .03, y: 1.17, z: -.08 };
-  const board = new THREE.Group(); board.position.set(CK.x - .006, CK.y, CK.z); board.rotation.y = -Math.PI / 2; cork.add(board);
-  {
-    const corkTex = canvasTex(768, 512, (g, w, h) => {
-      g.fillStyle = '#a87c4f'; g.fillRect(0, 0, w, h);
-      const r = rng(9);
-      for (let i = 0; i < 26000; i++) { const v = r(); g.fillStyle = v < .5 ? `rgba(92,58,30,${.22 + r() * .3})` : `rgba(210,166,116,${.18 + r() * .3})`; g.fillRect(r() * w, r() * h, 1 + r() * 2.2, 1 + r() * 2.2); }
-      // agujeritos de chinchetas de otras veces
-      for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(40,24,12,.5)'; g.beginPath(); g.arc(r() * w, r() * h, 1.4, 0, 7); g.fill(); }
-    });
-    const back = new THREE.Mesh(new THREE.PlaneGeometry(CK.w, CK.h), new THREE.MeshStandardMaterial({ map: corkTex, roughness: .95, envMapIntensity: .15 }));
-    back.receiveShadow = true; board.add(back);
-    // marco de aluminio
-    [-1, 1].forEach(s => {
-      box(CK.w + .032, .016, .02, M.alu, 0, s * (CK.h / 2 + .008), .002, board);
-      box(.016, CK.h, .02, M.alu, s * (CK.w / 2 + .008), 0, .002, board);
-    });
-  }
+  // dos versiones: apaisado (ordenador) y vertical (móvil, para que llene la pantalla). Se crean cuando hacen falta.
+  const corkTex = canvasTex(768, 768, (g, w, h) => {
+    g.fillStyle = '#a87c4f'; g.fillRect(0, 0, w, h);
+    const r = rng(9);
+    for (let i = 0; i < 38000; i++) { const v = r(); g.fillStyle = v < .5 ? `rgba(92,58,30,${.22 + r() * .3})` : `rgba(210,166,116,${.18 + r() * .3})`; g.fillRect(r() * w, r() * h, 1 + r() * 2.2, 1 + r() * 2.2); }
+    for (let i = 0; i < 60; i++) { g.fillStyle = 'rgba(40,24,12,.5)'; g.beginPath(); g.arc(r() * w, r() * h, 1.4, 0, 7); g.fill(); }
+  });
+  const corkMat = new THREE.MeshStandardMaterial({ map: corkTex, roughness: .95, envMapIntensity: .15 });
   const pinMats = [0xd23b2f, 0x2f6fd2, 0xf0c43a, 0x2fa35c, 0xf2f2f2].map(c => new THREE.MeshPhysicalMaterial({ color: c, roughness: .25, clearcoat: 1 }));
   const pinGeo = new THREE.SphereGeometry(.0062, 14, 10), pinNeedle = new THREE.CylinderGeometry(.0012, .0012, .012, 6);
-  function pin(x, y, z, k) {
-    const p = new THREE.Mesh(pinGeo, pinMats[k % pinMats.length]); p.position.set(x, y, z + .008); p.castShadow = true; board.add(p);
-    const n = new THREE.Mesh(pinNeedle, M.steel); n.rotation.x = Math.PI / 2; n.position.set(x, y, z + .002); board.add(n);
-  }
-  // papel sobre el corcho: plano con unos milímetros de separación y la parte de abajo algo levantada
-  function stuck(w, h, map, x, y, z, rot, curl) {
-    const geo = new THREE.PlaneGeometry(w, h, 1, 6), pos = geo.attributes.position;
-    for (let i = 0; i < pos.count; i++) { const t = clamp((h * .15 - pos.getY(i)) / (h * .65), 0, 1); pos.setZ(i, curl * t * t); }
-    geo.computeVertexNormals();
-    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map, roughness: .85, envMapIntensity: .12, side: THREE.DoubleSide }));
-    m.position.set(x, y, z); m.rotation.z = rot; m.castShadow = m.receiveShadow = true; board.add(m); return m;
-  }
-  {
-    const R2 = rng(33);
-    // cinta rotulada con el título y una tarjeta con la explicación
-    stuck(.3, .044, tex(600, 88, (g, w, h) => drawTape(g, w, h, 'APTITUDES')), -.21, .232, .003, -.012, 0);
-    const cap = stuck(.3, .052, tex(600, 104, drawCorkCaption), .2, .232, .003, .01, .002); pin(.2, .248, .003, 4);
-    const colX = [-.275, 0, .275], NS = .108;
-    SKILLS.forEach((grp, gi) => {
-      const cx = colX[gi];
-      stuck(.235, .058, tex(470, 116, (g, w, h) => drawCard(g, w, h, grp.g, grp.col)), cx, .15, .004, (R2() - .5) * .03, .001);
-      pin(cx, .165, .004, gi);
-      const rows = Math.ceil(grp.items.length / 2), y0 = .055 - (3 - rows) * .058;
-      grp.items.forEach((it, i) => {
-        const row = Math.floor(i / 2), last = i === grp.items.length - 1 && grp.items.length % 2;
-        const x = cx + (last ? 0 : (i % 2 ? .06 : -.06)) + (R2() - .5) * .006, y = y0 - row * .118 + (R2() - .5) * .006;
-        stuck(NS, NS, tex(320, 320, (g, w, h) => drawNote(g, w, h, it, grp.col)), x, y, .005 + i * .0004, (R2() - .5) * .1, .006);
-      });
+  const noteTex = new Map();
+  const noteMap = (it, col) => { const k = it[0]; if (!noteTex.has(k)) noteTex.set(k, tex(320, 320, (g, w, h) => drawNote(g, w, h, it, col))); return noteTex.get(k); };
+  const cardTex = new Map();
+  const cardMap = grp => { if (!cardTex.has(grp.g)) cardTex.set(grp.g, tex(470, 116, (g, w, h) => drawCard(g, w, h, grp.g, grp.col))); return cardTex.get(grp.g); };
+  let tapeTex = null;
+  function buildCork(portrait) {
+    const CK = portrait ? { w: .42, h: .711, x: SX - .03, y: DY + .006 + .3555, z: -.05 } : { w: .84, h: .56, x: SX - .03, y: 1.17, z: -.08 };
+    const group = new THREE.Group(); scene.add(group);
+    const board = new THREE.Group(); board.position.set(CK.x - .006, CK.y, CK.z); board.rotation.y = -Math.PI / 2; group.add(board);
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(CK.w, CK.h), corkMat);
+    const uv = back.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * CK.w / .84, uv.getY(i) * CK.h / .84);
+    corkTex.wrapS = corkTex.wrapT = THREE.RepeatWrapping;
+    back.receiveShadow = true; board.add(back);
+    [-1, 1].forEach(sg => {
+      box(CK.w + .032, .016, .02, M.alu, 0, sg * (CK.h / 2 + .008), .002, board);
+      box(.016, CK.h, .02, M.alu, sg * (CK.w / 2 + .008), 0, .002, board);
     });
+    const pin = (x, y, z, k) => {
+      const p = new THREE.Mesh(pinGeo, pinMats[k % pinMats.length]); p.position.set(x, y, z + .008); p.castShadow = true; board.add(p);
+      const n = new THREE.Mesh(pinNeedle, M.steel); n.rotation.x = Math.PI / 2; n.position.set(x, y, z + .002); board.add(n);
+    };
+    // papel sobre el corcho: unos milímetros separado y con la parte de abajo algo levantada
+    const stuck = (w, h, map, x, y, z, rot, curl) => {
+      const geo = new THREE.PlaneGeometry(w, h, 1, 6), pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) { const t = clamp((h * .15 - pos.getY(i)) / (h * .65), 0, 1); pos.setZ(i, curl * t * t); }
+      geo.computeVertexNormals();
+      const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map, roughness: .85, envMapIntensity: .12, side: THREE.DoubleSide }));
+      m.position.set(x, y, z); m.rotation.z = rot; m.castShadow = m.receiveShadow = true; board.add(m); return m;
+    };
+    const R2 = rng(33);
+    tapeTex = tapeTex || tex(600, 88, (g, w, h) => drawTape(g, w, h, 'APTITUDES'));
+    if (!portrait) {
+      stuck(.3, .044, tapeTex, -.21, .232, .003, -.012, 0);
+      stuck(.3, .052, tex(600, 104, drawCorkCaption), .2, .232, .003, .01, .002); pin(.2, .248, .003, 4);
+      const colX = [-.275, 0, .275], NS = .108;
+      SKILLS.forEach((grp, gi) => {
+        const cx = colX[gi];
+        stuck(.235, .058, cardMap(grp), cx, .15, .004, (R2() - .5) * .03, .001); pin(cx, .165, .004, gi);
+        const rows = Math.ceil(grp.items.length / 2), y0 = .055 - (3 - rows) * .058;
+        grp.items.forEach((it, i) => {
+          const row = Math.floor(i / 2), last = i === grp.items.length - 1 && grp.items.length % 2;
+          const x = cx + (last ? 0 : (i % 2 ? .06 : -.06)) + (R2() - .5) * .006, y = y0 - row * .118 + (R2() - .5) * .006;
+          stuck(NS, NS, noteMap(it, grp.col), x, y, .005 + i * .0004, (R2() - .5) * .1, .006);
+        });
+      });
+    } else {
+      // en vertical: cada sector es una fila de hasta cuatro pósits
+      const NS = .085, STEP = .094, PER = 4;
+      let y = CK.h / 2 - .02;
+      stuck(.24, .036, tapeTex, 0, y - .018, .003, -.01, 0); y -= .044;
+      SKILLS.forEach((grp, gi) => {
+        stuck(.22, .036, cardMap(grp), 0, y - .02, .004, (R2() - .5) * .02, .001); pin(0, y - .008, .004, gi); y -= .046;
+        const n = grp.items.length;
+        grp.items.forEach((it, i) => {
+          const row = Math.floor(i / PER), inRow = Math.min(PER, n - row * PER), k = i % PER;
+          const x = (k - (inRow - 1) / 2) * STEP + (R2() - .5) * .004, yy = y - NS / 2 - .002 - row * STEP + (R2() - .5) * .004;
+          stuck(NS, NS, noteMap(it, grp.col), x, yy, .005 + i * .0004, (R2() - .5) * .09, .005);
+        });
+        y -= Math.ceil(n / PER) * STEP + .008;
+      });
+    }
+    mergeStatic(group);
+    const hit = new THREE.Mesh(new THREE.PlaneGeometry(CK.w, CK.h)); hit.position.copy(board.position); hit.rotation.copy(board.rotation); hit.updateMatrixWorld(true);
+    return { group, CK, hit };
   }
+  const corks = {};
   // un par de notas adhesivas en el panel del fondo
   [['#f3d65a', .68, 1.22, .05], ['#f29bb0', .77, 1.19, -.06]].forEach(([c, x, y, r]) => { const n = new THREE.Mesh(new THREE.PlaneGeometry(.075, .075), noteMat(c)); n.position.set(x, y, BZ + .028); n.rotation.z = r; scene.add(n); });
 
   /* ---------- dos pantallas: sobre mí (izquierda) y experiencia (derecha) ---------- */
+  // en el móvil las pantallas giran a vertical (como un monitor pivotable) con un diseño de letra grande
   const SCR = { w: .58, h: .327 };
-  const SCR_CY = .12 + SCR.h / 2 + .03;
-  const profileTex = tex(2048, 1152, (g, w, h) => drawProfile(g, w, h, photo));
-  const expTex = tex(2048, 1152, drawExperience);
-  function monitor(map, x, ry) {
+  const texCache = {};
+  const screenTex = key => texCache[key] || (texCache[key] = {
+    pL: () => tex(2048, 1152, (g, w, h) => drawProfile(g, w, h, photo)), eL: () => tex(2048, 1152, drawExperience),
+    pP: () => tex(1152, 2048, (g, w, h) => drawProfileP(g, w, h, photo)), eP: () => tex(1152, 2048, drawExperienceP),
+  }[key]());
+  function monitor(kind, x, ry, glowAt, webcam) {
     const g = new THREE.Group(); g.position.set(x, DY, -.41); g.rotation.y = ry; scene.add(g);
-    const { w: sw, h: sh } = SCR, cy = SCR_CY;
-    const body = roundBox(sw + .016, sh + .016, .022, .006, M.bezel); body.position.set(0, cy, -.011); body.castShadow = true; g.add(body);
-    const back = roundBox(sw * .7, sh * .7, .03, .02, M.black); back.position.set(0, cy, -.035); g.add(back);
-    const panelMesh = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), new THREE.MeshBasicMaterial({ map, toneMapped: false }));
-    panelMesh.position.set(0, cy, .0012); g.add(panelMesh);
-    // logotipo genérico y led de encendido en el marco inferior
-    const led = new THREE.Mesh(new THREE.CircleGeometry(.0018, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(.5, 1.6, .9) })); led.position.set(sw / 2 - .02, cy - sh / 2 - .004, .0005); g.add(led);
-    box(.045, .17, .02, M.alu, 0, .085 + .01, -.07, g);
     const foot = roundBox(.22, .16, .012, .01, M.alu); foot.rotation.x = -Math.PI / 2; foot.position.set(0, .006, -.04); foot.castShadow = true; g.add(foot);
-    // cable que baja por detrás
-    g.add(tube(V(0, .1, -.085), V(.02, -.02, -.2), .004, .004, M.black, 8));
-    // luz que emite la pantalla sobre la mesa y el teclado
-    const glow = rectLight(0x9fb8e0, 1.2, sw, sh); glow.position.set(0, cy, .02); g.add(glow);
-    g.userData.panel = panelMesh;
+    g.add(tube(V(0, .1, -.085), V(.02, -.02, -.2), .004, .004, M.black, 8));   // cable que baja por detrás
+    const heads = {};
+    function head(portrait) {
+      const h = new THREE.Group(); g.add(h);
+      const sw = portrait ? SCR.h : SCR.w, sh = portrait ? SCR.w : SCR.h, cy = .12 + sh / 2 + .03;
+      const body = roundBox(sw + .016, sh + .016, .022, .006, M.bezel); body.position.set(0, cy, -.011); body.castShadow = true; h.add(body);
+      const back = roundBox(sw * .7, sh * .7, .03, .02, M.black); back.position.set(0, cy, -.035); h.add(back);
+      const neckTop = cy - sh * .35 + .01; box(.045, neckTop - .01, .02, M.alu, 0, .01 + (neckTop - .01) / 2, -.07, h);
+      const panelMesh = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), new THREE.MeshBasicMaterial({ map: screenTex(kind + (portrait ? 'P' : 'L')), toneMapped: false }));
+      panelMesh.position.set(0, cy, .0012); h.add(panelMesh);
+      const led = new THREE.Mesh(new THREE.CircleGeometry(.0018, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(.5, 1.6, .9) })); led.position.set(sw / 2 - .02, cy - sh / 2 - .004, .0005); h.add(led);
+      if (webcam) {
+        const cam = roundBox(.07, .022, .025, .008, M.black); cam.position.set(0, cy + sh / 2 + .019, -.004); h.add(cam);
+        const lens = new THREE.Mesh(new THREE.CircleGeometry(.0055, 20), new THREE.MeshPhysicalMaterial({ color: 0x0a0c12, roughness: .05, clearcoat: 1, metalness: .5 })); lens.position.set(0, cy + sh / 2 + .019, .0087); h.add(lens);
+      }
+      const glow = rectLight(0x9fb8e0, 1.2, sw, sh); glow.position.set(0, cy, .02); h.add(glow);
+      g.updateMatrixWorld(true); glow.lookAt(glowAt);   // luz de la pantalla sobre la mesa y el teclado
+      h.userData.panel = panelMesh;
+      return h;
+    }
+    g.userData.set = portrait => {
+      if (!heads[portrait]) heads[portrait] = head(portrait);
+      Object.entries(heads).forEach(([k, h]) => { h.visible = String(portrait) === k; });
+      g.position.z = portrait ? -.36 : -.41;   // en vertical, un poco adelantada para no tocar la balda
+      g.userData.panel = heads[portrait].userData.panel;
+    };
     return g;
   }
-  const monL = monitor(profileTex, -.32, .2), monR = monitor(expTex, .32, -.2);
-  monL.children.forEach(o => { if (o.isRectAreaLight) o.lookAt(V(-.2, DY, .4)); });
-  monR.children.forEach(o => { if (o.isRectAreaLight) o.lookAt(V(.2, DY, .4)); });
-  // webcam encima de la pantalla izquierda
-  {
-    const cam = roundBox(.07, .022, .025, .008, M.black); cam.position.set(0, SCR_CY + SCR.h / 2 + .019, -.004); monL.add(cam);
-    const lens = new THREE.Mesh(new THREE.CircleGeometry(.0055, 20), new THREE.MeshPhysicalMaterial({ color: 0x0a0c12, roughness: .05, clearcoat: 1, metalness: .5 })); lens.position.set(0, SCR_CY + SCR.h / 2 + .019, .0087); monL.add(lens);
-  }
+  const monL = monitor('p', -.32, .2, V(-.2, DY, .4), true), monR = monitor('e', .32, -.2, V(.2, DY, .4), false);
   /* ---------- teclado, ratón y alfombrilla ---------- */
   {
     // teclado español con sus letras (filas de 15 unidades)
@@ -363,24 +396,31 @@ export async function createCubiculo(ctx) {
   scene.add(new THREE.HemisphereLight(0x9fb0c8, 0x1a1612, .12));
 
   // menos llamadas de dibujo: unir lo que no se mueve
-  mergeStatic(cub); mergeStatic(desk); mergeStatic(shelf); mergeStatic(cork);
+  mergeStatic(cub); mergeStatic(desk); mergeStatic(shelf);
 
   /* ---------- cámara por secciones ---------- */
   // 0 vista general · 1 sobre mí · 2 experiencia · 3 aptitudes · 4 formación
-  scene.updateMatrixWorld(true);
-  const corkHit = new THREE.Mesh(new THREE.PlaneGeometry(CK.w, CK.h)); corkHit.position.copy(board.position); corkHit.rotation.copy(board.rotation); corkHit.updateMatrixWorld(true);
   const screenTarget = (mon, fov) => {
     const pm = mon.userData.panel, c = pm.getWorldPosition(V()), n = V(0, 0, 1).applyQuaternion(pm.getWorldQuaternion(new THREE.Quaternion()));
-    return { c, n, w: SCR.w + .03, h: SCR.h + .03, fov };
+    const pw = pm.geometry.parameters.width, ph = pm.geometry.parameters.height;
+    return { c, n, w: pw + .02, h: ph + .02, fov };
   };
-  const TARGETS = [
-    null,
-    screenTarget(monL, 36),
-    screenTarget(monR, 36),
-    { c: corkHit.getWorldPosition(V()), n: V(-1, 0, 0), nP: V(-1, 0, .9).normalize(), w: CK.w + .05, h: CK.h + .05, fov: 50 },   // en vertical, en diagonal: de frente no cabe dentro del cubículo
-    { c: formSheet.getWorldPosition(V()), n: V(0, 1, .36).normalize(), w: .23, h: .31, fov: 36 },
-  ];
-  const HITS = [null, monL.userData.panel, monR.userData.panel, corkHit, formSheet];
+  const TARGETS = [null, null, null, null, { c: formSheet.getWorldPosition(V()), n: V(0, 1, .36).normalize(), w: .222, h: .305, fov: 36 }];
+  const HITS = [null, null, null, null, formSheet];
+  let variant = null;
+  // apaisado en el ordenador, vertical en el móvil: pantallas y corcho se adaptan a la forma de la pantalla
+  function setVariant(narrow) {
+    if (narrow === variant) return; variant = narrow;
+    monL.userData.set(narrow); monR.userData.set(narrow);
+    if (!corks[narrow]) corks[narrow] = buildCork(narrow);
+    Object.entries(corks).forEach(([kk, c]) => { c.group.visible = String(narrow) === kk; });
+    scene.updateMatrixWorld(true);
+    const ck = corks[narrow];
+    TARGETS[1] = screenTarget(monL, 36); TARGETS[2] = screenTarget(monR, 36);
+    TARGETS[3] = { c: ck.hit.getWorldPosition(V()), n: V(-1, 0, 0), w: ck.CK.w + .03, h: ck.CK.h + .03, fov: narrow ? 44 : 50 };
+    HITS[1] = monL.userData.panel; HITS[2] = monR.userData.panel; HITS[3] = ck.hit;
+  }
+  setVariant(innerWidth < 760 || innerWidth / innerHeight < 1);
 
   let W = 1, H = 1, sec = 0;
   const pose = { p: V(), l: V(), fov: 42, ox: 0, oy: 0 }, from = { p: V(), l: V(), fov: 42, ox: 0, oy: 0 }, to = { p: V(), l: V(), fov: 42, ox: 0, oy: 0 };
@@ -388,7 +428,7 @@ export async function createCubiculo(ctx) {
   const copyPose = (a, b) => { a.p.copy(b.p); a.l.copy(b.l); a.fov = b.fov; a.ox = b.ox; a.oy = b.oy; return a; };
   // zona libre de interfaz donde debe caber lo que enfoca la cámara
   function frameRect() {
-    if (W < 760 || W / H < 1) return { x: 8, y: 58, w: W - 16, h: H - 58 - 86, narrow: true };
+    if (W < 760 || W / H < 1) return { x: 6, y: 52, w: W - 12, h: H - 52 - 100, narrow: true };
     return { x: 90, y: 62, w: W - 180, h: H - 62 - 92, narrow: false };
   }
   function shotFor(i, out) {
@@ -399,8 +439,8 @@ export async function createCubiculo(ctx) {
       else { out.p.set(.08, 1.46, 1.5); out.l.set(0, .96, -.45); out.fov = 42; }
       out.ox = out.oy = 0; return out;
     }
-    const t = i === 0 ? { c: V(0, 1.02, -.36), n: V(.03, .3, 1).normalize(), w: 1.95, h: 1.05, fov: 50 } : TARGETS[i];
-    const n = r.narrow && t.nP ? t.nP : t.n, cw = t.w * Math.abs(n.dot(t.n)) + (1 - Math.abs(n.dot(t.n))) * .05;
+    const t = i === 0 ? { c: V(0, .98, -.3), n: V(.03, .62, 1).normalize(), w: 1.72, h: 1.0, fov: 46 } : TARGETS[i];
+    const n = t.n, cw = t.w;
     const tn = Math.tan(t.fov / 2 * Math.PI / 180), fw = r.w / W, fh = r.h / H;
     const d = Math.max(t.h / 2 / (tn * fh), cw / 2 / (tn * asp * fw));
     out.p.copy(t.c).addScaledVector(n, d); out.l.copy(t.c); out.fov = t.fov;
@@ -454,7 +494,7 @@ export async function createCubiculo(ctx) {
     step,
     onSection: null,
     resize(w, h) {
-      W = w; H = h; zoom.v = zoom.to = 1; zoom.px = zoom.py = zoom.tx = zoom.ty = 0; farLights.visible = w / h >= 1;   // en vertical se verían como un destello arriba
+      W = w; H = h; setVariant(w < 760 || w / h < 1); zoom.v = zoom.to = 1; zoom.px = zoom.py = zoom.tx = zoom.ty = 0; farLights.visible = w / h >= 1;   // en vertical se verían como un destello arriba
       shotFor(sec, to); if (k >= 1) { copyPose(pose, to); apply(); }
     },
     update(dt) {

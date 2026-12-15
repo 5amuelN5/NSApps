@@ -144,59 +144,115 @@ export function drawExperience(g, w, h) {
   });
 }
 
-/* ---------- folio: formación ---------- */
+/* ---------- folio: formación (letra grande: se lee también en el móvil) ---------- */
 export function drawFormation(g, w, h) {
   g.fillStyle = '#f7f5ef'; g.fillRect(0, 0, w, h);
-  // fibras y un poco de grano
   let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${r() < .5 ? '0,0,0' : '255,255,255'},${.015 + r() * .025})`; g.fillRect(r() * w, r() * h, 1 + r() * 3, 1); }
-  // aro de café, discreto
-  g.save(); g.translate(w - 230, h - 300); for (let k = 0; k < 3; k++) { g.strokeStyle = `rgba(140,92,48,${.08 - k * .02})`; g.lineWidth = 9 - k * 3; g.beginPath(); g.ellipse(0, 0, 112 + k * 3, 108 + k * 2, .3, .4 + k, 5.6 + k * .3); g.stroke(); } g.restore();
+  g.save(); g.translate(w - 200, h - 250); for (let k = 0; k < 3; k++) { g.strokeStyle = `rgba(140,92,48,${.07 - k * .02})`; g.lineWidth = 9 - k * 3; g.beginPath(); g.ellipse(0, 0, 105 + k * 3, 100 + k * 2, .3, .4 + k, 5.6 + k * .3); g.stroke(); } g.restore();
 
-  const M = 112, R = w - M; let y = 104;
-  font(g, 500, 22, PRINT, 5); g.fillStyle = '#8a857b'; g.fillText('CURRÍCULUM · ' + PERSON.name.toUpperCase(), M, y);
-  g.textAlign = 'right'; g.fillText('MADRID', R, y); g.textAlign = 'left'; y += 50;
-  font(g, 600, 120, PRINT, 1); g.fillStyle = '#1b1a17'; g.fillText('FORMACIÓN', M - 4, y); y += 150;
-  font(g, 400, 34, FONT); g.fillStyle = '#5d5850'; g.fillText('Lo que ya he completado y lo que sigue en curso.', M, y); y += 72;
-  g.fillStyle = '#1b1a17'; g.fillRect(M, y, R - M, 4); y += 44;
+  const M = 96, R = w - M, TW = R - M; let y = 84;
+  font(g, 500, 24, PRINT, 5); g.fillStyle = '#8a857b'; g.fillText('CURRÍCULUM · ' + PERSON.name.toUpperCase(), M, y); y += 46;
+  font(g, 600, 136, PRINT, 1); g.fillStyle = '#1b1a17'; g.fillText('FORMACIÓN', M - 4, y); y += 166;
+  g.fillStyle = '#1b1a17'; g.fillRect(M, y, TW, 5); y += 42;
 
-  const label = t => { font(g, 500, 24, PRINT, 6); g.fillStyle = RED; g.fillText(t, M, y); y += 52; };
+  const label = t => { font(g, 600, 30, PRINT, 6); g.fillStyle = RED; g.fillText(t, M, y); y += 54; };
   label('GRADO');
   const D = STUDY.degree;
-  font(g, 600, 48, FONT, -.5);
-  const dw = g.measureText(D.t).width;
-  g.save(); g.fillStyle = 'rgba(255,224,70,.55)'; g.translate(M - 8, y + 10); g.rotate(-.006); g.fillRect(0, 0, dw + 18, 44); g.restore();   // subrayado con fluorescente
-  g.fillStyle = '#1b1a17'; g.fillText(D.t, M, y); y += 66;
-  font(g, 400, 34, FONT); g.fillStyle = '#3e3a34'; g.fillText(D.s, M, y);
-  font(g, 500, 32, PRINT, 1); g.fillStyle = '#5d5850'; g.textAlign = 'right'; g.fillText(D.d, R, y + 2); g.textAlign = 'left'; y += 70;
-  const bw = R - M - 150;
-  g.fillStyle = '#e2ddd2'; rr(g, M, y, bw, 22, 11); g.fill(); g.fillStyle = '#1b1a17'; rr(g, M, y, bw * D.pct / 100, 22, 11); g.fill();
-  font(g, 600, 46, PRINT); g.textAlign = 'right'; g.fillText(D.pct + ' %', R, y - 12); g.textAlign = 'left'; y += 42;
-  font(g, 400, 27, FONT); g.fillStyle = '#7a756b'; g.fillText('del grado completado · termina en junio de 2027', M, y);
-  // nota a boli
-  g.save(); g.translate(R - 250, y + 52); g.rotate(-.05); font(g, 700, 50, HAND); g.fillStyle = '#26489a'; g.fillText('¡ya queda poco!', 0, 0);
-  g.strokeStyle = '#26489a'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(-30, 20); g.quadraticCurveTo(-90, 0, -96, -48); g.stroke(); g.beginPath(); g.moveTo(-108, -34); g.lineTo(-96, -50); g.lineTo(-84, -36); g.stroke(); g.restore();
-  y += 112;
+  font(g, 600, 60, FONT, -.5);
+  const dl = lines(g, D.t, TW);
+  dl.forEach((l, i) => {
+    const lw = g.measureText(l).width;
+    g.save(); g.fillStyle = 'rgba(255,224,70,.55)'; g.translate(M - 8, y + 14 + i * 72); g.rotate(-.006); g.fillRect(0, 0, lw + 18, 54); g.restore();
+    g.fillStyle = '#1b1a17'; g.fillText(l, M, y + i * 72);
+  });
+  y += dl.length * 72 + 8;
+  font(g, 400, 44, FONT); g.fillStyle = '#3e3a34'; g.fillText(D.s + ' · ' + D.d, M, y); y += 78;
+  const bw = TW - 190;
+  g.fillStyle = '#e2ddd2'; rr(g, M, y, bw, 28, 14); g.fill(); g.fillStyle = '#1b1a17'; rr(g, M, y, bw * D.pct / 100, 28, 14); g.fill();
+  font(g, 600, 62, PRINT); g.textAlign = 'right'; g.fillText(D.pct + ' %', R, y - 18); g.textAlign = 'left'; y += 52;
+  font(g, 400, 36, FONT); g.fillStyle = '#6f6a61'; g.fillText('del grado completado · termina en junio de 2027', M, y); y += 56;
+  g.save(); g.translate(R - 290, y + 4); g.rotate(-.05); font(g, 700, 58, HAND); g.fillStyle = '#26489a'; g.fillText('¡ya queda poco!', 0, 0);
+  g.strokeStyle = '#26489a'; g.lineWidth = 4; g.beginPath(); g.moveTo(-26, 24); g.quadraticCurveTo(-90, 6, -100, -40); g.stroke(); g.beginPath(); g.moveTo(-113, -26); g.lineTo(-100, -44); g.lineTo(-86, -28); g.stroke(); g.restore();
+  y += 86;
 
   label('CURSOS');
   STUDY.courses.forEach((co, i) => {
-    font(g, 600, 38, FONT, -.3); g.fillStyle = '#1b1a17'; g.fillText(co.t, M, y);
-    font(g, 500, 30, PRINT, 1); g.fillStyle = '#5d5850'; g.textAlign = 'right'; g.fillText(co.d, R, y + 4); g.textAlign = 'left'; y += 54;
-    font(g, 400, 30, FONT); g.fillStyle = '#5d5850'; g.fillText(co.s, M, y);
-    const tag = co.live ? 'EN CURSO' : 'COMPLETADO'; font(g, 500, 21, PRINT, 3); const tw = g.measureText(tag).width + 30;
-    g.strokeStyle = co.live ? '#2b5fb8' : '#2f8a55'; g.lineWidth = 2.5; rr(g, R - tw, y - 2, tw, 38, 19); g.stroke();
-    g.fillStyle = g.strokeStyle; g.textAlign = 'right'; g.fillText(tag, R - 15, y + 6); g.textAlign = 'left';
-    y += 58; if (i < STUDY.courses.length - 1) { g.fillStyle = 'rgba(0,0,0,.1)'; g.fillRect(M, y, R - M, 2); y += 30; }
+    font(g, 600, 48, FONT, -.3); g.fillStyle = '#1b1a17'; y = wrap(g, co.t, M, y, TW, 58) + 6;
+    font(g, 400, 38, FONT); g.fillStyle = '#4f4a43'; g.fillText(`${co.s} · ${co.d}`, M, y, TW); y += 54;
+    const tag = co.live ? 'EN CURSO' : 'COMPLETADO'; font(g, 600, 26, PRINT, 3); const tw = g.measureText(tag).width + 34;
+    g.strokeStyle = co.live ? '#2b5fb8' : '#2f8a55'; g.lineWidth = 3; rr(g, M, y, tw, 44, 22); g.stroke();
+    g.fillStyle = g.strokeStyle; g.fillText(tag, M + 17, y + 8);
+    y += 66; if (i < STUDY.courses.length - 1) { g.fillStyle = 'rgba(0,0,0,.1)'; g.fillRect(M, y, TW, 2); y += 26; }
   });
-  y += 40;
+  y += 30;
   label('CERTIFICACIONES');
   STUDY.certs.forEach(t => {
-    g.strokeStyle = '#1b1a17'; g.lineWidth = 3; g.strokeRect(M + 2, y + 4, 30, 30);
-    g.strokeStyle = '#26489a'; g.lineWidth = 5; g.beginPath(); g.moveTo(M + 6, y + 18); g.lineTo(M + 16, y + 30); g.lineTo(M + 40, y - 4); g.stroke();
-    font(g, 400, 32, FONT); g.fillStyle = '#2a2723'; g.fillText(t, M + 62, y); y += 60;
+    g.strokeStyle = '#1b1a17'; g.lineWidth = 3.5; g.strokeRect(M + 2, y + 6, 36, 36);
+    g.strokeStyle = '#26489a'; g.lineWidth = 6; g.beginPath(); g.moveTo(M + 7, y + 23); g.lineTo(M + 19, y + 38); g.lineTo(M + 48, y - 2); g.stroke();
+    font(g, 400, 40, FONT); g.fillStyle = '#2a2723'; y = wrap(g, t, M + 70, y, TW - 70, 52) + 14;
   });
-  g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(M, h - 120, R - M, 2);
-  font(g, 500, 20, PRINT, 4); g.fillStyle = '#8a857b'; g.fillText('SOBRE MÍ · CV', M, h - 96); g.textAlign = 'right'; g.fillText('4 / 4', R, h - 96); g.textAlign = 'left';
+}
+
+/* ---------- pantallas en vertical (móvil): mismo contenido, letra grande ---------- */
+export function drawProfileP(g, w, h, photo) {
+  wallpaper(g, w, h); menuBar(g, w, 'Perfil');
+  const c = windowFrame(g, w, h, { bg: '#f7f5f0', bar: '#e8e4dc', title: 'Sobre mí', titleCol: '#5a564e' });
+  const x0 = c.X + 58, x1 = c.X + c.W - 58, mw = x1 - x0;
+  // cabecera: foto y nombre
+  const pr = 108, px = x0 + pr, py = c.Y + 46 + pr;
+  g.save(); g.beginPath(); g.arc(px, py, pr, 0, 7); g.clip();
+  if (photo) { const s = Math.max(2 * pr / photo.width, 2 * pr / photo.height); g.drawImage(photo, px - photo.width * s / 2, py - photo.height * s / 2, photo.width * s, photo.height * s); }
+  else { g.fillStyle = '#2a2d33'; g.fillRect(px - pr, py - pr, 2 * pr, 2 * pr); }
+  g.restore(); g.strokeStyle = '#fff'; g.lineWidth = 8; g.beginPath(); g.arc(px, py, pr + 4, 0, 7); g.stroke();
+  const nx = x0 + 2 * pr + 40;
+  font(g, 600, 60, PRINT, 1); g.fillStyle = '#1d1b18'; g.fillText('SAMUEL', nx, py - 82); g.fillText('NÚÑEZ SOUTO', nx, py - 16);
+  font(g, 400, 32, FONT); g.fillStyle = '#6f6a61'; g.fillText('Madrid', nx, py + 60);
+  let y = py + pr + 52;
+  g.fillStyle = '#ddd7cb'; g.fillRect(x0, y, mw, 2); y += 40;
+  font(g, 600, 30, PRINT, 6); g.fillStyle = RED; g.fillText('SOBRE MÍ', x0, y); y += 54;
+  font(g, 500, 64, FONT, -1); g.fillStyle = '#1d1b18'; y = wrap(g, ABOUT.thesis, x0, y, mw, 76) + 26;
+  const ph = 132, pTop = c.Y + c.H - 44 - ph;
+  for (let s = 44; s >= 34; s--) {
+    font(g, 400, s, FONT); let yy = y + (s + 2) * 1.42 * lines(g, ABOUT.intro, mw).length + 22;
+    ABOUT.paras.forEach(p => { yy += s * 1.42 * lines(g, p, mw).length + 22; });
+    if (yy < pTop - 20 || s === 34) {
+      font(g, 500, s + 2, FONT); g.fillStyle = '#3d3933'; y = wrap(g, ABOUT.intro, x0, y, mw, (s + 2) * 1.42) + 22;
+      font(g, 400, s, FONT); g.fillStyle = '#45413a';
+      ABOUT.paras.forEach(p => { y = wrap(g, p, x0, y, mw, s * 1.42) + 22; });
+      break;
+    }
+  }
+  const pw = (mw - 2 * 16) / 3;
+  ABOUT.pillars.forEach((p, i) => {
+    const x = x0 + i * (pw + 16);
+    g.fillStyle = '#fff'; rr(g, x, pTop, pw, ph, 14); g.fill(); g.strokeStyle = '#e1dbd0'; g.lineWidth = 2; g.stroke();
+    g.fillStyle = RED; g.fillRect(x + 22, pTop + 24, 30, 4);
+    font(g, 600, 40, PRINT, .5); g.fillStyle = '#1d1b18'; g.fillText(p.t.toUpperCase(), x + 22, pTop + 44, pw - 40);
+    font(g, 400, 22, FONT); g.fillStyle = '#6f6a61'; g.fillText(p.s, x + 22, pTop + 96, pw - 40);
+  });
+}
+export function drawExperienceP(g, w, h) {
+  wallpaper(g, w, h); menuBar(g, w, 'Experiencia');
+  const c = windowFrame(g, w, h, { bg: '#14161a', bar: '#1d2025', title: 'Experiencia', titleCol: '#9097a0' });
+  const x0 = c.X + 58, x1 = c.X + c.W - 58, mw = x1 - x0;
+  let y = c.Y + 46;
+  font(g, 600, 30, PRINT, 6); g.fillStyle = '#e8705f'; g.fillText('EXPERIENCIA', x0, y); y += 50;
+  font(g, 600, 76, PRINT, .5); g.fillStyle = '#f2eee7'; g.fillText('CUATRO POSICIONES', x0, y); y += 84; g.fillText('ABIERTAS', x0, y); y += 110;
+  const lx = x0 + 14, tx = x0 + 58, tw = x1 - tx, top = y, rowH = (c.Y + c.H - 30 - top) / JOBS.length;
+  g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(lx - 1.5, top + 20, 3, rowH * (JOBS.length - 1));
+  JOBS.forEach((j, i) => {
+    let ry = top + i * rowH;
+    g.fillStyle = j.col; g.beginPath(); g.arc(lx, ry + 20, 13, 0, 7); g.fill(); g.strokeStyle = '#14161a'; g.lineWidth = 6; g.stroke();
+    font(g, 500, 34, PRINT, 1.5); g.fillStyle = j.col; g.fillText(`${monthName(j.from).toUpperCase()} · ${since(j.from).toUpperCase()}`, tx, ry); ry += 50;
+    font(g, 600, 60, PRINT, .5); g.fillStyle = '#f6f2ea'; g.fillText(j.role.toUpperCase(), tx, ry, tw); ry += 72;
+    font(g, 500, 38, FONT); g.fillStyle = '#e6e1d8'; g.fillText(j.org, tx, ry);
+    if (j.badge) { const ow = g.measureText(j.org).width + 18; font(g, 600, 30, FONT); const bw = g.measureText(j.badge).width + 28; g.fillStyle = 'rgba(60,200,120,.16)'; rr(g, tx + ow, ry - 2, bw, 46, 23); g.fill(); g.fillStyle = '#5fe39a'; g.fillText(j.badge, tx + ow + 14, ry + 6); }
+    ry += 60;
+    font(g, 400, 36, FONT); g.fillStyle = '#c3c8cf'; ry = wrap(g, j.text, tx, ry, tw, 50) + 8;
+    font(g, 500, 27, FONT); let cx = tx;
+    j.tags.forEach(t => { const w2 = g.measureText(t).width + 30; if (cx + w2 > x1) return; g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 2; rr(g, cx, ry, w2, 44, 22); g.stroke(); g.fillStyle = '#cfd4da'; g.fillText(t, cx + 15, ry + 9); cx += w2 + 10; });
+  });
 }
 
 /* ---------- corcho ---------- */
