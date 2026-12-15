@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Samuel Núñez Souto</title>
+<meta name="description" content="Samuel Núñez Souto: estudiante de Empresa y Tecnología en CUNEF, CTO de Doyfi, en prácticas en Azenea y en el equipo de ZARA desde 2022.">
+<link rel="icon" type="image/svg+xml" href="./logo.svg">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="canonical" href="https://samuel.nunezsouto.com/">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="Samuel Núñez Souto">
+<meta property="og:description" content="Empresa y Tecnología en CUNEF · CTO de Doyfi · Azenea · ZARA.">
+<meta property="og:url" content="https://samuel.nunezsouto.com/">
+<meta property="og:image" content="https://samuel.nunezsouto.com/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Geist:wght@400;500;600&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./assets/style.css">
+<link rel="modulepreload" href="./assets/main.js">
+</head>
+<body>
+<canvas id="gl" aria-label="Escena 3D de la web de Samuel Núñez Souto"></canvas>
+<div class="fade on" id="fade" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="brand" href="#/" data-go="inicio">Samuel Núñez Souto</a>
+</header>
+
+<!-- Inicio: el bingo -->
+<div data-ui="inicio" hidden>
+  <nav class="sr" aria-label="Salas del cartón">
+    <p>Cartón de bingo: elige una sala</p>
+    <div id="salas"></div>
+  </nav>
+  <p class="hint" id="hint">Marca una sala en el cartón</p>
+  <section class="ball" id="ball" aria-live="polite">
+    <p class="kick">Ha salido la bola <b id="ball-n">1</b></p>
+    <h1 id="ball-name">Sobre mí</h1>
+    <p class="soon" id="ball-soon">Próximamente</p>
+    <div class="ball-actions">
+      <button type="button" class="pill solid" id="ball-enter" hidden>Entrar en la sala →</button>
+      <button type="button" class="pill" id="back">← Volver al cartón</button>
+    </div>
+  </section>
+</div>
+
+<!-- Sobre mí: el CV en el cubículo -->
+<div data-ui="sobre-mi" hidden>
+  <a class="pill back-home" href="#/" data-go="inicio">← Volver al bingo</a>
+  <nav class="cv-nav" id="cv-nav" aria-label="Secciones del CV"></nav>
+  <button type="button" class="cv-hint" id="cv-hint"><span class="mouse" aria-hidden="true"></span>Desliza para recorrer el CV</button>
+  <div class="cv-read" id="cv-read"></div>
+</div>
+
+<noscript><p class="nogl-msg">Esta página necesita JavaScript y WebGL.</p></noscript>
+<script type="module" src="./assets/main.js"></script>
+</body>
+</html>

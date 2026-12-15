@@ -1,15 +1,13 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
 <title>Samuel Núñez Souto</title>
 <meta name="description" content="Samuel Núñez Souto: estudiante de Empresa y Tecnología en CUNEF, CTO de Doyfi, en prácticas en Azenea y en el equipo de ZARA desde 2022.">
-<meta name="theme-color" content="#0B111A">
-<meta name="color-scheme" content="dark light">
-<script>try{if(/(?:^|; )ns_theme=light/.test(document.cookie)){document.documentElement.dataset.theme='light';document.querySelector('meta[name=theme-color]').content='#F7F8FA'}}catch(e){}</script>
-<link rel="icon" type="image/svg+xml" href="/logo.svg">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="./logo.svg">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="canonical" href="https://samuel.nunezsouto.com/">
 <meta property="og:type" content="profile">
 <meta property="og:title" content="Samuel Núñez Souto">
@@ -18,224 +16,45 @@
 <meta property="og:image" content="https://samuel.nunezsouto.com/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/samuel.css?v=22">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Geist:wght@400;500;600&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./assets/style.css?v=mxp4ijxm">
+<link rel="modulepreload" href="./assets/main.js?v=mxp4ijxm">
 </head>
 <body>
-<canvas id="fx" aria-hidden="true"></canvas>
-<div class="veil" aria-hidden="true"></div>
+<canvas id="gl" aria-label="Escena 3D de la web de Samuel Núñez Souto"></canvas>
+<div class="fade on" id="fade" aria-hidden="true"></div>
 
-<header class="bar">
-  <a class="home" href="https://www.nunezsouto.com/" title="Ir a nunezsouto.com">
-    <svg viewBox="10 10 44 44" aria-hidden="true">
-      <path fill="#4F78FF" d="M12 31.2L12 12A19.2 19.2 0 0 1 31.2 31.2Z"/><path fill="#F2B92E" d="M32.8 31.2L32.8 12A19.2 19.2 0 0 1 52 31.2Z"/>
-      <path fill="#2FB585" d="M31.2 32.8L31.2 52A19.2 19.2 0 0 1 12 32.8Z"/><path fill="currentColor" d="M52 32.8L52 52A19.2 19.2 0 0 1 32.8 32.8Z"/>
-    </svg>
-    nunezsouto.com
-  </a>
-  <nav class="links" aria-label="Secciones">
-    <a href="#sobre-mi">Sobre mí</a>
-    <a href="#experiencia">Experiencia</a>
-    <a href="#aptitudes">Aptitudes</a>
-    <a href="#formacion">Formación</a>
-  </nav>
-  <p class="pair" aria-hidden="true"><b>SNS/EUR</b><span id="px">1,0842</span><i id="chg">+0,00 %</i></p>
-  <button class="mode" id="mode" type="button" aria-label="Cambiar a tema claro"><span></span></button>
+<header class="top">
+  <a class="brand" href="#/" data-go="inicio">Samuel Núñez Souto</a>
 </header>
 
-<main>
-<div class="stage">
-  <section class="intro">
-    <img class="face" src="/foto.webp" alt="Samuel Núñez Souto" width="800" height="1000" decoding="async" fetchpriority="high">
-    <p class="where">Madrid · Empresa, tecnología y finanzas</p>
-    <h1>Samuel<br>Núñez Souto</h1>
-    <p class="lead">Estudio Empresa y Tecnología en CUNEF. Soy CTO de Doyfi, hago prácticas en Azenea y formo parte del equipo de ZARA desde 2022.</p>
-    <div class="actions">
-      <a class="btn" href="https://www.linkedin.com/in/samuel-n%C3%BA%C3%B1ez-souto-4b54a7264/" rel="noopener">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.6 4.77 6v5.45h-4v-4.83c0-1.15-.02-2.64-1.6-2.64-1.62 0-1.86 1.26-1.86 2.56v4.91h-4z"/></svg>
-        LinkedIn
-      </a>
-      <a class="btn ghost" href="#sobre-mi">Conóceme</a>
+<!-- Inicio: el bingo -->
+<div data-ui="inicio" hidden>
+  <nav class="sr" aria-label="Salas del cartón">
+    <p>Cartón de bingo: elige una sala</p>
+    <div id="salas"></div>
+  </nav>
+  <p class="hint" id="hint">Marca una sala en el cartón</p>
+  <section class="ball" id="ball" aria-live="polite">
+    <p class="kick">Ha salido la bola <b id="ball-n">1</b></p>
+    <h1 id="ball-name">Sobre mí</h1>
+    <p class="soon" id="ball-soon">Próximamente</p>
+    <div class="ball-actions">
+      <button type="button" class="pill solid" id="ball-enter" hidden>Entrar en la sala →</button>
+      <button type="button" class="pill" id="back">← Volver al cartón</button>
     </div>
-  </section>
-
-  <section class="watch" aria-labelledby="watch-t">
-    <h2 id="watch-t">En cartera</h2>
-    <table>
-      <thead><tr><th scope="col">Posición</th><th scope="col" class="r">Desde</th><th scope="col" class="r">Tiempo</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><b>Doyfi</b><span>CTO</span></th><td class="r">may 2026</td><td class="r up" data-dur="2026-05"></td></tr>
-        <tr><th scope="row"><b>Azenea</b><span>Empleado en prácticas</span></th><td class="r">abr 2026</td><td class="r up" data-dur="2026-04"></td></tr>
-        <tr><th scope="row"><b>Inditex · ZARA</b><span>Dependiente de tienda, Madrid</span></th><td class="r">oct 2022</td><td class="r up" data-dur="2022-10"></td></tr>
-        <tr><th scope="row"><b>eToro</b><span>Cartera propia, últimos 2 años</span></th><td class="r">ene 2024</td><td class="r up">+67 %</td></tr>
-        <tr><th scope="row"><b>CUNEF</b><span>Grado en Empresa y Tecnología</span></th><td class="r">sep 2024</td><td class="r"><span class="deg">81 %</span></td></tr>
-      </tbody>
-    </table>
-    <p class="note">En eToro, rentabilidades pasadas no garantizan las futuras. En CUNEF, avance del grado hasta junio de 2027.</p>
   </section>
 </div>
 
-<section class="sec" id="sobre-mi" aria-labelledby="about-t">
-  <header class="sec-head">
-    <h2 id="about-t">Sobre mí</h2>
-    <p>Mi tesis, en una línea: unir cómo funciona un negocio con cómo se construye la tecnología.</p>
-  </header>
-  <div class="about">
-    <article class="thesis">
-      <p class="claim">Quiero construir un perfil que conecte <mark class="m1">operaciones</mark>, <mark class="m2">datos</mark> y <mark class="m3">decisiones estratégicas</mark>.</p>
-      <div class="route">
-        <svg class="route-line" viewBox="0 0 600 90" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 78 C 60 76, 90 70, 100 66 S 170 74, 200 58 S 270 40, 300 44 S 370 50, 400 30 S 470 18, 500 16 S 570 8, 600 4"/></svg>
-        <ol>
-          <li class="r1"><b>Operaciones</b><span>ZARA · Azenea · INSIDE LVMH</span></li>
-          <li class="r2"><b>Datos</b><span>CUNEF · AWS · Doyfi</span></li>
-          <li class="r3"><b>Decisiones</b><span>Mercados · IEB · eToro</span></li>
-        </ol>
-      </div>
-      <div class="cols">
-        <p>Compagino el final de Empresa y Tecnología en CUNEF con mis prácticas en Azenea y con mi papel como CTO de Doyfi, donde llevo la parte tecnológica del proyecto.</p>
-        <p>Desde 2022 formo parte del equipo de ZARA (Inditex) en Madrid: atención al cliente, resolución de problemas y orientación a resultados en un entorno dinámico y muy competitivo.</p>
-        <p>Busco aplicar lo que sé en los sectores financiero y tecnológico, mejorando procesos y abriendo nuevas oportunidades en un entorno que no deja de cambiar.</p>
-        <p>Fuera de clase sigo los mercados de cerca: gestiono mi propia cartera y me formo en análisis bursátil, finanzas corporativas y criptoactivos.</p>
-      </div>
-    </article>
-    <aside class="sheet" aria-label="Ficha">
-      <h3>Ficha <span>SNS · Madrid</span></h3>
-      <dl>
-        <div><dt>Sector</dt><dd>Empresa × Tecnología</dd></div>
-        <div><dt>Posiciones abiertas</dt><dd>4</dd></div>
-        <div><dt>Antigüedad</dt><dd>ZARA · <span data-dur="2022-10"></span></dd></div>
-        <div><dt>Cartera propia, 2 años</dt><dd class="upt">▲ +67 %</dd></div>
-        <div><dt>Avance del grado</dt><dd><span class="deg">81 %</span></dd></div>
-        <div><dt>Certificaciones</dt><dd>4</dd></div>
-      </dl>
-      <p class="fine">Rentabilidades pasadas no garantizan rentabilidades futuras.</p>
-    </aside>
-  </div>
-</section>
+<!-- Sobre mí: el CV en el cubículo -->
+<div data-ui="sobre-mi" hidden>
+  <a class="pill back-home" href="#/" data-go="inicio">← Volver al bingo</a>
+  <nav class="cv-nav" id="cv-nav" aria-label="Secciones del CV"></nav>
+  <button type="button" class="cv-hint" id="cv-hint"><span class="mouse" aria-hidden="true"></span>Desliza para recorrer el CV</button>
+  <div class="cv-read" id="cv-read"></div>
+</div>
 
-<section class="sec" id="experiencia" aria-labelledby="exp-t">
-  <header class="sec-head">
-    <h2 id="exp-t">Experiencia</h2>
-    <p>Cuatro posiciones abiertas. El tiempo en cada una se actualiza solo.</p>
-  </header>
-  <div class="book">
-    <article class="pos" style="--c: var(--s2)">
-      <p class="pos-st"><i></i>Abierta · entrada may 2026</p>
-      <h3>CTO</h3><p class="pos-co">Doyfi</p>
-      <p class="pos-big"><span data-dur="2026-05"></span><small>en el puesto</small></p>
-      <svg class="spark" data-seed="11" viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"></svg>
-      <p class="pos-d">Llevo la parte tecnológica del proyecto: el producto, las herramientas y cómo se construye.</p>
-      <ul class="tags"><li>Dirección tecnológica</li><li>Producto</li><li>Startup</li></ul>
-      <a class="job-link" id="doyfi-link" hidden rel="noopener">Visitar Doyfi</a>
-    </article>
-    <article class="pos" style="--c: var(--s1)">
-      <p class="pos-st"><i></i>Abierta · entrada abr 2026</p>
-      <h3>Empleado en prácticas</h3><p class="pos-co">Azenea</p>
-      <p class="pos-big"><span data-dur="2026-04"></span><small>en el puesto</small></p>
-      <svg class="spark" data-seed="5" viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"></svg>
-      <p class="pos-d">Prácticas que compagino con el final del grado: mi primer paso en la empresa fuera de la tienda.</p>
-      <ul class="tags"><li>Prácticas</li><li>Empresa</li><li>Procesos</li></ul>
-    </article>
-    <article class="pos" style="--c: var(--s3)">
-      <p class="pos-st"><i></i>Abierta · entrada ene 2024</p>
-      <h3>Inversor particular</h3><p class="pos-co">eToro</p>
-      <p class="pos-big up">+67 %<small>en los últimos 2 años</small></p>
-      <svg class="spark" data-seed="29" data-gain="1" viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"></svg>
-      <p class="pos-d">Gestiono mi propia cartera de inversión desde hace <span data-dur="2024-01"></span>. Rentabilidades pasadas no garantizan rentabilidades futuras.</p>
-      <ul class="tags"><li>Mercados</li><li>Gestión de carteras</li></ul>
-    </article>
-    <article class="pos" style="--c: var(--s1)">
-      <p class="pos-st"><i></i>Abierta · entrada oct 2022</p>
-      <h3>Dependiente de tienda</h3><p class="pos-co">Inditex · ZARA, Madrid</p>
-      <p class="pos-big"><span data-dur="2022-10"></span><small>en el equipo</small></p>
-      <svg class="spark" data-seed="17" viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"></svg>
-      <p class="pos-d">Atención al cliente, resolución de problemas y orientación a resultados en un entorno dinámico y muy competitivo.</p>
-      <ul class="tags"><li>Atención al cliente</li><li>Resolución de problemas</li><li>Trabajo en equipo</li></ul>
-    </article>
-  </div>
-</section>
-
-<section class="sec" id="aptitudes" aria-labelledby="skills-t">
-  <header class="sec-head">
-    <h2 id="skills-t">Aptitudes</h2>
-    <p>Mi mapa de calor: tres sectores y dónde he aprendido cada cosa.</p>
-  </header>
-  <div class="heat">
-    <div class="sector" style="--c: var(--s1)">
-      <h3>Negocio y operaciones</h3>
-      <ul>
-        <li class="xl" style="--p: 46%"><b>Atención al cliente</b><small>ZARA</small></li>
-        <li style="--p: 34%"><b>Resolución de problemas</b><small>ZARA</small></li>
-        <li style="--p: 28%"><b>Orientación a resultados</b><small>ZARA</small></li>
-        <li style="--p: 22%"><b>Operaciones</b><small>INSIDE LVMH</small></li>
-        <li style="--p: 30%"><b>Trabajo en equipo</b><small>ZARA · Azenea</small></li>
-      </ul>
-    </div>
-    <div class="sector" style="--c: var(--s2)">
-      <h3>Tecnología</h3>
-      <ul>
-        <li class="xl" style="--p: 46%"><b>Dirección tecnológica</b><small>Doyfi</small></li>
-        <li style="--p: 30%"><b>Cloud</b><small>AWS Academy</small></li>
-        <li style="--p: 24%"><b>Producto digital</b><small>Doyfi</small></li>
-        <li class="w" style="--p: 32%"><b>Empresa y Tecnología</b><small>CUNEF</small></li>
-      </ul>
-    </div>
-    <div class="sector" style="--c: var(--s3)">
-      <h3>Finanzas</h3>
-      <ul>
-        <li class="xl" style="--p: 46%"><b>Análisis bursátil</b><small>IEB</small></li>
-        <li style="--p: 36%"><b>Gestión de carteras</b><small>IEB · eToro</small></li>
-        <li style="--p: 26%"><b>Finanzas corporativas</b><small>HTL</small></li>
-        <li style="--p: 20%"><b>Criptoactivos</b><small>HTL · en curso</small></li>
-        <li style="--p: 30%"><b>Mercados</b><small>eToro</small></li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<section class="sec" id="formacion" aria-labelledby="edu-t">
-  <header class="sec-head">
-    <h2 id="edu-t">Formación</h2>
-    <p>Calendario de vencimientos: lo que ya he completado y lo que sigue en curso.</p>
-  </header>
-  <div class="school">
-    <div class="gauge">
-      <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="g-bg" cx="60" cy="60" r="52"/><circle class="g-fg" id="deg-ring" cx="60" cy="60" r="52" pathLength="100"/></svg><p><b class="deg">81 %</b><span>del grado</span></p></div>
-      <small>CUNEF · sep 2024 a jun 2027</small>
-    </div>
-    <ol class="mat">
-      <li data-from="2024-09" data-to="2027-06"><div><b>Grado en Empresa y Tecnología</b><em>CUNEF Universidad</em></div><span class="per">sep 2024 – jun 2027</span><span class="m-bar"><i></i></span><span class="st"></span></li>
-      <li data-from="2026-10" data-to="2027-04"><div><b>Criptoactivos</b><em>HTL Escuela de Empresa Online</em></div><span class="per">oct 2026 – abr 2027</span><span class="m-bar"><i></i></span><span class="st"></span></li>
-      <li data-from="2026-04" data-to="2026-10"><div><b>Finanzas Corporativas</b><em>HTL Escuela de Empresa Online</em></div><span class="per">abr – oct 2026</span><span class="m-bar"><i></i></span><span class="st"></span></li>
-      <li data-from="2026-07" data-to="2026-07"><div><b>Análisis Bursátil y Gestión de Cartera</b><em>IEB</em></div><span class="per">jul 2026</span><span class="m-bar"><i></i></span><span class="st"></span></li>
-    </ol>
-  </div>
-  <div class="tape" aria-label="Certificaciones">
-    <p class="tape-t">Certificaciones</p>
-    <div class="tape-in">
-      <ul class="tape-run">
-        <li>Especialista en Análisis Bursátil y Gestión de Carteras</li>
-        <li>AWS Academy Graduate · Cloud Foundations</li>
-        <li>INSIDE LVMH Certificate 2026 · Operations</li>
-        <li>Curso de Finanzas Corporativas</li>
-      </ul>
-      <ul class="tape-run" aria-hidden="true">
-        <li>Especialista en Análisis Bursátil y Gestión de Carteras</li>
-        <li>AWS Academy Graduate · Cloud Foundations</li>
-        <li>INSIDE LVMH Certificate 2026 · Operations</li>
-        <li>Curso de Finanzas Corporativas</li>
-      </ul>
-    </div>
-  </div>
-</section>
-</main>
-
-<footer class="end">
-  <span>© <span id="y">2026</span> Samuel Núñez Souto, Madrid</span>
-  <span class="end-links"><a href="https://www.linkedin.com/in/samuel-n%C3%BA%C3%B1ez-souto-4b54a7264/" rel="noopener">LinkedIn</a><a href="https://www.nunezsouto.com/">nunezsouto.com</a></span>
-  <span class="disc">El gráfico del fondo es decorativo, no es una cotización real.</span>
-</footer>
-
-<script src="/samuel.js?v=22" defer></script>
+<noscript><p class="nogl-msg">Esta página necesita JavaScript y WebGL.</p></noscript>
+<script type="module" src="./assets/main.js?v=mxp4ijxm"></script>
 </body>
 </html>

@@ -1,0 +1,17 @@
+{
+  "name": "samuel-web-3d",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "description": "Web personal en 3D de Samuel Núñez Souto (Three.js)",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --serve"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
