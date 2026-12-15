@@ -222,14 +222,16 @@ export class Post {
       this.aoB.u.tAO.value = this.aoA.texture; this.aoB.u.uDir.value.set(1 / this.aoA.width, 0); this.aoB.render(r, this.aoC);
       this.aoB.u.tAO.value = this.aoC.texture; this.aoB.u.uDir.value.set(0, 1 / this.aoA.height); this.aoB.render(r, this.aoA);
     }
-    this.comp.u.tAO.value = this.aoA.texture; this.comp.u.uAOMix.value = aoOn ? L.aoMix : 0; this.comp.render(r, this.compRT);
+    // sin AO no hace falta el pase de composición: se lee la escena directamente (un pase a pantalla completa menos)
+    if (aoOn) { this.comp.u.tAO.value = this.aoA.texture; this.comp.u.uAOMix.value = L.aoMix; this.comp.render(r, this.compRT); }
+    const base = aoOn ? this.compRT : this.main;
     // DOF
     const dofOn = L.dof[0] > 0 || L.edge > 0;   // sin desenfoque: se salta el pase entero
     if (dofOn) {
-      this.dof.u.tColor.value = this.compRT.texture; this.dof.u.uRes.value.set(this.W, this.H);
+      this.dof.u.tColor.value = base.texture; this.dof.u.uRes.value.set(this.W, this.H);
       this.dof.u.uDof.value.set(L.dof[0] * s, L.dof[1], L.dof[2] * s); this.dof.render(r, this.dofRT);
     }
-    const img = dofOn ? this.dofRT : this.compRT;
+    const img = dofOn ? this.dofRT : base;
     // bloom
     let src = img;
     this.mips.forEach((m, i) => {

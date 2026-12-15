@@ -9,8 +9,8 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 export const SECTIONS = [
   { id: 'sobre-mi', name: 'Sobre mí', n: 1, c: '#B4382C' },
-  { id: 'inversion', soon: true, name: 'Inversión', n: 2, c: '#2F6E5A' },
-  { id: 'deporte', soon: true, name: 'Deporte', n: 3, c: '#B97A1F' },
+  { id: 'inversion', name: 'Inversión', n: 2, c: '#2F6E5A' },
+  { id: 'deporte', name: 'Deporte', n: 3, c: '#B97A1F' },
   { id: 'proyectos', soon: true, name: 'Proyectos', n: 4, c: '#2C4F86' },
 ];
 
@@ -149,7 +149,8 @@ export function createBingo(ctx) {
   mergeStatic(drum); mergeStatic(stand); mergeStatic(table);
 
   /* bolas: marfil con el número impreso dos veces */
-  const ballGeo = new THREE.SphereGeometry(BR, 40, 28);
+  // bolas del bombo con menos polígonos (se ven pequeñas tras la rejilla); la que sale y se ve de cerca, en alta
+  const ballGeo = new THREE.SphereGeometry(BR, 26, 18), ballGeoHi = new THREE.SphereGeometry(BR, 48, 32);
   const ballTex = (n, name, col) => canvasTex(name ? 1024 : 512, name ? 512 : 256, (g, w, h) => {
     g.fillStyle = '#F4EFE4'; g.fillRect(0, 0, w, h);
     [.25, .75].forEach((u, k) => {
@@ -175,7 +176,7 @@ export function createBingo(ctx) {
     m.position.copy(AX).add(b.p); scene.add(m); balls.push(b);
   }
   const outTex = SECTIONS.map(s => ballTex(s.n, s.name, s.c));
-  const outBall = new THREE.Mesh(ballGeo, ballMat(outTex[0])); outBall.castShadow = true; outBall.visible = false; scene.add(outBall);
+  const outBall = new THREE.Mesh(ballGeoHi, ballMat(outTex[0])); outBall.castShadow = true; outBall.visible = false; scene.add(outBall);
 
   /* física sencilla de las bolas dentro del tambor (gravedad, pared que gira con fricción, choques entre bolas) */
   let omega = 3.2, ang = 0;   // el bombo ya gira al entrar
@@ -308,7 +309,7 @@ export function createBingo(ctx) {
 
   const room = {
     scene, camera, overlay, ocam,
-    look: { exposure: 1.05, bloom: .05, thr: [3, 1.2], vig: .34, grain: .05, ao: [.05, .9], dof: [1.2, 1.7, 9], edge: .5, lift: .4, fx: [.05, .0022] },
+    look: { exposure: 1.05, bloom: .05, thr: [3, 1.2], vig: .34, grain: .012, ao: [.05, .9], dof: [0, 1.7, 9], edge: 0, lift: .4, fx: [0, 0], soft: 0, sharp: .3 },   // nítido: sin lente ni velo
     resize(w, h) { layout(w / h); },
     pick, hover(i) { hov = i; card.hover(i); },
     update(dt, t) {
@@ -357,7 +358,7 @@ export function createBingo(ctx) {
       fill.intensity = close * .9;
       const fAX = camera.position.distanceTo(AX);
       room.look.dof[1] = close > 0 ? fAX + (camera.position.distanceTo(outBall.position) - fAX) * close : fAX;
-      room.look.dof[0] = 1.2 + close * 5;
+      room.look.dof[0] = close * 5;   // desenfoque solo al acercarse a la bola (si no, el pase se salta)
     },
     pointer(type, e) {
       if (type === 'move') { if (e.target.tagName === 'CANVAS') { const r = rowAt(e); if (r !== hov) room.hover(r); document.body.style.cursor = r >= 0 ? 'pointer' : ''; } }

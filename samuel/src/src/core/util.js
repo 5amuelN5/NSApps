@@ -35,6 +35,6 @@ export function canvasTex(w, h, draw) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d'); if (draw) draw(g, w, h);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  t.userData = { c, g }; return t;
+  Object.defineProperties(t.userData, { c: { value: c, enumerable: false }, g: { value: g, enumerable: false } }); return t;   // fuera de JSON al clonar
 }
 

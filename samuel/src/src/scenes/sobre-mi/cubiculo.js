@@ -4,7 +4,8 @@
 // La cámara viaja de una sección a otra al deslizar, con las flechas o con los botones.
 import * as THREE from 'three';
 import { rng, canvasTex, ease, clamp } from '../../core/util.js';
-import { brushed, box, roundBox, tube, rectLight, roomEnv } from '../../core/real.js';
+import { brushed, box, roundBox, tube, roomEnv } from '../../core/real.js';
+import { rectLight } from '../../core/arealight.js';
 import { mergeStatic } from '../../core/merge.js';
 import { SKILLS } from './cv.js';
 import { drawProfile, drawExperience, drawProfileP, drawExperienceP, drawFormation, drawNote, drawCard, drawTape, drawCorkCaption, rr as roundRect } from './paint.js';
@@ -85,12 +86,14 @@ export async function createCubiculo(ctx) {
     const win = new THREE.Mesh(new THREE.PlaneGeometry(12, 2.4), new THREE.MeshBasicMaterial({ map: city, color: new THREE.Color(.55, .55, .6) }));
     win.position.set(0, 1.4, -6.8); scene.add(win);
     // mullions del ventanal
-    for (let x = -6; x <= 6; x += 1.5) box(.05, 2.5, .05, M.black, x, 1.4, -6.75, scene);
+    const far = new THREE.Group(); scene.add(far);
+    for (let x = -6; x <= 6; x += 1.5) box(.05, 2.5, .05, M.black, x, 1.4, -6.75, far);
     // filas de cubículos vacíos en la penumbra
     for (let k = 0; k < 6; k++) {
       const x = -4.2 + k * 1.7, z = -2.6 - (k % 2) * 1.6;
-      box(1.6, 1.3, .05, M.panel, x, .65, z, scene); box(1.6, .02, .06, M.alu, x, 1.31, z, scene);
+      box(1.6, 1.3, .05, M.panel, x, .65, z, far); box(1.6, .02, .06, M.alu, x, 1.31, z, far);
     }
+    mergeStatic(farLights); mergeStatic(far);   // 45 piezas lejanas → 5 llamadas de dibujo
   }
 
   /* ---------- el cubículo: tres paneles de tela con marco de aluminio ---------- */
@@ -488,6 +491,7 @@ export async function createCubiculo(ctx) {
   const room = {
     scene, camera,
     look: { exposure: 1.06, bloom: .03, thr: [2.6, 1], vig: .14, grain: 0, lift: 1, tint: [1.01, 1, .98], ao: [.1, .55], aoMix: 1, dof: [0, 2, 0], edge: 0, fx: [0, 0], soft: 0, sharp: .35 },   // limpio y nítido
+    staticShadows: true,   // nada se mueve: sombras calculadas una vez
     get section() { return sec; },
     count: TARGETS.length,
     go: i => goSection(i),

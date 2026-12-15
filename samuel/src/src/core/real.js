@@ -2,14 +2,8 @@
 // mapas de normales, cámara al hombro y algunas piezas comunes.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import { makeNoise, rng } from './util.js';
 
-let rectInit = false;
-export function rectLight(color, intensity, w, h) {
-  if (!rectInit) { RectAreaLightUniformsLib.init(); rectInit = true; }
-  return new THREE.RectAreaLight(color, intensity, w, h);
-}
 
 let roomEnvTex = null;
 export function roomEnv(renderer) {
@@ -28,7 +22,9 @@ function dataTex(size, fill, { srgb = false, repeat = 1 } = {}) {
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat, repeat); t.anisotropy = 8;
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
-  t.userData.h = img.data; return t;
+  // la altura se guarda como propiedad no enumerable: three.js copia userData con JSON al clonar una textura
+  // (tiled) y con un millón de valores eso tardaba segundos
+  Object.defineProperty(t.userData, 'h', { value: img.data, enumerable: false, configurable: true }); return t;
 }
 /* mapa de normales a partir de una altura (canal R de un array RGBA) */
 export function normalFrom(h, size, k = 2, repeat = 1) {

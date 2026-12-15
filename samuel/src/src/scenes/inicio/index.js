@@ -1,14 +1,15 @@
 // Inicio: une la escena del bingo con su interfaz HTML (cartón accesible, bola que sale, volver).
 import { createBingo, SECTIONS } from './bingo.js';
 
-const READY = new Set(['sobre-mi']);   // salas ya construidas: su bola lleva a la página
+const READY = new Set(['sobre-mi', 'inversion', 'deporte']);   // salas ya construidas: su bola lleva a la página
 
 export function create(ctx) {
   const $ = s => document.querySelector(s);
   const cap = $('#ball'), hint = $('#hint'), list = $('#salas'), enter = $('#ball-enter'), soon = $('#ball-soon');
   let current = null, autoGo = 0;
   const ui = {
-    onPick() { hint.classList.add('off'); cap.classList.remove('on'); list.querySelectorAll('button').forEach(b => b.disabled = true); },
+    onPick(s) { if (s && READY.has(s.id) && ctx.preload) ctx.preload(s.id);   // la sala se prepara mientras sale la bola
+      hint.classList.add('off'); cap.classList.remove('on'); list.querySelectorAll('button').forEach(b => b.disabled = true); },
     onBall(s) {
       current = s;
       $('#ball-n').textContent = String(s.n);
