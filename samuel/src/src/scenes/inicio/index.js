@@ -6,7 +6,7 @@ const READY = new Set(['sobre-mi']);   // salas ya construidas: su bola lleva a 
 export function create(ctx) {
   const $ = s => document.querySelector(s);
   const cap = $('#ball'), hint = $('#hint'), list = $('#salas'), enter = $('#ball-enter'), soon = $('#ball-soon');
-  let current = null;
+  let current = null, autoGo = 0;
   const ui = {
     onPick() { hint.classList.add('off'); cap.classList.remove('on'); list.querySelectorAll('button').forEach(b => b.disabled = true); },
     onBall(s) {
@@ -15,11 +15,15 @@ export function create(ctx) {
       $('#ball-name').textContent = s.name;
       cap.style.setProperty('--c', s.c);
       const ready = READY.has(s.id);
-      enter.hidden = !ready; soon.hidden = ready;
+      enter.hidden = true; soon.hidden = false; soon.textContent = ready ? 'Entrando en la sala…' : 'Próximamente';
+      $('#back').hidden = ready;
       cap.classList.add('on');
-      setTimeout(() => (ready ? enter : $('#back')).focus({ preventScroll: true }), 300);
+      // las salas hechas se abren solas en cuanto la bola llega
+      clearTimeout(autoGo);
+      if (ready) autoGo = setTimeout(() => { if (current === s) ctx.go(s.id); }, 1000);
+      else setTimeout(() => $('#back').focus({ preventScroll: true }), 300);
     },
-    onReset() { current = null; cap.classList.remove('on'); hint.classList.remove('off'); list.querySelectorAll('button').forEach(b => b.disabled = false); },
+    onReset() { clearTimeout(autoGo); current = null; $('#back').hidden = false; cap.classList.remove('on'); hint.classList.remove('off'); list.querySelectorAll('button').forEach(b => b.disabled = false); },
   };
   const room = createBingo({ ...ctx, ui });
 

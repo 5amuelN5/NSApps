@@ -31,7 +31,7 @@ export async function createCubiculo(ctx) {
   const { renderer, mobile } = ctx;
   const { photo } = await assets();
   const ANISO = renderer.capabilities.getMaxAnisotropy();
-  const Q = mobile ? .5 : 1;   // en móvil el texto se lee en el panel HTML: texturas a media resolución
+  const Q = 1;   // texturas a resolución completa: también en el móvil se lee en la escena (con zoom)
   // textura de canvas dibujada en unidades de diseño (w×h) y escalada a Q
   const tex = (w, h, draw, q = Q) => {
     const t = canvasTex(Math.round(w * q), Math.round(h * q), g => { g.scale(q, q); g.textBaseline = 'top'; draw(g, w, h); });
@@ -388,32 +388,40 @@ export async function createCubiculo(ctx) {
   const copyPose = (a, b) => { a.p.copy(b.p); a.l.copy(b.l); a.fov = b.fov; a.ox = b.ox; a.oy = b.oy; return a; };
   // zona libre de interfaz donde debe caber lo que enfoca la cámara
   function frameRect() {
-    if (W < 760 || W / H < 1) { const top = 96, bottom = Math.round(H * .46) + 10; return { x: 12, y: top, w: W - 24, h: H - top - bottom, panel: true }; }
-    return { x: 90, y: 62, w: W - 180, h: H - 62 - 92, panel: false };
+    if (W < 760 || W / H < 1) return { x: 8, y: 58, w: W - 16, h: H - 58 - 86, narrow: true };
+    return { x: 90, y: 62, w: W - 180, h: H - 62 - 92, narrow: false };
   }
   function shotFor(i, out) {
     const r = frameRect(), asp = W / H;
     out.ox = W / 2 - (r.x + r.w / 2); out.oy = H / 2 - (r.y + r.h / 2);
-    if (i === 0 && !r.panel) {
+    if (i === 0 && !r.narrow) {
       if (asp < 1.4) { out.p.set(.05, 1.52, 1.75); out.l.set(0, .97, -.45); out.fov = 46; }
       else { out.p.set(.08, 1.46, 1.5); out.l.set(0, .96, -.45); out.fov = 42; }
       out.ox = out.oy = 0; return out;
     }
     const t = i === 0 ? { c: V(0, 1.02, -.36), n: V(.03, .3, 1).normalize(), w: 1.95, h: 1.05, fov: 50 } : TARGETS[i];
-    const n = r.panel && t.nP ? t.nP : t.n, cw = t.w * Math.abs(n.dot(t.n)) + (1 - Math.abs(n.dot(t.n))) * .05;
+    const n = r.narrow && t.nP ? t.nP : t.n, cw = t.w * Math.abs(n.dot(t.n)) + (1 - Math.abs(n.dot(t.n))) * .05;
     const tn = Math.tan(t.fov / 2 * Math.PI / 180), fw = r.w / W, fh = r.h / H;
     const d = Math.max(t.h / 2 / (tn * fh), cw / 2 / (tn * asp * fw));
     out.p.copy(t.c).addScaledVector(n, d); out.l.copy(t.c); out.fov = t.fov;
     return out;
   }
+  // zoom de lectura: tocar lo que se está viendo lo acerca; arrastrar mueve; otro toque lo aleja
+  const zoom = { v: 1, to: 1, px: 0, py: 0, tx: 0, ty: 0 };
+  const zMax = () => (W < 760 || W / H < 1 ? 2.6 : 1.8);
+  const clampPan = () => { const mx = (zoom.to - 1) * W / 2, my = (zoom.to - 1) * H / 2; zoom.tx = clamp(zoom.tx, -mx, mx); zoom.ty = clamp(zoom.ty, -my, my); };
+  function zoomAt(sx, sy) { zoom.to = zMax(); zoom.tx = (sx - W / 2) * (zoom.to - 1); zoom.ty = (sy - H / 2) * (zoom.to - 1); clampPan(); if (room.onZoom) room.onZoom(true); }
+  function zoomOut() { zoom.to = 1; zoom.tx = zoom.ty = 0; if (room.onZoom) room.onZoom(false); }
   function apply() {
     camera.position.copy(pose.p); camera.fov = pose.fov;
-    if (Math.abs(pose.ox) > .5 || Math.abs(pose.oy) > .5) camera.setViewOffset(W, H, pose.ox, pose.oy, W, H); else camera.clearViewOffset();
+    const z = zoom.v;
+    if (z > 1.001 || Math.abs(pose.ox) > .5 || Math.abs(pose.oy) > .5) camera.setViewOffset(W * z, H * z, pose.ox * z + (W * z - W) / 2 + zoom.px, pose.oy * z + (H * z - H) / 2 + zoom.py, W, H); else camera.clearViewOffset();
     camera.updateProjectionMatrix(); camera.lookAt(pose.l);
   }
   function goSection(i, instant = false) {
     i = clamp(i, 0, TARGETS.length - 1);
     const changed = i !== sec; sec = i;
+    if (zoom.to > 1) zoomOut();
     copyPose(from, pose); shotFor(i, to);
     if (instant) { copyPose(pose, to); k = 1; apply(); }
     else {
@@ -427,12 +435,12 @@ export async function createCubiculo(ctx) {
   let wheelAcc = 0, lockUntil = 0, lastWheel = 0, lastAbs = 0, consumed = false;
   function step(dir) { const n = clamp(sec + dir, 0, TARGETS.length - 1); if (n !== sec) { goSection(n); lockUntil = performance.now() + 650; } }
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-  function hitAt(e) {
+  function hitAt(e, withCurrent = false) {
     const rect = renderer.domElement.getBoundingClientRect();
     ndc.set((e.clientX - rect.left) / rect.width * 2 - 1, -(e.clientY - rect.top) / rect.height * 2 + 1);
     ray.setFromCamera(ndc, camera);
     let best = -1, bd = Infinity;
-    HITS.forEach((m, i) => { if (!m || i === sec) return; const h = ray.intersectObject(m, false)[0]; if (h && h.distance < bd) { bd = h.distance; best = i; } });
+    HITS.forEach((m, i) => { if (!m || (i === sec && !withCurrent)) return; const h = ray.intersectObject(m, false)[0]; if (h && h.distance < bd) { bd = h.distance; best = i; } });
     return best;
   }
   let down = null;
@@ -446,10 +454,14 @@ export async function createCubiculo(ctx) {
     step,
     onSection: null,
     resize(w, h) {
-      W = w; H = h; farLights.visible = w / h >= 1;   // en vertical se verían como un destello arriba
+      W = w; H = h; zoom.v = zoom.to = 1; zoom.px = zoom.py = zoom.tx = zoom.ty = 0; farLights.visible = w / h >= 1;   // en vertical se verían como un destello arriba
       shotFor(sec, to); if (k >= 1) { copyPose(pose, to); apply(); }
     },
     update(dt) {
+      if (Math.abs(zoom.v - zoom.to) > .0005 || Math.abs(zoom.px - zoom.tx) > .3 || Math.abs(zoom.py - zoom.ty) > .3) {
+        const f = 1 - Math.exp(-12 * dt); zoom.v += (zoom.to - zoom.v) * f; zoom.px += (zoom.tx - zoom.px) * f; zoom.py += (zoom.ty - zoom.py) * f;
+        if (k >= 1) apply();
+      }
       if (k < 1) {
         k = Math.min(1, k + dt / dur); const e = ease(k);
         pose.p.lerpVectors(from.p, to.p, e); pose.l.lerpVectors(from.l, to.l, e);
@@ -465,21 +477,34 @@ export async function createCubiculo(ctx) {
       const fresh = gap > 220 || (a > lastAbs * 1.8 + 8 && now > lockUntil);   // gesto nuevo: pausa o un empujón más fuerte
       lastAbs = a;
       if (!fresh && consumed) return;   // cola del gesto que ya cambió de sección
+      if (zoom.to > 1) { if (fresh) { zoomOut(); consumed = true; lockUntil = now + 400; } return; }
       if (fresh) { consumed = false; wheelAcc = 0; }
       if (now < lockUntil) { consumed = true; return; }
       wheelAcc += e.deltaMode === 1 ? e.deltaY * 30 : e.deltaY;
       if (Math.abs(wheelAcc) > 40) { step(Math.sign(wheelAcc)); wheelAcc = 0; consumed = true; }
     },
     pointer(type, e) {
-      if (type === 'down') down = { x: e.clientX, y: e.clientY, t: performance.now() };
-      else if (type === 'up' && down) {
-        const dx = e.clientX - down.x, dy = e.clientY - down.y; down = null;
+      if (type === 'down') { down = { x: e.clientX, y: e.clientY, tx: zoom.tx, ty: zoom.ty, moved: false }; return; }
+      if (type === 'move') {
+        if (down && zoom.to > 1) {   // arrastrar con zoom: mover la vista
+          const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.hypot(dx, dy) > 6) down.moved = true;
+          zoom.tx = down.tx - dx; zoom.ty = down.ty - dy; clampPan(); zoom.px = zoom.tx; zoom.py = zoom.ty; apply();
+        } else if (!down && e.pointerType === 'mouse' && e.target === renderer.domElement) {
+          const h = k >= 1 ? hitAt(e, true) : -1;
+          renderer.domElement.style.cursor = zoom.to > 1 ? 'zoom-out' : h > 0 ? (h === sec ? 'zoom-in' : 'pointer') : '';
+        }
+        return;
+      }
+      if (type === 'up' && down) {
+        const dx = e.clientX - down.x, dy = e.clientY - down.y, moved = down.moved || Math.hypot(dx, dy) > 8; down = null;
+        if (zoom.to > 1) { if (!moved) zoomOut(); return; }
         if (Math.abs(dy) > 45 && Math.abs(dy) > Math.abs(dx)) { step(dy < 0 ? 1 : -1); return; }   // deslizar hacia arriba → siguiente
-        if (Math.hypot(dx, dy) < 8) { const i = hitAt(e); if (i > 0) goSection(i); }
-      } else if (type === 'move' && e.pointerType === 'mouse' && e.target === renderer.domElement) {
-        renderer.domElement.style.cursor = k >= 1 && hitAt(e) > 0 ? 'pointer' : '';
+        if (!moved && k >= 1) { const i = hitAt(e, true); if (i > 0 && i === sec) zoomAt(e.clientX, e.clientY); else if (i > 0) goSection(i); }
       }
     },
+    onZoom: null,
+    get zoomed() { return zoom.to > 1; },
+    zoomOut,
     enter() { goSection(0, true); },
     leave() { renderer.domElement.style.cursor = ''; },
     lowQuality() { lampLight.castShadow = false; sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } },

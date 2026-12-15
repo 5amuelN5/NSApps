@@ -178,7 +178,7 @@ export function createBingo(ctx) {
   const outBall = new THREE.Mesh(ballGeo, ballMat(outTex[0])); outBall.castShadow = true; outBall.visible = false; scene.add(outBall);
 
   /* física sencilla de las bolas dentro del tambor (gravedad, pared que gira con fricción, choques entre bolas) */
-  let omega = 0, ang = 0;
+  let omega = 3.2, ang = 0;   // el bombo ya gira al entrar
   const g = -9.81, Rin = DR - BR - .003, tmp = new THREE.Vector3(), q = new THREE.Quaternion(), axisV = new THREE.Vector3();
   function physics(dt) {
     const steps = 4, h = dt / steps;
@@ -280,6 +280,9 @@ export function createBingo(ctx) {
   layout(16 / 10);
 
 
+  // las bolas ya van rodando cuando se ve el primer fotograma
+  for (let i = 0; i < 150; i++) { ang += omega / 60; drum.rotation.x = ang; physics(1 / 60); }
+
   /* estado */
   let phase = 'idle', tPhase = 0, sel = -1, hov = -1, outPath = null, presented = 0;
   const ui = ctx.ui;
@@ -311,14 +314,15 @@ export function createBingo(ctx) {
     update(dt, t) {
       tPhase += dt;
       // perfil de giro del bombo
-      let target = 0;
-      if (phase === 'spin') { target = tPhase < 2.4 ? 7.5 : 0; if (tPhase > 2.4 && Math.abs(omega) < .25) { phase = 'drop'; tPhase = 0; startDrop(); } }
-      omega = damp(omega, target, phase === 'spin' && tPhase < 2.4 ? 2.2 : 3.2, dt);
-      if (phase === 'idle') omega = damp(omega, .35 * Math.sin(t * .3) * 0, 2, dt);
+      // el bombo gira siempre; al marcar una sala acelera un instante y suelta la bola enseguida
+      let target = 3.2;
+      if (phase === 'spin') { target = 8; if (tPhase > .3) { phase = 'drop'; tPhase = 0; startDrop(); } }
+      else if (phase === 'drop') target = 2;
+      omega = damp(omega, target, phase === 'spin' ? 6 : 2.5, dt);
       ang += omega * dt; drum.rotation.x = ang;
       physics(dt);
       if (phase === 'drop' && outPath) {
-        const k = clamp(tPhase / 1.6, 0, 1), e = k < .2 ? k / .2 * .25 : .25 + ease((k - .2) / .8) * .75;
+        const k = clamp(tPhase / .75, 0, 1), e = k < .2 ? k / .2 * .25 : .25 + ease((k - .2) / .8) * .75;
         outBall.position.copy(outPath.getPointAt(Math.min(1, e)));
         const vel = outPath.getTangentAt(Math.min(1, e)); axisV.set(0, 1, 0).cross(vel).normalize(); q.setFromAxisAngle(axisV, dt * 14 * (1 - k)); outBall.quaternion.premultiply(q);
         if (k >= 1) { phase = 'present'; tPhase = 0; ui.onBall(SECTIONS[sel]); }
@@ -330,7 +334,7 @@ export function createBingo(ctx) {
       // la bola sale de la cuna, sube y viene flotando hacia la persona
       const close = phase === 'present' || phase === 'shown' ? ease(presented) : 0;
       if (phase === 'present' || phase === 'shown') {
-        presented = Math.min(1, presented + dt / 1.8);
+        presented = Math.min(1, presented + dt / 1.1);
         const e = ease(presented);
         const tgt = camera.localToWorld(portrait ? V(.03, .02, -.36) : V(.03, 0, -.33));
         const mid = CR.clone().add(V(0, .32, 0));

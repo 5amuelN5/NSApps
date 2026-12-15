@@ -52,20 +52,29 @@ export async function create(ctx) {
   const $ = s => document.querySelector(s);
   const nav = $('#cv-nav'), read = $('#cv-read'), hint = $('#cv-hint');
 
-  nav.innerHTML = SECTIONS.map((s, i) => `<button type="button" data-sec="${i}"><span class="n">${String(i).padStart(2, '0')}</span><span class="t">${s.name}</span></button>`).join('');
+  nav.innerHTML = SECTIONS.map((s, i) => `<button type="button" data-sec="${i}" aria-label="${s.name}"><span class="n">${String(i).padStart(2, '0')}</span><span class="t">${s.name}</span><span class="s">${i ? s.name : 'General'}</span></button>`).join('');
   read.innerHTML = readingHTML();
   const btns = [...nav.querySelectorAll('button')], secs = [...read.querySelectorAll('.cv-sec')];
   document.querySelector('[data-ui="sobre-mi"]').addEventListener('click', e => {
     const b = e.target.closest('[data-sec]'); if (b) room.go(+b.dataset.sec);
   });
-  hint.addEventListener('click', () => room.step(1));
+  hint.addEventListener('click', () => { if (room.zoomed) room.zoomOut(); else if (room.section === 0) room.step(1); });
+  const touch = matchMedia('(pointer: coarse)').matches, label = hint.querySelector('.t');
+  function hintText() {
+    const i = room.section;
+    hint.classList.toggle('icon', i === 0 && !touch);
+    label.textContent = i === 0 ? 'Desliza para recorrer el CV'
+      : room.zoomed ? (touch ? 'Toca para alejar · arrastra para moverte' : 'Haz clic para alejar · arrastra para moverte')
+      : (touch ? 'Toca para acercar · desliza para seguir' : 'Haz clic para acercar · desliza para seguir');
+  }
+  room.onZoom = hintText;
 
   function sync(i) {
     btns.forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
     secs.forEach((s, k) => s.classList.toggle('on', k === i));
-    hint.classList.toggle('off', i > 0);
+    hintText();
     read.scrollTop = 0;
-    if (getComputedStyle(nav).flexDirection === 'row') btns[i].scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+    if (nav.scrollWidth > nav.clientWidth) btns[i].scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
   }
   room.onSection = sync; sync(0);
 
@@ -76,7 +85,7 @@ export async function create(ctx) {
     else if (e.key === 'Home') room.go(0);
     else if (e.key === 'End') room.go(room.count - 1);
     else if (/^[0-4]$/.test(e.key)) room.go(+e.key);
-    else if (e.key === 'Escape') { if (room.section > 0) room.go(0); else ctx.go('inicio'); }
+    else if (e.key === 'Escape') { if (room.zoomed) room.zoomOut(); else if (room.section > 0) room.go(0); else ctx.go('inicio'); }
   };
   return room;
 }
