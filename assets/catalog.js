@@ -44,6 +44,10 @@ window.NS_CATALOG = {
       date: '2026-10-06', cover: '/covers/2048.jpg',
       desc: 'Une fichas iguales hasta llegar a 2048 y entrena a un bot que aprende a jugar solo.' },
 
+    { id: 'inteligencia-de-negocio', folder: 'apuntes/4-empresa-y-tecnologia/1-cuatrimestre',
+      url: '/apuntes/4-empresa-y-tecnologia/1-cuatrimestre/inteligencia-de-negocio/', name: 'Inteligencia de Negocio', kind: 'Preparador del examen final',
+      date: '2026-12-16', cover: '/covers/inteligencia-de-negocio.jpg',
+      desc: 'Dato, KPI, BI e IA generativa, análisis avanzado y gobierno del dato: 4 temas con diapositivas y 6 simuladores, 312 preguntas de test con ayuda, 4 simulacros y 156 conceptos.' },
     { id: 'metodologias-agiles', folder: 'apuntes/4-empresa-y-tecnologia/1-cuatrimestre',
       url: '/apuntes/4-empresa-y-tecnologia/1-cuatrimestre/metodologias-agiles/', name: 'Metodologías Ágiles', kind: 'Preparador del examen final',
       date: '2026-12-16', cover: '/covers/metodologias-agiles.jpg?v=2',
