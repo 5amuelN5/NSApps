@@ -52,7 +52,7 @@ window.NS_CATALOG = {
     { id: 'metodologias-agiles', folder: 'apuntes/4-empresa-y-tecnologia/1-cuatrimestre',
       url: '/apuntes/4-empresa-y-tecnologia/1-cuatrimestre/metodologias-agiles/', name: 'Metodologías Ágiles', kind: 'Preparador del examen final',
       date: '2026-12-16', cover: '/covers/metodologias-agiles.jpg?v=2',
-      desc: 'Kanban, Scrum y liderazgo ágil: 4 temas con diapositivas, 321 preguntas de test, 5 simulacros y 26 casos prácticos resueltos (70 % del examen).' },
+      desc: 'Kanban, Scrum y liderazgo ágil: 4 temas con diapositivas, 321 preguntas de test, 5 simulacros y 33 casos prácticos resueltos (70 % del examen).' },
     { id: 'privacidad-y-proteccion-de-datos', folder: 'apuntes/4-empresa-y-tecnologia/1-cuatrimestre',
       url: '/apuntes/4-empresa-y-tecnologia/1-cuatrimestre/privacidad-y-proteccion-de-datos/', name: 'Privacidad y Protección de Datos', kind: 'Preparador del examen final',
       date: '2026-12-14', cover: '/covers/privacidad-y-proteccion-de-datos.jpg',
