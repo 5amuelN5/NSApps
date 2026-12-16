@@ -168,7 +168,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 /* barra superior */
 .bar{position:sticky;top:0;z-index:20;background:rgba(16,18,22,.9);backdrop-filter:blur(10px);border-bottom:1px solid rgba(237,230,216,.12);color:var(--cream)}
 .bar .wrap{display:flex;align-items:center;gap:20px;min-height:64px}
-.bar .me{font:600 17px/1 "Oswald",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--cream);text-decoration:none;white-space:nowrap}
+.bar .me img{width:30px;height:30px;border-radius:8px}
+.bar .me{display:inline-flex;align-items:center;gap:12px;font:600 17px/1 "Oswald",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--cream);text-decoration:none;white-space:nowrap}
 .bar nav{display:flex;gap:2px;margin-left:auto}
 .bar nav a{padding:10px 12px;border-radius:8px;color:rgba(237,230,216,.78);text-decoration:none;font-size:14.5px;font-weight:500}
 .bar nav a:hover{background:rgba(237,230,216,.08);color:var(--cream)}
@@ -266,7 +267,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
 <body>
 <a class="skip" href="#contenido">Saltar al contenido</a>
 <header class="bar"><div class="wrap">
-  <a class="me" href="/">Samuel Núñez Souto</a>
+  <a class="me" href="/"><img src="/logo.svg" alt="" width="30" height="30">Samuel Núñez Souto</a>
   <nav aria-label="Secciones">${nav.map(([id, n]) => `<a href="#${id}">${n}</a>`).join('')}</nav>
   <a class="btn light" href="/${PDF}" download aria-label="Descargar CV en PDF">${ICON.dl}<span>Descargar CV</span></a>
 </div></header>

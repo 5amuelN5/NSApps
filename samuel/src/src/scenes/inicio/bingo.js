@@ -132,16 +132,65 @@ export function createBingo(ctx) {
     crank.add(tube(V(.006, -.085, 0), V(.04, -.085, 0), .004, .004, M.brass, 8));
     const k = new THREE.Mesh(new THREE.CapsuleGeometry(.009, .035, 6, 16), M.knob); k.rotation.z = Math.PI / 2; k.position.set(.045, -.085, 0); crank.add(k);
   }
-  // rampa de salida y cuna
+  // rampa de salida: un canal de latón pulido con bordes enrollados, sobre dos columnas torneadas, que deja la bola
+  // en una cuna de latón forrada de fieltro rojo
   const CR = V(0, TOP + .028 + BR * .7, AX.z + .3);
   {
     const p0 = V(0, AX.y - DR - .012, AX.z + .02), p1 = V(0, AX.y - DR - .03, AX.z + .12), p2 = V(0, CR.y - BR * .2, CR.z - .05);
-    [-1, 1].forEach(s => { const c = new THREE.CatmullRomCurve3([p0, p1, p2].map(p => p.clone().add(V(s * BR * .72, -BR * .45, 0)))); stand.add(new THREE.Mesh(new THREE.TubeGeometry(c, 40, .0023, 8), M.brass)); });
-    [p0, p2].forEach(p => { stand.add(tube(V(-BR * .72, p.y - BR * .45, p.z), V(BR * .72, p.y - BR * .45, p.z), .0023, .0023, M.brass, 6)); });
-    stand.add(tube(V(0, TOP + .028, p1.z), V(0, p1.y - BR * .45, p1.z), .003, .003, M.brass, 8));
-    const cup = new THREE.Mesh(new THREE.TorusGeometry(BR * .78, .0035, 12, 40), M.brass); cup.rotation.x = Math.PI / 2; cup.position.set(0, TOP + .03, CR.z); stand.add(cup);
-    const cupB = new THREE.Mesh(new THREE.CylinderGeometry(BR * .8, BR * .9, .004, 32), M.brassDk); cupB.position.set(0, TOP + .03, CR.z); stand.add(cupB);
     stand.userData.path = [p0, p1, p2, CR.clone()];
+    const lift = BR * .55, RT = BR * 1.12, A0 = 1.95;   // radio del canal y apertura (±112°)
+    const path = new THREE.CatmullRomCurve3([p0.clone().add(V(0, 0, -.012)), p0, p1, p1.clone().lerp(p2, .5).add(V(0, -.004, 0)), p2, p2.clone().lerp(CR, .45).add(V(0, BR * .1, 0))]);
+    const X = V(1, 0, 0), T = V(), up = V(), c = V(), edgeL = [], edgeR = [];
+    // superficie del canal (radio r): por fuera de latón, por dentro forrada de terciopelo rojo
+    const trough = (r, edges) => {
+      const N = 90, M2 = 22, pos = [], idx = [];
+      for (let i = 0; i <= N; i++) {
+        const u = i / N; path.getPointAt(u, c); path.getTangentAt(u, T); up.crossVectors(T, X).normalize(); if (up.y < 0) up.negate();
+        const cc = c.clone().addScaledVector(up, lift);
+        for (let j = 0; j <= M2; j++) {
+          const th = -A0 + 2 * A0 * j / M2, q = cc.clone().addScaledVector(X, Math.sin(th) * r).addScaledVector(up, -Math.cos(th) * r);
+          pos.push(q.x, q.y, q.z);
+          if (edges && j === 0) edgeL.push(q); if (edges && j === M2) edgeR.push(q);
+        }
+      }
+      for (let i = 0; i < N; i++) for (let j = 0; j < M2; j++) { const a = i * (M2 + 1) + j, b = a + M2 + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+    };
+    const polished = new THREE.MeshStandardMaterial({ color: 0xe2bd74, metalness: .92, roughness: .2, envMapIntensity: 1.4, side: THREE.DoubleSide });
+    const velvet = new THREE.MeshStandardMaterial({ ...fabric('#7a1a14'), roughness: 1, envMapIntensity: .05, side: THREE.DoubleSide });
+    const chute = new THREE.Mesh(trough(RT, true), polished); chute.castShadow = chute.receiveShadow = true; stand.add(chute);
+    const lining = new THREE.Mesh(trough(RT * .955, false), velvet); lining.receiveShadow = true; stand.add(lining);
+    [edgeL, edgeR].forEach(e => { const t = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(e), 80, .0026, 10), M.brass); t.castShadow = true; stand.add(t); });
+    // remate en la boca del canal
+    const mouth = new THREE.Mesh(new THREE.TorusGeometry(RT, .003, 10, 40, A0 * 2), M.brass);
+    path.getPointAt(0, c); mouth.position.copy(c).add(V(0, lift, 0)); mouth.rotation.set(0, Math.PI / 2, -Math.PI / 2 - A0); stand.add(mouth);
+    // dos columnas torneadas que sostienen el canal
+    const col = (u, h0) => {
+      path.getPointAt(u, c); const y1 = c.y + lift - RT - .001;
+      const prof = [[.0001, 0], [.012, 0], [.012, .003], [.007, .006], [.0045, .012], [.0045, (y1 - h0) - .012], [.007, (y1 - h0) - .007], [.006, (y1 - h0) - .003], [.009, y1 - h0]].map(([r, y]) => new THREE.Vector2(r, y));
+      const m = new THREE.Mesh(new THREE.LatheGeometry(prof, 24), M.brass); m.position.set(0, h0, c.z); m.castShadow = true; stand.add(m);
+      const k = new THREE.Mesh(new THREE.SphereGeometry(.006, 16, 12), M.brass); k.position.set(0, h0 + (y1 - h0) * .55, c.z); stand.add(k);
+    };
+    col(.33, TOP + .028); col(.66, TOP + .028);
+    // la cuna: cuenco de latón con fieltro rojo dentro, sobre un pie de nogal
+    const bowlP = [[BR * .5, 0], [BR * .95, .002], [BR * 1.08, .008], [BR * 1.12, .014], [BR * 1.06, .0155], [BR * .96, .01], [BR * .7, .006], [.0001, .005]].map(([r, y]) => new THREE.Vector2(r, y));
+    const bowl = new THREE.Mesh(new THREE.LatheGeometry(bowlP, 40), polished); bowl.position.set(0, TOP + .028, CR.z); bowl.castShadow = true; stand.add(bowl);
+    const feltIn = new THREE.Mesh(new THREE.CircleGeometry(BR * .98, 32), new THREE.MeshStandardMaterial({ ...fabric('#6b1712'), roughness: 1, envMapIntensity: .05 })); feltIn.rotation.x = -Math.PI / 2; feltIn.position.set(0, TOP + .0335, CR.z); stand.add(feltIn);
+  }
+  // placa de latón grabada en el frente de la base y cantoneras en las esquinas
+  {
+    const zf = AX.z + .08 + .29;
+    const plate = canvasTex(1024, 160, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#caa05a'); gr.addColorStop(.5, '#f1d494'); gr.addColorStop(1, '#b88f4c'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#6e5124'; g.lineWidth = 6; g.strokeRect(14, 14, w - 28, h - 28);
+      g.fillStyle = '#3d2c12'; g.font = `600 84px ${PRINT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; if ('letterSpacing' in g) g.letterSpacing = '22px';
+      g.fillText('SAMUEL · NÚÑEZ · SOUTO', w / 2 + 11, h / 2 + 4);
+    });
+    const pm = new THREE.Mesh(new THREE.PlaneGeometry(.2, .0175), new THREE.MeshStandardMaterial({ map: plate, metalness: .85, roughness: .3, envMapIntensity: 1.1 }));
+    pm.position.set(0, TOP + .014, zf + .0008); stand.add(pm);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => box(.016, .0292, .016, M.brass, a * (.24 - .0075), TOP + .0146, AX.z + .08 + b * (.29 - .0075), stand));
+    // remates del eje: bolas de latón
+    [-DL / 2 - .05, DL / 2 + .07].forEach(x => { const k = new THREE.Mesh(new THREE.SphereGeometry(.0075, 16, 12), M.brass); k.position.set(x + Math.sign(x) * .004, AX.y, AX.z); stand.add(k); });
   }
 
   mergeStatic(drum); mergeStatic(stand); mergeStatic(table);
@@ -175,6 +224,20 @@ export function createBingo(ctx) {
   }
   const outTex = SECTIONS.map(s => ballTex(s.n, s.name, s.c));
   const outBall = new THREE.Mesh(ballGeoHi, ballMat(outTex[0])); outBall.castShadow = true; outBall.visible = false; scene.add(outBall);
+
+  // en la mesa: una regleta de nogal con bolas ya cantadas y unas fichas rojas de marcar
+  {
+    // un pequeño montón de cartones ya jugados
+    const cardsTex = canvasTex(512, 360, (g, w, h) => { g.fillStyle = '#f3ecdd'; g.fillRect(0, 0, w, h); g.strokeStyle = '#b4382c'; g.lineWidth = 8; g.strokeRect(14, 14, w - 28, h - 28); g.lineWidth = 3; g.strokeRect(30, 30, w - 60, h - 60);
+      g.fillStyle = '#b4382c'; g.font = `700 64px ${PRINT}`; g.textBaseline = 'top'; g.fillText('BINGO', 48, 44);
+      g.strokeStyle = '#3a342c'; g.lineWidth = 2; for (let i = 0; i <= 5; i++) { g.beginPath(); g.moveTo(48 + i * 83, 140); g.lineTo(48 + i * 83, 316); g.stroke(); } for (let j = 0; j <= 2; j++) { g.beginPath(); g.moveTo(48, 140 + j * 88); g.lineTo(463, 140 + j * 88); g.stroke(); }
+      g.fillStyle = '#3a342c'; g.font = `600 40px ${PRINT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; [12, 27, 48, 63, 81, 5, 34, 56, 70, 88].forEach((n, i) => g.fillText(String(n), 90 + (i % 5) * 83, 184 + Math.floor(i / 5) * 88)); });
+    const cm = new THREE.MeshStandardMaterial({ map: cardsTex, roughness: .9, envMapIntensity: .05 }), ce = new THREE.MeshStandardMaterial({ color: 0xe6dccb, roughness: .9 });
+    [[.0, .0, .05], [.006, .0012, -.06], [-.004, .0024, .14]].forEach(([dx, dy, r]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(.072, .0011, .1), [ce, ce, cm, ce, ce, ce]); m.position.set(.29 + dx, TOP + .0006 + dy, .16 + dx); m.rotation.y = r + Math.PI / 2 * 0; m.castShadow = m.receiveShadow = true; scene.add(m); });
+    const chip = new THREE.MeshPhysicalMaterial({ color: 0xb4382c, roughness: .25, transmission: .25, thickness: .004, clearcoat: 1, envMapIntensity: .6 });
+    const chipG = new THREE.CylinderGeometry(.0085, .0085, .0032, 28);
+    [[.272, .26], [.3, .275], [.286, .246], [.315, .235], [.296, .06]].forEach(([x, z], i) => { const m = new THREE.Mesh(chipG, chip); m.position.set(x, TOP + .0016 + (i === 2 ? .0032 : 0), z); m.castShadow = true; scene.add(m); });
+  }
 
   /* física sencilla de las bolas dentro del tambor (gravedad, pared que gira con fricción, choques entre bolas) */
   let omega = 3.2, ang = 0;   // el bombo ya gira al entrar
