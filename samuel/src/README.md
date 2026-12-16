@@ -16,8 +16,8 @@ src/
   scenes/
     inicio/                 sala oscura con el bombo y el cartón colgado
     sobre-mi/               cubículo con el CV: cv.js (datos), paint.js (texturas), cubiculo.js (escena y cámara)
-    proyectos/              galería con los proyectos: data.js (lista), galeria.js (escena y cámara)
-  assets/                   foto del CV y portadas de los proyectos (assets/proyectos/, 4:3)
+    proyectos/              sala de museo: data.js (paredes y catálogo), galeria.js (escena y cámara), index.js (ficha y botones)
+  assets/                   foto del CV y las cuatro portadas del collage de Apuntes (assets/apuntes/)
   styles/style.css
 build.mjs                   construcción con esbuild
 ```
@@ -39,9 +39,17 @@ npm run build        # genera dist/ (para subir) y preview/web.html (un solo arc
 | --- | --- |
 | `#/` | Inicio (bingo) |
 | `#/sobre-mi` | Sobre mí: CV en el cubículo (rueda, flechas, deslizar o botones para cambiar de sección) |
-| `#/proyectos` | Proyectos: galería con un cuadro por proyecto y su ficha con el enlace (rueda, flechas, deslizar, botones o clic en un cuadro) |
+| `#/proyectos` | Proyectos: sala de tres paredes. Izquierda, Juegos (un cuadro por juego); fondo, Apuntes (collage fijo con los cuatro primeros); derecha, Herramientas (un cuadro por herramienta) |
 
-Para añadir un proyecto: su portada 4:3 en `src/assets/proyectos/` y una entrada en `PROJECTS` de `src/scenes/proyectos/data.js`.
+### De dónde salen los proyectos
+
+No hay que tocar nada aquí para añadir uno: la sala lee en cada visita el catálogo de nunezsouto.com
+(`assets/catalog.js` del repositorio, `ITEMS` con su `folder`). Un juego, herramienta o apunte nuevo en el hub
+aparece solo en su pared, con su portada de `covers/`. El Worker «inicio» deja leer esos dos recursos desde
+otras webs (cabecera `Access-Control-Allow-Origin`, ver `worker/index.js`). Si el catálogo no se puede leer,
+se usa la copia que `build.mjs` guarda al compilar.
+
+El collage de Apuntes no cambia: son los primeros apuntes. Su cartela y la ficha sí cuentan todos los que haya.
 
 ## Publicar en samuel.nunezsouto.com
 

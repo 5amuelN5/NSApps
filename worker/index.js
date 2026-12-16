@@ -13,6 +13,15 @@ const WWW = `https://www.${DOMAIN}`;
 const SECTIONS = new Set(['juegos', 'herramientas', 'apuntes']);
 const SHARED = /^\/(assets|covers|icons|photos)\/|^\/(logo\.svg|manifest\.webmanifest|favicon\.ico|robots\.txt)$/;
 
+// Portadas y catálogo se pueden leer desde otras webs (samuel.nunezsouto.com los usa en su sala de Proyectos)
+const PUBLIC = /^\/(covers\/|assets\/catalog\.js$)/;
+function shared(res, path) {
+  if (!PUBLIC.test(path)) return res;
+  const out = new Response(res.body, res);
+  out.headers.set('Access-Control-Allow-Origin', '*');
+  return out;
+}
+
 const redirect = (to) => Response.redirect(to, 301);
 const sectionUrl = (section, rest, search) => `https://${section}.${DOMAIN}${rest || '/'}${search}`;
 
@@ -26,7 +35,7 @@ export default {
     const sub = host.endsWith(`.${DOMAIN}`) ? host.slice(0, -DOMAIN.length - 1) : '';
 
     if (SECTIONS.has(sub)) {
-      if (SHARED.test(url.pathname)) return env.ASSETS.fetch(request);
+      if (SHARED.test(url.pathname)) return shared(await env.ASSETS.fetch(request), url.pathname);
       // Enlaces que aún llevan la carpeta delante: apuntes.nunezsouto.com/apuntes/x → /x
       if (url.pathname === `/${sub}` || url.pathname.startsWith(`/${sub}/`)) {
         return redirect(sectionUrl(sub, url.pathname.slice(sub.length + 1), url.search));
@@ -50,6 +59,6 @@ export default {
     // www: las secciones se abren en su subdominio
     const first = url.pathname.split('/')[1];
     if (SECTIONS.has(first)) return redirect(sectionUrl(first, url.pathname.slice(first.length + 1), url.search));
-    return env.ASSETS.fetch(request);
+    return shared(await env.ASSETS.fetch(request), url.pathname);
   },
 };

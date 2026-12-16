@@ -5,9 +5,12 @@
 //      node build.mjs --serve    (servidor local en http://localhost:8000 que reconstruye al guardar)
 import * as esbuild from 'esbuild';
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync } from 'node:fs';
+import vm from 'node:vm';
 
 const serve = process.argv.includes('--serve');
-const common = { bundle: true, minify: !serve && !process.env.SIN_MINIFICAR, target: 'es2020', legalComments: 'none', logLevel: 'info', loader: { '.webp': 'dataurl', '.jpg': 'dataurl' } };
+// copia del catálogo de nunezsouto.com (por si en la visita no se puede leer el publicado)
+const hub = { window: {} }; vm.runInNewContext(readFileSync('../../assets/catalog.js', 'utf8'), hub);
+const common = { define: { CATALOGO: JSON.stringify(hub.window.NS_CATALOG) }, bundle: true, minify: !serve && !process.env.SIN_MINIFICAR, target: 'es2020', legalComments: 'none', logLevel: 'info', loader: { '.webp': 'dataurl', '.jpg': 'dataurl' } };
 
 rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist/assets', { recursive: true });
