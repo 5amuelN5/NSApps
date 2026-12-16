@@ -55,7 +55,10 @@ const entrada = `${head({ title: 'Samuel Núñez Souto', desc: DESC, path: '/', 
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Geist",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 body{min-height:100svh;display:grid;place-items:center;padding:clamp(28px,6vh,64px) 20px;background:radial-gradient(ellipse 70% 55% at 50% 0%,rgba(255,226,170,.10),transparent 70%),var(--bg)}
-main{width:min(640px,100%);text-align:center;animation:in .8s ease both}
+main{position:relative;z-index:1;width:min(640px,100%);text-align:center;animation:in .8s ease both}
+/* fondo: un gráfico de forex que avanza despacio, muy difuminado para que no distraiga */
+#fx{position:fixed;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);z-index:0;pointer-events:none;filter:blur(9px);opacity:.26}
+body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 60% 70% at 50% 50%,rgba(0,0,0,.55),transparent 75%)}
 @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .foto{width:clamp(112px,26vw,148px);height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:50% 18%;display:block;margin:0 auto 22px;border:1px solid var(--line);box-shadow:0 0 0 8px rgba(237,230,216,.04)}
 .kick{margin:0 0 10px;font:500 12px/1.3 "Oswald",sans-serif;letter-spacing:.26em;text-transform:uppercase;color:var(--ink3)}
@@ -78,11 +81,12 @@ footer a{color:var(--ink2)}
 </style>
 </head>
 <body>
+<canvas id="fx" aria-hidden="true"></canvas>
 <main>
   <img class="foto" src="/foto.webp?v=${V}" alt="Foto de Samuel Núñez Souto" width="480" height="480">
   <p class="kick">${esc(ROLE)}</p>
   <h1>Bienvenido a mi página personal</h1>
-  <p class="lead">Soy ${esc(PERSON.name)}. Aquí encontrarás mi CV (quién soy, dónde he trabajado, qué he estudiado y qué sé hacer) y los proyectos que he construido.</p>
+  <p class="lead">Soy ${esc(PERSON.name)}. Aquí encontrarás información sobre mí y sobre los proyectos que he construido.</p>
   <p class="choose" id="elige">¿Cómo quieres verla?</p>
   <nav class="opts" aria-labelledby="elige">
     <a class="opt" href="/creativa/"><b>Creativa ${ICON.arrow}</b><span>Una sala en 3D con un bingo: marca una casilla del cartón y entra en cada sección.</span></a>
@@ -92,6 +96,50 @@ footer a{color:var(--ink2)}
   <p class="note">PDF · ${esc(ROLE)}</p>
   <footer>Forma parte de <a href="${HUB}/">nunezsouto.com</a></footer>
 </main>
+<script>
+/* gráfico de velas de forex inventado que se desplaza a la izquierda; con «reducir movimiento» se queda quieto */
+(() => {
+  const c = document.getElementById('fx'), x = c.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const W = 14, candles = []; let price = 1.0850, w = 0, h = 0, off = 0, last = 0;
+  function next() {
+    const o = price, drift = (Math.random() - .5) * .0016 + Math.sin(candles.length / 23) * .00025;
+    const cl = o + drift, hi = Math.max(o, cl) + Math.random() * .0006, lo = Math.min(o, cl) - Math.random() * .0006;
+    price = cl; candles.push({ o, c: cl, hi, lo });
+  }
+  function size() {
+    const r = Math.min(devicePixelRatio || 1, 1.5);
+    w = c.clientWidth; h = c.clientHeight; c.width = w * r; c.height = h * r; x.setTransform(r, 0, 0, r, 0, 0);
+    while (candles.length < w / W + 4) next();
+  }
+  function draw() {
+    x.clearRect(0, 0, w, h);
+    const view = candles.slice(-Math.ceil(w / W) - 3);
+    let mn = Infinity, mx = -Infinity; for (const k of view) { mn = Math.min(mn, k.lo); mx = Math.max(mx, k.hi); }
+    const pad = (mx - mn) * .25, Y = v => h * .15 + (1 - (v - mn + pad) / (mx - mn + 2 * pad)) * h * .7;
+    // media móvil
+    x.beginPath(); x.strokeStyle = 'rgba(237,230,216,.55)'; x.lineWidth = 2;
+    view.forEach((k, i) => { const a = view.slice(Math.max(0, i - 8), i + 1), m = a.reduce((s, q) => s + q.c, 0) / a.length, px = i * W - off + W / 2; i ? x.lineTo(px, Y(m)) : x.moveTo(px, Y(m)); });
+    x.stroke();
+    view.forEach((k, i) => {
+      const px = i * W - off, up = k.c >= k.o;
+      x.fillStyle = x.strokeStyle = up ? 'rgba(70,190,140,.9)' : 'rgba(220,90,80,.9)';
+      x.lineWidth = 1.5; x.beginPath(); x.moveTo(px + W / 2, Y(k.hi)); x.lineTo(px + W / 2, Y(k.lo)); x.stroke();
+      const y1 = Y(Math.max(k.o, k.c)), y2 = Y(Math.min(k.o, k.c)); x.fillRect(px + 3, y1, W - 6, Math.max(2, y2 - y1));
+    });
+  }
+  function loop(t) {
+    if (!document.hidden) {
+      const dt = Math.min(64, t - (last || t)); off += dt * .012;   // unos 12 px por segundo
+      while (off >= W) { off -= W; next(); if (candles.length > 600) candles.splice(0, 200); }
+      draw();
+    }
+    last = t; requestAnimationFrame(loop);
+  }
+  size(); addEventListener('resize', () => { size(); draw(); });
+  still ? draw() : requestAnimationFrame(loop);
+})();
+</script>
 </body>
 </html>
 `;
