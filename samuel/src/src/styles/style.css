@@ -169,10 +169,10 @@ body[data-page="sobre-mi"] #gl, body[data-page="proyectos"] #gl { touch-action: 
   position: fixed; right: 28px; top: 50%; transform: translateY(-50%); width: min(400px, 36vw); padding: 26px 26px 22px;
   background: rgba(12, 12, 14, .8); border: 1px solid rgba(237, 230, 216, .12); border-radius: 18px;
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  transition: opacity .4s ease, visibility .4s;
+  transition: opacity .35s ease, visibility .35s; will-change: opacity;
 }
 /* mientras la cámara viaja de una parada a otra, la ficha se desvanece; vuelve cuando la cámara se queda quieta */
-.pj-card.moving { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s ease, visibility .2s; }
+.pj-card.moving { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .16s ease-out, visibility .16s; }
 /* con un cuadro delante, la ficha es más estrecha: el cuadro va en el centro y grande */
 /* en el ordenador, delante de un cuadro, la ficha va a la derecha y algo más estrecha: el cuadro, grande a su izquierda */
 @media (min-width: 761px) and (min-aspect-ratio: 1/1) { .pj-card[data-type="item"], .pj-card[data-type="mona"] { right: auto; width: min(370px, 27vw); padding: 28px 28px 24px; }   /* más grande; el texto, igual */ }

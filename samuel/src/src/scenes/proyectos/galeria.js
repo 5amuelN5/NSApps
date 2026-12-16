@@ -356,6 +356,8 @@ export async function createGaleria(ctx, walls) {
     copy(from, pose); shotFor(i, to);
     if (instant) { copy(pose, to); k = 1; }
     else { const dist = from.p.distanceTo(to.p) + from.l.distanceTo(to.l) * .3; dur = clamp(.8 + dist * .16, .9, 1.8); k = 0; }
+    // la ficha empieza a desvanecerse en el mismo instante del clic (no un fotograma después)
+    if (!instant && !camMoving) { camMoving = true; if (api.onMove) api.onMove(true); }
     if (changed && api.onSection) api.onSection(i);
   }
   // parada «de arriba»: de un cuadro a su pared (si la tiene) y de ahí a la entrada
