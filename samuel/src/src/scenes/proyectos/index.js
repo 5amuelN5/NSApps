@@ -60,7 +60,7 @@ export async function create(ctx) {
   function insets() {
     const r = card.getBoundingClientRect(), s = stops[room.section];
     if (s.type !== 'item' && s.type !== 'mona') return room.setInsets({ r: 0, b: 0 });
-    room.setInsets({ r: 0, b: innerHeight - r.top + 8 });   // la ficha va siempre abajo: el cuadro, centrado encima
+    room.setInsets(narrow.matches ? { r: 0, b: innerHeight - r.top + 8 } : { r: innerWidth - r.left + 16, b: 0 });   // abajo en el móvil, a la derecha en el ordenador
   }
   addEventListener('resize', () => requestAnimationFrame(insets));
 

@@ -60,7 +60,9 @@ function drawMissing(g, w, h, it, col) {
 async function loadImages(renderer, walls) {
   const fonts = document.fonts ? Promise.all(['600 60px Oswald', '500 40px Oswald', '400 30px Geist', '500 30px Geist'].map(f => document.fonts.load(f).catch(() => 0))) : 0;
   const loader = new THREE.TextureLoader(), A = renderer.capabilities.getMaxAnisotropy();
-  const get = url => url ? Promise.race([loader.loadAsync(url).then(t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = A; return t; }, () => null), new Promise(r => setTimeout(() => r(null), 6000))]) : null;
+  const load = url => loader.loadAsync(url).then(t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = A; return t; });
+  // si la carátula en WebP no está, se prueba con el JPG de siempre
+  const get = url => url ? Promise.race([load(url).catch(() => /\.webp/.test(url) ? load(url.replace(/\.webp/, '.jpg')) : null).catch(() => null), new Promise(r => setTimeout(() => r(null), 6000))]) : null;
   const covers = Promise.all(walls.map(w => w.side === 'back' ? [] : Promise.all(w.items.map(i => get(i.cover)))));
   const [, c, mona] = await Promise.all([Promise.race([fonts, new Promise(r => setTimeout(r, 3000))]), covers, get(MONA)]);
   return { covers: c, mona };
@@ -317,12 +319,13 @@ export async function createGaleria(ctx, walls) {
   const SIGN = { b: SIGN_Y - .16, t: SIGN_Y + .17, w: .85 };
   function fit(s, bot, top, out) {
     const asp = W / H, w = WALL[s.side], nw = narrow(), fov = nw ? 46 : 34, tn = Math.tan(fov / 2 * Math.PI / 180);
-    const navs = document.body.classList.contains('pj-has-sub') ? 120 : 72;
+    const navs = document.body.classList.contains('pj-has-sub') ? 150 : 100;   // menús de abajo y, encima, «Desliza para seguir la visita»
     const y0 = TOP / H, y1 = ins.b > 0 ? clamp((H - ins.b) / H, y0 + .3, 1) : (H - navs) / H;
     // el cuadro va justo en el centro de la pantalla y tan grande como deje la ficha de la derecha (sin taparse)
-    const half = nw ? .495 : .44;
-    const bh = top - bot, visH = Math.max(bh / ((y1 - y0) * .99), s.fw / (half * 2) / asp), visW = visH * asp;
-    const sx = 0, camY = (bot + top) / 2 - (.5 - (y0 + y1) / 2) * visH;
+    // el cuadro, grande y centrado en el hueco que deja la ficha (a la derecha en el ordenador, abajo en el móvil)
+    const x1 = nw ? 1 : clamp((W - ins.r) / W, .5, 1);
+    const bh = top - bot, visH = Math.max(bh / ((y1 - y0) * .99), s.fw / (x1 * .94) / asp), visW = visH * asp;
+    const sx = (.5 - x1 / 2) * visW, camY = (bot + top) / 2 - (.5 - (y0 + y1) / 2) * visH;
     let d = visH / 2 / tn, f = fov;
     if (d > w.maxD) { d = w.maxD; f = 2 * Math.atan(visH / 2 / d) * 180 / Math.PI; }
     const c = at(s.side, s.t, camY).addScaledVector(w.r, sx);
