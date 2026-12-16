@@ -109,20 +109,17 @@ body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;back
 .foto{width:clamp(112px,26vw,148px);height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:50% 18%;display:block;margin:0 auto 22px;border:1px solid var(--line);box-shadow:0 0 0 8px rgba(237,230,216,.04)}
 .kick{margin:0 0 10px;font:500 12px/1.3 "Oswald",sans-serif;letter-spacing:.26em;text-transform:uppercase;color:var(--ink3)}
 h1{margin:0;font:600 clamp(32px,6.4vw,52px)/1.08 "Oswald",sans-serif;letter-spacing:.02em;text-transform:uppercase}
-.lead{margin:16px auto 0;max-width:34em;color:var(--ink2);font-size:clamp(15px,2.2vw,17px)}
+.lead{margin:18px auto 0;max-width:33em;text-align:center;text-wrap:balance;line-height:1.65;color:var(--ink2);font-size:clamp(15px,2.2vw,17px)}
 .choose{margin:28px 0 0;font:500 12px/1.3 "Oswald",sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--ink3)}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;text-align:left}
-.opt{display:flex;flex-direction:column;gap:6px;padding:20px 20px 18px;border:1px solid var(--line);border-radius:14px;color:inherit;text-decoration:none;background:rgba(237,230,216,.03);transition:border-color .2s,background .2s,transform .2s}
+.opt{display:flex;flex-direction:column;justify-content:center;min-height:64px;padding:0 22px;border:1px solid var(--line);border-radius:14px;color:inherit;text-decoration:none;background:rgba(237,230,216,.03);transition:border-color .2s,background .2s,transform .2s}
 .opt:hover,.opt:focus-visible{border-color:var(--ink);background:rgba(237,230,216,.08);transform:translateY(-2px);outline:none}
 .opt:focus-visible{box-shadow:0 0 0 3px rgba(237,230,216,.35)}
-.opt b{display:flex;align-items:center;justify-content:space-between;gap:10px;font:600 20px/1.1 "Oswald",sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.opt b{display:flex;align-items:center;justify-content:space-between;gap:10px;font:600 18px/1.1 "Oswald",sans-serif;letter-spacing:.08em;text-transform:uppercase}
 .opt span{color:var(--ink2);font-size:14px;line-height:1.45}
 .cv{display:inline-flex;align-items:center;gap:10px;margin-top:22px;min-height:48px;padding:0 22px;border-radius:999px;background:var(--ink);color:#15130f;text-decoration:none;font:600 14px/1 "Geist",sans-serif;letter-spacing:.02em;transition:background .2s}
 .cv:hover{background:#fff}.cv:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.note{margin:10px 0 0;color:var(--ink3);font-size:12.5px}
-footer{margin-top:40px;color:var(--ink3);font-size:12.5px}
-footer a{color:var(--ink2)}
-@media (max-width:560px){.opts{grid-template-columns:1fr}.opt{padding:18px}}
+@media (max-width:560px){.opts{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){main{animation:none}.opt{transition:none}}
 </style>
 </head>
@@ -132,15 +129,13 @@ footer a{color:var(--ink2)}
   <img class="foto" src="/foto.webp?v=${V}" alt="Foto de Samuel Núñez Souto" width="480" height="480">
   <p class="kick">${esc(ROLE)}</p>
   <h1>Bienvenido a mi página personal</h1>
-  <p class="lead">Soy ${esc(PERSON.name)}. Aquí encontrarás información sobre mí y sobre los proyectos que he construido.</p>
+  <p class="lead">Soy ${esc(PERSON.name)}. Me mueve el punto en el que se cruzan el negocio y la tecnología: entender cómo funciona una empresa y construir las herramientas que la hacen avanzar. Aquí encontrarás mi trayectoria, lo que he aprendido por el camino y los proyectos que he creado.</p>
   <p class="choose" id="elige">¿Cómo quieres verla?</p>
   <nav class="opts" aria-labelledby="elige">
-    <a class="opt" href="/creativa/"><b>Creativa ${ICON.arrow}</b><span>Una sala en 3D con un bingo: marca una casilla del cartón y entra en cada sección.</span></a>
-    <a class="opt" href="/formal/"><b>Formal ${ICON.arrow}</b><span>La misma información en una web clásica, ordenada y fácil de leer.</span></a>
+    <a class="opt" href="/creativa/"><b>Forma creativa ${ICON.arrow}</b></a>
+    <a class="opt" href="/formal/"><b>Forma clásica ${ICON.arrow}</b></a>
   </nav>
   <a class="cv" href="/${PDF}" download>${ICON.dl} Descargar CV</a>
-  <p class="note">PDF · ${esc(ROLE)}</p>
-  <footer>Forma parte de <a href="${HUB}/">nunezsouto.com</a></footer>
 </main>
 <script>${FX}</script>
 </body>
@@ -298,7 +293,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
 
   <section id="experiencia" aria-labelledby="h-exp">
     ${shead(1, 'exp', 'Experiencia', `${JOBS.length} posiciones abiertas, de la más reciente a la más antigua.`)}
-    <ol class="tl">${JOBS.map(j => `<li class="rv" style="--c:${j.col}"><span class="dot" aria-hidden="true"></span><div class="card"><h3>${esc(j.role)}${j.badge ? `<span class="badge">${esc(j.badge)}</span>` : ''}</h3><span class="when">${esc(dates(j))}</span><p class="org">${esc(j.org)}</p><p class="d">${esc(j.text)}</p><ul class="tags">${j.tags.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div></li>`).join('')}</ol>
+    <ol class="tl">${JOBS.map(j => `<li class="rv" style="--c:${j.col}"><span class="dot" aria-hidden="true"></span><div class="card"><h3>${esc(j.org)}${j.badge ? `<span class="badge">${esc(j.badge)}</span>` : ''}</h3><span class="when">${esc(dates(j))}</span><p class="org">${esc(j.role)}</p><p class="d">${esc(j.text)}</p><ul class="tags">${j.tags.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div></li>`).join('')}</ol>
   </section>
 
   <section id="formacion" aria-labelledby="h-for">
@@ -337,60 +332,56 @@ const withBadge = j => { if (!j.badge) return j.text; const k = j.text.indexOf('
 /* ---------- 3. el CV en PDF (solo «Sobre mí») ---------- */
 const cvHtml = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>CV · ${esc(PERSON.name)}</title>${FONTS}
 <style>
+/* una sola tipografía (Geist) en todo el CV; la jerarquía sale del tamaño, el peso y el color */
 @page{size:A4;margin:0}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{width:210mm;height:297mm;overflow:hidden;color:#16181d;font:400 9.2pt/1.5 "Geist",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .page{display:grid;grid-template-columns:1fr 64mm;grid-template-rows:auto minmax(0,1fr);height:297mm}
 .main,.side{overflow:hidden}
-header{grid-column:1/-1;display:grid;grid-template-columns:27mm 1fr;gap:6mm;align-items:center;padding:11mm 13mm 7mm;background:#101216;color:#EDE6D8}
+header{grid-column:1/-1;display:grid;grid-template-columns:27mm 1fr;gap:6mm;align-items:center;padding:11mm 13mm 8mm;background:#101216;color:#EDE6D8}
 header img{width:27mm;height:27mm;border-radius:50%;object-fit:cover;object-position:50% 18%;border:.8pt solid rgba(237,230,216,.35)}
-h1{margin:0;font:600 24pt/1 "Oswald",sans-serif;letter-spacing:.02em;text-transform:uppercase}
-.role{margin:2.5pt 0 0;font:500 9pt/1.3 "Oswald",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#d8b874}
-.place{margin:3pt 0 0;color:rgba(237,230,216,.8)}
-.web{margin:1.5pt 0 0;color:rgba(237,230,216,.65);font-size:8pt}
-.main{padding:6mm 7mm 8mm 13mm}
-.side{padding:6mm 10mm 8mm 6mm;background:#f2f0ea;border-left:.6pt solid #e3e1da}
-h2{margin:0 0 2.4mm;padding-bottom:1.2mm;font:600 10.5pt/1.2 "Oswald",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#1f3a5f;border-bottom:.6pt solid #d6d4cc}
-h2:not(:first-child){margin-top:5mm}
-p{margin:0 0 1.7mm}
-.thesis{font:400 10.2pt/1.4 "Source Serif 4",Georgia,serif}
-.job{margin-bottom:3.4mm}
+h1{margin:0;font:700 23pt/1.05 "Geist",sans-serif;letter-spacing:-.01em}
+.place{margin:4pt 0 0;color:rgba(237,230,216,.85);font-size:9.6pt}
+.web{margin:1.5pt 0 0;color:rgba(237,230,216,.65);font-size:8.4pt}
+.main{padding:7mm 7mm 8mm 13mm}
+.side{padding:7mm 10mm 6mm 6mm;background:#f2f0ea;border-left:.6pt solid #e3e1da}
+h2{margin:0 0 2.6mm;padding-bottom:1.2mm;font:700 9pt/1.2 "Geist",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#1f3a5f;border-bottom:.6pt solid #d6d4cc}
+h2:not(:first-child){margin-top:5.5mm}
+p{margin:0 0 1.8mm}
+.thesis{font-size:10.4pt;font-weight:500;line-height:1.45;color:#16181d}
+.job{margin-bottom:4mm}
 .job .top{display:flex;justify-content:space-between;gap:4mm;align-items:baseline}
-.job h3{margin:0;font:600 9.8pt/1.3 "Geist",sans-serif}
-.job .when{color:#8a6a2c;font:500 7.8pt/1.3 "Oswald",sans-serif;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
-.job .org{margin:0 0 .8mm;color:#1f3a5f;font-weight:600}
+.job h3{margin:0;font:700 10.2pt/1.3 "Geist",sans-serif}
+.job .when{color:#8a6a2c;font-size:8pt;font-weight:600;white-space:nowrap}
+.job .role{margin:0 0 1mm;color:#1f3a5f;font-weight:600}
 .job p{margin:0;color:#33373f}
-.tags{margin-top:.8mm!important;color:#6b7080!important;font-size:7.8pt}
-.side h3{margin:0;font:600 8.9pt/1.3 "Geist",sans-serif}
-.side .s{color:#4c5160;font-size:8pt}
-.ed{margin-bottom:2.4mm}
+.tags{margin-top:1mm!important;color:#6b7080!important;font-size:8pt}
+.side h3{margin:0;font:600 9pt/1.3 "Geist",sans-serif}
+.side .s{color:#4c5160;font-size:8.2pt}
+.side .d{color:#8a6a2c;font-size:8pt;font-weight:600;white-space:nowrap}
+.ed{margin-bottom:2.2mm}
+.side h2:not(:first-child){margin-top:4.4mm}
 ul{margin:0;padding:0;list-style:none}
-.certs li{position:relative;padding-left:3.4mm;margin-bottom:1.2mm;font-size:8.2pt}
+.certs li{position:relative;padding-left:3.4mm;margin-bottom:1.3mm;font-size:8.4pt}
 .certs li::before{content:'';position:absolute;left:0;top:1.6mm;width:1.4mm;height:1.4mm;border-radius:50%;background:#1f3a5f}
-.sk{margin-bottom:2.6mm}
+.sk{margin-bottom:2.2mm}
 .sk h3{margin-bottom:.8mm}
-.sk li{display:flex;justify-content:space-between;gap:2mm;padding:.55mm 0;border-top:.4pt solid #dedbd2;font-size:8pt}
-.sk li span{color:#6b7080;font-size:7.4pt;text-align:right}
-.pil{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}
-.pil div{padding:2.6mm 3mm;border-left:1.2pt solid #9a7431;background:#f7f5f0}
-.pil b{display:block;font:600 9.5pt/1.2 "Oswald",sans-serif;letter-spacing:.08em;text-transform:uppercase}.pil span{color:#6b7080;font-size:7.8pt}
-.foot{margin-top:4mm;color:#6b7080;font-size:7.4pt}
+.sk li{display:flex;justify-content:space-between;gap:2mm;padding:.6mm 0;border-top:.4pt solid #dedbd2;font-size:8.2pt}
+.sk li span{color:#6b7080;font-size:7.6pt;text-align:right}
 </style></head><body><div class="page">
-<header><img src="__FOTO__" alt=""><div><h1>${esc(PERSON.name)}</h1><p class="role">${esc(ROLE)}</p><p class="place">${esc(PERSON.place)}</p><p class="web">samuel.nunezsouto.com</p></div></header>
+<header><img src="__FOTO__" alt=""><div><h1>${esc(PERSON.name)}</h1><p class="place">${esc(PERSON.place)}</p><p class="web">samuel.nunezsouto.com</p></div></header>
 <div class="main">
 <h2>Perfil</h2>
 <p class="thesis">${esc(ABOUT.thesis)} ${esc(ABOUT.intro)}</p>
 ${ABOUT.paras.map(p => `<p>${esc(p)}</p>`).join('')}
 <h2>Experiencia</h2>
-${JOBS.map(j => `<div class="job"><div class="top"><h3>${esc(j.role)}</h3><span class="when">${esc(dates(j))}</span></div><p class="org">${esc(j.org)}</p><p>${esc(withBadge(j))}</p><p class="tags">${j.tags.map(esc).join(' · ')}</p></div>`).join('')}
-<h2>En qué me centro</h2>
-<div class="pil">${ABOUT.pillars.map(p => `<div><b>${esc(p.t)}</b><span>${esc(p.s)}</span></div>`).join('')}</div>
+${JOBS.map(j => `<div class="job"><div class="top"><h3>${esc(j.org)}</h3><span class="when">${esc(dates(j))}</span></div><p class="role">${esc(j.role)}</p><p>${esc(withBadge(j))}</p><p class="tags">${j.tags.map(esc).join(' · ')}</p></div>`).join('')}
 </div>
 <aside class="side">
 <h2>Formación</h2>
-<div class="ed"><h3>${esc(STUDY.degree.t)}</h3><div class="s">${esc(STUDY.degree.s)} · ${esc(STUDY.degree.d)}</div><div class="s">${STUDY.degree.pct} % completado</div></div>
-${STUDY.courses.map(c => `<div class="ed"><h3>${esc(c.t)}${c.live ? ' (en curso)' : ''}</h3><div class="s">${esc(c.s)} · ${esc(c.d)}</div></div>`).join('')}
+<div class="ed"><h3>${esc(STUDY.degree.t)}</h3><div class="s">${esc(STUDY.degree.s)}</div><div class="d">${esc(STUDY.degree.d)}</div></div>
+${STUDY.courses.map(c => `<div class="ed"><h3>${esc(c.t)}${c.live ? ' (en curso)' : ''}</h3><div class="s">${esc(c.s)}</div><div class="d">${esc(c.d)}</div></div>`).join('')}
 <h2>Certificaciones</h2>
 <ul class="certs">${STUDY.certs.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
 <h2>Aptitudes</h2>
