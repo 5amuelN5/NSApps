@@ -10,6 +10,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const SECTIONS = [
   { id: 'sobre-mi', name: 'Sobre mí', n: 1, c: '#B4382C' },
   { id: 'proyectos', name: 'Proyectos', n: 2, c: '#2C4F86' },
+  { id: 'hub', name: 'Hub', n: 3, c: '#2F6E5A', href: 'https://www.nunezsouto.com/' },   // sale de la web: lleva a nunezsouto.com
 ];
 
 /* medidas reales (metros) */
@@ -380,10 +381,11 @@ export function createBingo(ctx) {
   }
 }
 
-/* ---------- el cartón: papel impreso a dos tintas, en horizontal, con una casilla por sala (dos por fila) ---------- */
+/* ---------- el cartón: papel impreso a dos tintas, en horizontal, con una casilla por sala (hasta tres en una fila) ---------- */
 function makeCard() {
   const W = 1400, H = 976;
-  const rows = Math.ceil(SECTIONS.length / 2), G = { x: 90, y: 306, w: W - 180, h: 548 }, cw = G.w / 2, chh = G.h / rows;
+  const COLS = SECTIONS.length <= 3 ? SECTIONS.length : 2, rows = Math.ceil(SECTIONS.length / COLS), tall = COLS === 3;   // con tres: número encima del nombre
+  const G = { x: 90, y: 306, w: W - 180, h: 548 }, cw = G.w / COLS, chh = G.h / rows;
   const tex = canvasTex(W, H);
   const noise = makeNoise(3), R = rng(8);
   const paper = document.createElement('canvas'); paper.width = W; paper.height = H;
@@ -408,20 +410,21 @@ function makeCard() {
     g.textAlign = 'right'; g.fillStyle = RED; g.font = `500 38px ${PRINT}`; g.fillText('CARTÓN Nº 000001', W - 90, 150);
     g.fillStyle = INK; g.font = `500 44px ${PRINT}`; g.fillText('ELIGE UNA SALA', W - 90, 262);
     SECTIONS.forEach((sct, i) => {
-      const x = G.x + (i % 2) * cw, y = G.y + Math.floor(i / 2) * chh;
+      const x = G.x + (i % COLS) * cw, y = G.y + Math.floor(i / COLS) * chh;
       if (i === hov) { g.fillStyle = 'rgba(180,56,44,.15)'; g.fillRect(x, y, cw, chh); }
-      // número + nombre centrados como un bloque dentro de su casilla
-      const name = sct.name.toUpperCase(); g.textBaseline = 'middle'; fit(g, name, cw - 280, 84);
+      // número + nombre como un bloque: en fila o, con tres casillas, uno encima del otro
+      const name = sct.name.toUpperCase(); g.textBaseline = 'middle'; fit(g, name, tall ? cw - 70 : cw - 280, 84);
       const tw = g.measureText(name).width, gw = 164 + 34 + tw, x0 = x + (cw - gw) / 2;
-      const cx = x0 + 82, cy = y + chh / 2, nx = x0 + 164 + 34;
+      const cx = tall ? x + cw / 2 : x0 + 82, cy = tall ? y + chh * .38 : y + chh / 2;
       g.strokeStyle = RED; g.lineWidth = 4; g.beginPath(); g.arc(cx, cy, 82, 0, 7); g.stroke();
       g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 110px ${PRINT}`; g.fillText(String(sct.n), cx, cy + 6);
       if (i === stamped) dauber(g, cx, cy, Math.min(1, stampT * 5));
-      g.fillStyle = INK; g.textAlign = 'left'; g.textBaseline = 'middle'; fit(g, name, cw - 280, 84); g.fillText(name, nx, cy + 6);
+      g.fillStyle = INK; g.textBaseline = 'middle'; fit(g, name, tall ? cw - 70 : cw - 280, 84);
+      if (tall) { g.textAlign = 'center'; g.fillText(name, x + cw / 2, y + chh * .7); } else { g.textAlign = 'left'; g.fillText(name, x0 + 164 + 34, cy + 6); }
       if (i === hov && stamped < 0) { g.fillStyle = RED; g.font = `500 30px ${PRINT}`; g.textAlign = 'center'; g.fillText('MARCAR →', x + cw / 2, y + chh - 34); }
     });
     g.strokeStyle = INK; g.lineWidth = 3; g.strokeRect(G.x, G.y, G.w, G.h);
-    g.beginPath(); g.moveTo(G.x + cw, G.y); g.lineTo(G.x + cw, G.y + G.h); for (let r = 1; r < rows; r++) { g.moveTo(G.x, G.y + r * chh); g.lineTo(G.x + G.w, G.y + r * chh); } g.stroke();
+    g.beginPath(); for (let c = 1; c < COLS; c++) { g.moveTo(G.x + c * cw, G.y); g.lineTo(G.x + c * cw, G.y + G.h); } for (let r = 1; r < rows; r++) { g.moveTo(G.x, G.y + r * chh); g.lineTo(G.x + G.w, G.y + r * chh); } g.stroke();
     g.fillStyle = '#6d665b'; g.font = `400 34px ${PRINT}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     g.fillText('SORTEO PERMANENTE · VÁLIDO PARA TODAS LAS SALAS', W / 2, H - 70);
     tex.needsUpdate = true;
@@ -442,7 +445,7 @@ function makeCard() {
     rowAt(uv) {
       const x = uv.x * W - G.x, y = (1 - uv.y) * H - G.y;
       if (x < 0 || y < 0 || x > G.w || y > G.h) return -1;
-      const i = Math.floor(y / chh) * 2 + Math.floor(x / cw); return i < SECTIONS.length ? i : -1;
+      const i = Math.floor(y / chh) * COLS + Math.floor(x / cw); return i < SECTIONS.length ? i : -1;
     },
     hover(i) { hov = i; draw(); },
     stamp(i) {

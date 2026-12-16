@@ -10,7 +10,7 @@ import vm from 'node:vm';
 const serve = process.argv.includes('--serve');
 // copia del catálogo de nunezsouto.com (por si en la visita no se puede leer el publicado)
 const hub = { window: {} }; vm.runInNewContext(readFileSync('../../assets/catalog.js', 'utf8'), hub);
-const common = { define: { CATALOGO: JSON.stringify(hub.window.NS_CATALOG) }, bundle: true, minify: !serve && !process.env.SIN_MINIFICAR, target: 'es2020', legalComments: 'none', logLevel: 'info', loader: { '.webp': 'dataurl', '.jpg': 'dataurl' } };
+const common = { define: { CATALOGO: JSON.stringify(hub.window.NS_CATALOG) }, bundle: true, minify: !serve && !process.env.SIN_MINIFICAR, target: 'es2020', legalComments: 'none', logLevel: 'info', loader: { '.webp': 'dataurl' } };
 
 rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist/assets', { recursive: true });
@@ -20,8 +20,7 @@ if (existsSync('public')) cpSync('public', 'dist', { recursive: true });
 const site = {
   ...common, entryPoints: { main: 'src/main.js', style: 'src/styles/style.css' }, outdir: 'dist/assets',
   format: 'esm', splitting: true, chunkNames: 'chunks/[name]-[hash]',
-  // las portadas de proyectos van como archivos aparte (en la vista previa de un solo archivo, dentro del HTML)
-  loader: { ...common.loader, '.jpg': 'file' }, assetNames: 'chunks/[name]-[hash]', publicPath: '/assets',
+  publicPath: '/assets',
 };
 
 if (serve) {

@@ -1,6 +1,6 @@
 // Proyectos: une la sala 3D con su ficha (texto y enlaces), los botones de salas y cuadros, el teclado y la rueda.
 import { createGaleria } from './galeria.js';
-import { loadWalls, COLLAGE } from './data.js';
+import { loadWalls } from './data.js';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ext = (href, text, solid) => `<a class="pill${solid ? ' solid' : ''}" href="${esc(href)}" target="_blank" rel="noopener">${esc(text)} ↗</a>`;
@@ -10,19 +10,18 @@ function cardHTML(s, walls) {
   if (s.type === 'entry') return `
     <p class="kick">Proyectos</p>
     <h2>Tres salas</h2>
-    <p>Juegos a la izquierda, apuntes al fondo y herramientas a la derecha. Toca una pared o elige una sala abajo.</p>`;
+    <p>Juegos a la izquierda, apuntes al fondo y herramientas a la derecha. Elige una sala con los botones de abajo.</p>`;
   const w = walls[s.wall], kick = `<b>Sala ${w.roman}</b>`;
   if (s.type === 'wall') return `
     <p class="kick" style="--c:${w.col}">${kick} · ${count(w)}</p>
     <h2>${esc(w.name)}</h2>
     ${w.desc ? `<p>${esc(w.desc)}</p>` : ''}
     <div class="pj-actions">${ext(w.home, w.all)}</div>
-    ${w.items.length ? '<p class="where">Elige un cuadro para verlo de cerca.</p>' : ''}`;
-  if (s.type === 'collage') return `
-    <p class="kick" style="--c:${w.col}">${kick} · Los primeros apuntes</p>
+    ${w.items.length ? '<p class="where">Usa los botones de abajo para ver cada cuadro de cerca.</p>' : ''}`;
+  if (s.type === 'apuntes') return `
+    <p class="kick" style="--c:${w.col}">${kick} · ${count(w)}</p>
     <h2>${esc(w.name)}</h2>
-    <p>${count(w)} en apuntes.nunezsouto.com. El collage guarda los ${COLLAGE.tiles.length} primeros: toca uno para abrirlo.</p>
-    <ul class="pj-list">${w.items.map(i => `<li><a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.name)} <span>↗</span></a></li>`).join('')}</ul>
+    <p>Una web por asignatura para preparar los exámenes de la carrera: temario resumido, preguntas tipo test con ayuda, simulacros cronometrados y glosario.</p>
     <div class="pj-actions">${ext(w.home, w.all, true)}</div>`;
   const it = w.items[s.item], n = w.items.length;
   return `
@@ -37,7 +36,7 @@ export async function create(ctx) {
   const room = await createGaleria(ctx, walls);
   const $ = s => document.querySelector(s);
   const nav = $('#pj-nav'), sub = $('#pj-sub'), card = $('#pj-card'), hint = $('#pj-hint'), label = hint.querySelector('.t');
-  const touch = matchMedia('(pointer: coarse)').matches, narrow = matchMedia('(max-width: 760px), (max-aspect-ratio: 1/1)');
+  const narrow = matchMedia('(max-width: 760px), (max-aspect-ratio: 1/1)');
   const { stops } = room;
 
   // salas (siempre) y cuadros de la sala actual (si tiene varios)
@@ -60,7 +59,7 @@ export async function create(ctx) {
   // cuánto tapa la ficha: a la derecha en pantallas anchas, abajo en las estrechas
   function insets() {
     const r = card.getBoundingClientRect(), s = stops[room.section];
-    if (s.type !== 'item' && s.type !== 'collage') return room.setInsets({ r: 0, b: 0 });
+    if (s.type !== 'item' && s.type !== 'apuntes') return room.setInsets({ r: 0, b: 0 });
     room.setInsets(narrow.matches ? { r: 0, b: innerHeight - r.top + 8 } : { r: innerWidth - r.left + 12, b: 0 });
   }
   addEventListener('resize', () => requestAnimationFrame(insets));
@@ -72,7 +71,7 @@ export async function create(ctx) {
     sub.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', +b.dataset.stop === i ? 'true' : 'false'));
     card.innerHTML = cardHTML(s, walls); card.dataset.type = s.type;
     card.classList.remove('in'); void card.offsetWidth; card.classList.add('in');
-    label.textContent = s.type === 'entry' ? (touch ? 'Toca una pared o desliza' : 'Haz clic en una pared o desliza')
+    label.textContent = s.type === 'entry' ? 'Elige una sala abajo o desliza'
       : i === stops.length - 1 ? 'Final de la visita · Esc para volver' : 'Desliza para seguir la visita';
     const cur = sub.querySelector('[aria-current="true"]'); if (cur && sub.scrollWidth > sub.clientWidth) cur.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
     insets();

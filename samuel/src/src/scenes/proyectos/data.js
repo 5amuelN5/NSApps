@@ -1,23 +1,9 @@
 // Qué cuelga en la galería. Todo sale del catálogo de nunezsouto.com (assets/catalog.js):
 //   - en cada visita se lee el catálogo publicado, así que un juego, herramienta o apunte nuevo aparece solo;
 //   - si no se puede leer (sin red, vista previa…), se usa la copia que se guardó al compilar (CATALOGO, ver build.mjs).
-// El collage de Apuntes es fijo: son los primeros apuntes y se quedan para siempre como recuerdo.
-import ma from '../../assets/apuntes/metodologias-agiles.jpg';
-import pp from '../../assets/apuntes/privacidad-y-proteccion-de-datos.jpg';
-import so from '../../assets/apuntes/sostenibilidad.jpg';
-import dp from '../../assets/apuntes/direccion-de-proyectos.jpg';
+// La pared de Apuntes lleva un solo cuadro: una maqueta inventada de una web de apuntes (se dibuja en galeria.js).
 
 export const HUB = 'https://www.nunezsouto.com';
-const CUATRI = 'https://apuntes.nunezsouto.com/4-empresa-y-tecnologia/1-cuatrimestre';
-export const COLLAGE = {
-  year: 2026,
-  tiles: [
-    { name: 'Metodologías Ágiles', img: ma, url: `${CUATRI}/metodologias-agiles/` },
-    { name: 'Privacidad y Protección de Datos', img: pp, url: `${CUATRI}/privacidad-y-proteccion-de-datos/` },
-    { name: 'Sostenibilidad', img: so, url: `${CUATRI}/sostenibilidad/` },
-    { name: 'Dirección de Proyectos', img: dp, url: `${CUATRI}/direccion-de-proyectos/` },
-  ],
-};
 
 // las tres paredes, en el orden del recorrido: izquierda, fondo, derecha
 const WALLS = [

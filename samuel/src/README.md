@@ -17,7 +17,7 @@ src/
     inicio/                 sala oscura con el bombo y el cartón colgado
     sobre-mi/               cubículo con el CV: cv.js (datos), paint.js (texturas), cubiculo.js (escena y cámara)
     proyectos/              sala de museo: data.js (paredes y catálogo), galeria.js (escena y cámara), index.js (ficha y botones)
-  assets/                   foto del CV y las cuatro portadas del collage de Apuntes (assets/apuntes/)
+  assets/                   foto del CV
   styles/style.css
 build.mjs                   construcción con esbuild
 ```
@@ -37,9 +37,9 @@ npm run build        # genera dist/ (para subir) y preview/web.html (un solo arc
 
 | Ruta | Página |
 | --- | --- |
-| `#/` | Inicio (bingo) |
+| `#/` | Inicio (bingo): cartón con Sobre mí, Proyectos y HUB (este último lleva a nunezsouto.com) |
 | `#/sobre-mi` | Sobre mí: CV en el cubículo (rueda, flechas, deslizar o botones para cambiar de sección) |
-| `#/proyectos` | Proyectos: sala de tres paredes. Izquierda, Juegos (un cuadro por juego); fondo, Apuntes (collage fijo con los cuatro primeros); derecha, Herramientas (un cuadro por herramienta) |
+| `#/proyectos` | Proyectos: sala de tres paredes. Izquierda, Juegos (un cuadro por juego); fondo, Apuntes (un cuadro con una maqueta inventada de una web de apuntes); derecha, Herramientas (un cuadro por herramienta) |
 
 ### De dónde salen los proyectos
 
@@ -49,7 +49,8 @@ aparece solo en su pared, con su portada de `covers/`. El Worker «inicio» deja
 otras webs (cabecera `Access-Control-Allow-Origin`, ver `worker/index.js`). Si el catálogo no se puede leer,
 se usa la copia que `build.mjs` guarda al compilar.
 
-El collage de Apuntes no cambia: son los primeros apuntes. Su cartela y la ficha sí cuentan todos los que haya.
+Los cuadros no son enlaces: a cada proyecto se entra con los botones de su ficha. La cartela y la ficha de Apuntes
+cuentan cuántas asignaturas hay.
 
 ## Publicar en samuel.nunezsouto.com
 

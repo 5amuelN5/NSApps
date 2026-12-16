@@ -1,14 +1,14 @@
 // Proyectos: una sala de museo de tres paredes y techo bajo.
-//   izquierda → Juegos (un cuadro por juego) · fondo → Apuntes (un collage fijo con los primeros apuntes)
+//   izquierda → Juegos (un cuadro por juego) · fondo → Apuntes (un cuadro con una maqueta inventada de una web de apuntes)
 //   derecha → Herramientas (un cuadro por herramienta). Sobre cada pared, su rótulo de sala.
 // Paradas del recorrido: entrada, cada pared y cada cuadro. La cámara va de una a otra; un foco sigue al cuadro elegido.
+// Los cuadros no son enlaces: tocarlos no hace nada. A cada proyecto se entra con los botones de su ficha.
 // Las portadas se ven con su color tal cual (sin luz que las queme): solo se atenúan un poco cuando no se miran.
 import * as THREE from 'three';
 import { canvasTex, ease, clamp, damp } from '../../core/util.js';
 import { concrete, plaster, wood, tiled, box, roomEnv } from '../../core/real.js';
 import { rectLight } from '../../core/arealight.js';
 import { mergeStatic } from '../../core/merge.js';
-import { COLLAGE } from './data.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -19,7 +19,7 @@ const GAP = 1.45;                // distancia entre cuadros
 const FY = 1.42;                 // centro de los cuadros
 const IW = 1, IH = .75;          // portada 4:3
 const MAT = .08, RAIL = .035;    // paspartú y moldura
-const TW = .68, TH = .51, TG = .035;   // teselas del collage
+const AW = 1.4, AH = 1.05;        // cuadro de Apuntes, más grande (4:3)
 const SIGN_Y = 2.36;             // rótulo de sala
 
 const SANS = '"Geist", ui-sans-serif, system-ui, sans-serif', HAND = '"Oswald", "Arial Narrow", sans-serif';
@@ -34,28 +34,65 @@ function drawLabel(g, w, h, it, n, total) {
   g.fillStyle = '#5d574d'; fitFont(g, it.kind, w - 80, 30, 400, SANS); g.fillText(it.kind, 40, 150);
   g.textAlign = 'right'; g.fillStyle = '#9a9387'; g.font = `500 32px ${HAND}`; g.fillText(`${n}/${total}`, w - 36, 96);
 }
-function drawCollageLabel(g, w, h, wall) {
+function drawApuntesLabel(g, w, h, wall) {
   g.fillStyle = '#efebe2'; g.fillRect(0, 0, w, h);
-  g.textBaseline = 'alphabetic'; g.textAlign = 'left';
-  g.fillStyle = '#1c1a17'; spaced(g, 2); g.font = `600 58px ${HAND}`; g.fillText('LOS PRIMEROS APUNTES', 44, 92);
-  g.textAlign = 'right'; g.fillStyle = '#9a9387'; g.font = `500 36px ${HAND}`; g.fillText(String(COLLAGE.year), w - 40, 92);
-  spaced(g, 0);
-  const n = wall.items.length, names = wall.items.map(i => i.name);
-  g.textAlign = 'left'; g.fillStyle = '#5d574d'; g.font = `500 30px ${SANS}`;
-  g.fillText(`${n} ${n === 1 ? wall.one : wall.many} en apuntes.nunezsouto.com`, 44, 148);
-  // nombres en líneas, cortando entre asignaturas; si no caben todos, «y N más»
-  g.font = `400 27px ${SANS}`; g.fillStyle = '#6d665b';
-  const max = Math.floor((h - 170) / 36), lines = [];
-  let cur = '', used = 0;
-  for (const nm of names) {
-    const t = cur ? `${cur} · ${nm}` : nm;
-    if (g.measureText(t).width > w - 88 && cur) { lines.push(cur); cur = nm; } else cur = t;
-    if (lines.length === max) break;
-    used++;
-  }
-  if (lines.length < max && cur) lines.push(cur);
-  if (used < names.length) lines[lines.length - 1] += ` · y ${names.length - used} más`;
-  lines.forEach((l, i) => g.fillText(l, 44, 194 + i * 36));
+  g.textBaseline = 'alphabetic'; g.textAlign = 'left'; spaced(g, 2);
+  g.fillStyle = '#1c1a17'; g.font = `600 64px ${HAND}`; g.fillText('APUNTES', 44, 100); spaced(g, 0);
+  const n = wall.items.length;
+  g.textAlign = 'right'; g.fillStyle = '#9a9387'; g.font = `500 34px ${HAND}`; g.fillText(`${n} ${n === 1 ? wall.one : wall.many}`.toUpperCase(), w - 40, 100);
+  g.textAlign = 'left'; g.fillStyle = '#5d574d'; g.font = `400 30px ${SANS}`; g.fillText('Preparadores de examen de la carrera', 44, 160);
+}
+/* maqueta inventada de una web de apuntes (nada de lo que pone es real) */
+function drawMockup(g, w, h, col) {
+  const C = col, c2 = '#e9c46a', ink = '#e9efe9', mute = 'rgba(233,239,233,.55)', dim = 'rgba(233,239,233,.12)';
+  const rr = (x, y, ww, hh, r) => { g.beginPath(); g.roundRect(x, y, ww, hh, r); };
+  const txt = (t, x, y, f, c, a = 'left') => { g.font = f; g.fillStyle = c; g.textAlign = a; g.fillText(t, x, y); };
+  g.textBaseline = 'alphabetic'; spaced(g, 0);
+  g.fillStyle = '#0e1412'; g.fillRect(0, 0, w, h);
+  const glow = g.createRadialGradient(w * .78, h * .3, 10, w * .78, h * .3, w * .55); glow.addColorStop(0, C + '55'); glow.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = glow; g.fillRect(0, 0, w, h);
+  // barra del navegador
+  g.fillStyle = '#181f1d'; g.fillRect(0, 0, w, 64);
+  ['#ec6a5e', '#f4bf4f', '#61c554'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(40 + i * 30, 32, 9, 0, 7); g.fill(); });
+  g.fillStyle = '#0f1513'; rr(w / 2 - 300, 16, 600, 34, 17); g.fill(); txt('apuntes · preparador del examen', w / 2, 40, `400 19px ${SANS}`, mute, 'center');
+  // cabecera de la web
+  g.fillStyle = C; rr(56, 96, 52, 52, 12); g.fill(); txt('A', 82, 134, `700 30px ${HAND}`, '#fff', 'center');
+  txt('Apuntes', 124, 133, `600 30px ${SANS}`, ink);
+  const tabs = ['Temario', 'Test', 'Simulacros', 'Laboratorio', 'Glosario']; let tx = 640;
+  tabs.forEach((t, i) => { g.font = `500 21px ${SANS}`; const tw = g.measureText(t).width; if (i === 1) { g.fillStyle = C + '33'; rr(tx - 16, 104, tw + 32, 40, 20); g.fill(); } txt(t, tx, 131, `500 21px ${SANS}`, i === 1 ? ink : mute); tx += tw + 44; });
+  g.fillStyle = dim; g.fillRect(56, 176, w - 112, 2);
+  // portada: título, texto, botones y cifras
+  txt('ASIGNATURA DE EJEMPLO · TEMA 3 DE 8', 60, 246, `600 20px ${SANS}`, C);
+  txt('Prepara el examen', 56, 330, `700 74px ${SANS}`, ink);
+  const grad = g.createLinearGradient(56, 0, 760, 0); grad.addColorStop(0, '#5fd3a6'); grad.addColorStop(1, c2);
+  txt('sin perderte nada', 56, 410, `700 74px ${SANS}`, grad);
+  txt('Temario resumido, preguntas tipo test con ayuda,', 60, 470, `400 25px ${SANS}`, mute);
+  txt('simulacros cronometrados y un glosario para repasar.', 60, 506, `400 25px ${SANS}`, mute);
+  g.fillStyle = C; rr(60, 548, 250, 62, 31); g.fill(); txt('Empezar el test', 185, 587, `600 22px ${SANS}`, '#fff', 'center');
+  g.strokeStyle = 'rgba(233,239,233,.3)'; g.lineWidth = 2; rr(330, 548, 270, 62, 31); g.stroke(); txt('Hacer un simulacro', 465, 587, `500 22px ${SANS}`, ink, 'center');
+  [['312', 'preguntas'], ['6', 'simulacros'], ['84', 'conceptos'], ['8', 'temas']].forEach(([n, l], i) => { txt(n, 62 + i * 170, 690, `700 44px ${SANS}`, ink); txt(l, 62 + i * 170, 722, `400 20px ${SANS}`, mute); });
+  // progreso del temario
+  const cx = 1280, cy = 380, R = 150;
+  g.lineWidth = 26; g.lineCap = 'round'; g.strokeStyle = dim; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.stroke();
+  g.strokeStyle = C; g.beginPath(); g.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * .72); g.stroke(); g.lineCap = 'butt';
+  txt('72 %', cx, cy + 18, `700 64px ${SANS}`, ink, 'center'); txt('del temario repasado', cx, cy + 60, `400 20px ${SANS}`, mute, 'center');
+  // pregunta tipo test
+  g.fillStyle = '#151d1a'; rr(56, 780, 940, 370, 22); g.fill(); g.strokeStyle = dim; g.lineWidth = 2; g.stroke();
+  txt('PREGUNTA 14 DE 40', 90, 830, `600 18px ${SANS}`, C); g.fillStyle = dim; rr(820, 806, 140, 36, 18); g.fill(); txt('⏱ 12:40', 890, 831, `500 19px ${SANS}`, ink, 'center');
+  txt('¿Qué opción describe mejor el concepto del tema?', 90, 880, `600 27px ${SANS}`, ink);
+  ['Una definición que se parece, pero no es', 'La respuesta correcta, con su explicación', 'Un detalle del tema anterior', 'Ninguna de las anteriores'].forEach((o, i) => {
+    const y = 912 + i * 56, ok = i === 1;
+    g.fillStyle = ok ? C + '40' : 'rgba(233,239,233,.04)'; rr(90, y, 870, 44, 10); g.fill();
+    if (ok) { g.strokeStyle = C; g.lineWidth = 2; g.stroke(); }
+    txt('ABCD'[i], 116, y + 30, `700 20px ${SANS}`, ok ? '#7fe0b8' : mute); txt(o, 150, y + 30, `400 21px ${SANS}`, ok ? ink : mute);
+    if (ok) txt('✓', 930, y + 30, `700 22px ${SANS}`, '#7fe0b8', 'center');
+  });
+  // resultados por tema
+  g.fillStyle = '#151d1a'; rr(1030, 780, 514, 370, 22); g.fill(); g.strokeStyle = dim; g.lineWidth = 2; g.stroke();
+  txt('Aciertos por tema', 1064, 830, `600 22px ${SANS}`, ink);
+  [.82, .64, .91, .48, .73, .58, .86, .35].forEach((v, i) => {
+    const bx = 1068 + i * 56, bh = 230 * v; g.fillStyle = v > .6 ? C : c2; rr(bx, 1110 - bh, 34, bh, 6); g.fill();
+    txt(String(i + 1), bx + 17, 1136, `400 17px ${SANS}`, mute, 'center');
+  });
 }
 function drawSign(g, w, h, wall) {
   g.clearRect(0, 0, w, h);
@@ -76,9 +113,8 @@ async function loadImages(renderer, walls) {
   const loader = new THREE.TextureLoader(), A = renderer.capabilities.getMaxAnisotropy();
   const get = url => url ? Promise.race([loader.loadAsync(url).then(t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = A; return t; }, () => null), new Promise(r => setTimeout(() => r(null), 6000))]) : null;
   const covers = Promise.all(walls.map(w => w.side === 'back' ? [] : Promise.all(w.items.map(i => get(i.cover)))));
-  const tiles = Promise.all(COLLAGE.tiles.map(t => get(t.img)));
-  const [, c, t] = await Promise.all([Promise.race([fonts, new Promise(r => setTimeout(r, 3000))]), covers, tiles]);
-  return { covers: c, tiles: t };
+  const [, c] = await Promise.all([Promise.race([fonts, new Promise(r => setTimeout(r, 3000))]), covers]);
+  return { covers: c };
 }
 
 export async function createGaleria(ctx, walls) {
@@ -120,14 +156,13 @@ export async function createGaleria(ctx, walls) {
 
   /* ---------- sala ---------- */
   const room = new THREE.Group(); scene.add(room);
-  const wallMesh = {};
   {
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(RW, L), M.floor); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, zc); floor.receiveShadow = true; room.add(floor);
     const ceil = new THREE.Mesh(new THREE.PlaneGeometry(RW, L), M.ceiling); ceil.rotation.x = Math.PI / 2; ceil.position.set(0, CH, zc); room.add(ceil);
     for (const side of ['left', 'back', 'right']) {
       const w = WALL[side], len = side === 'back' ? RW : L;
       const m = new THREE.Mesh(new THREE.PlaneGeometry(len, CH), M.wall); m.rotation.y = w.ry; m.receiveShadow = true;
-      m.position.copy(side === 'back' ? w.c : V(w.c.x, 0, zc)).setY(CH / 2); scene.add(m); wallMesh[side] = m;   // fuera del grupo: sirve para el ratón
+      m.position.copy(side === 'back' ? w.c : V(w.c.x, 0, zc)).setY(CH / 2); room.add(m);
       const sk = box(len, .09, .014, M.frame, 0, 0, 0, room); sk.rotation.y = w.ry; sk.position.copy(m.position).setY(.045).addScaledVector(w.n, .007);   // zócalo
     }
     // carril perimetral en el techo, a 0,9 m de las paredes
@@ -140,8 +175,7 @@ export async function createGaleria(ctx, walls) {
     for (const s of [-1, 1]) { box(.36, .42, .04, M.steel, 0, .21, bz + s * .68, room); box(.36, .02, .04, M.steel, 0, .01, bz + s * .68, room); }
   }
 
-  /* ---------- cuadros, collage, cartelas y rótulos ---------- */
-  const art = [];      // lo que se puede tocar: { mesh, stop, url? } (url: teselas del collage)
+  /* ---------- cuadros, cartelas y rótulos ---------- */
   const prints = [];   // materiales de las imágenes, con su brillo actual
   const redraw = [];   // texturas que se vuelven a imprimir cuando llegan las fuentes
   const cans = [];     // proyectores del carril: [posición, pared]
@@ -175,16 +209,12 @@ export async function createGaleria(ctx, walls) {
       m.position.copy(at(side, 0, SIGN_Y, .003)); m.rotation.y = WALL[side].ry; scene.add(m);
     }
     if (side === 'back') {
-      // collage fijo: los primeros apuntes en un solo marco; cada uno lleva a su web
-      const cw = TW * 2 + TG, chh = TH * 2 + TG, ow = cw + MAT * 2 + RAIL * 2, oh = chh + MAT * 2 + RAIL * 2;
+      // un solo cuadro con la maqueta de una web de apuntes
+      const ow = AW + MAT * 2 + RAIL * 2, oh = AH + MAT * 2 + RAIL * 2;
       const g = frame(side, 0, ow, oh);
-      const s = { type: 'collage', wall: wi, side, t: 0, fw: ow + .04, oh: oh + .06, prints: [] };
-      COLLAGE.tiles.forEach((tile, i) => {
-        const map = imgs.tiles[i] || tex(960, 720, (c, w, h) => drawMissing(c, w, h, tile, wall.col));
-        const { mesh, p } = print(side, (i % 2 ? 1 : -1) * (TW + TG) / 2, (i < 2 ? 1 : -1) * (TH + TG) / 2, TW, TH, map);
-        s.prints.push(p); art.push({ mesh, url: tile.url, stop: s });
-      });
-      label(g, ow, oh, .5, .17, 1200, 408, (c, w, h) => drawCollageLabel(c, w, h, wall));
+      const s = { type: 'apuntes', wall: wi, side, t: 0, fw: ow + .04, oh: oh + .06 };
+      const { p } = print(side, 0, 0, AW, AH, tex(1600, 1200, (c, w, h) => drawMockup(c, w, h, wall.col))); s.prints = [p];
+      label(g, ow, oh, .42, .12, 1100, 300, (c, w, h) => drawApuntesLabel(c, w, h, wall));
       stops.push(s);
       return;
     }
@@ -195,9 +225,8 @@ export async function createGaleria(ctx, walls) {
       const g = frame(side, ts[i], OW, OH);
       const map = imgs.covers[wi][i] || tex(960, 720, (c, w, h) => drawMissing(c, w, h, it, wall.col));
       const s = { type: 'item', wall: wi, item: i, side, t: ts[i], fw: OW + .08, oh: OH };
-      const { mesh, p } = print(side, ts[i], 0, IW, IH, map); s.prints = [p];
+      const { p } = print(side, ts[i], 0, IW, IH, map); s.prints = [p];
       if (wallStop) wallStop.prints.push(p);
-      art.push({ mesh, stop: s });
       label(g, OW, OH, .32, .1, 768, 240, (c, w, h) => drawLabel(c, w, h, it, i + 1, n));
       stops.push(s);
     });
@@ -259,7 +288,7 @@ export async function createGaleria(ctx, walls) {
   }
   function facing(s, out) {
     const bot = FY - s.oh / 2 - .2, top = FY + s.oh / 2 + .03;
-    if (s.type === 'collage' || fit(s, bot, top, out)) fit(s, bot, SIGN.t, out);
+    if (s.type === 'apuntes' || fit(s, bot, top, out)) fit(s, bot, SIGN.t, out);
     return out;
   }
   function shotFor(i, out) {
@@ -287,24 +316,9 @@ export async function createGaleria(ctx, walls) {
   const firstOf = wi => stops.findIndex(s => s.wall === wi);
 
   /* ---------- entrada ---------- */
-  let wheelAcc = 0, lockUntil = 0, lastWheel = 0, lastAbs = 0, consumed = false, down = null, hovWall = -1;
+  // en la escena solo se desliza (rueda, gesto o teclado): los cuadros y las paredes no se pueden tocar
+  let wheelAcc = 0, lockUntil = 0, lastWheel = 0, lastAbs = 0, consumed = false, down = null;
   function step(dir) { const n = clamp(cur + dir, 0, stops.length - 1); if (n !== cur) { go(n); lockUntil = performance.now() + 650; } }
-  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-  function hitAt(e) {
-    const r = renderer.domElement.getBoundingClientRect();
-    ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, camera);
-    const h = ray.intersectObjects([...art.map(a => a.mesh), ...Object.values(wallMesh)], false)[0]; if (!h) return null;
-    const a = art.find(x => x.mesh === h.object); if (a) return { ...a, wall: a.stop.wall };
-    const side = Object.keys(wallMesh).find(s => wallMesh[s] === h.object);
-    return side === 'back' || h.point.z < D ? { wall: walls.findIndex(w => w.side === side) } : null;
-  }
-  // a qué parada lleva tocar algo: -2 abre la tesela del collage, -1 nada
-  function target(h) {
-    if (!h) return -1;
-    if (h.url && stops[cur] === h.stop) return -2;
-    if (h.stop) return stops.indexOf(h.stop);
-    return cur === 0 || stops[cur].wall !== h.wall ? firstOf(h.wall) : -1;
-  }
 
   const spotAt = V(0, FY, 0), spotFrom = V(0, CH - .1, 1.1); let moving = 3;
   const api = {
@@ -325,12 +339,12 @@ export async function createGaleria(ctx, walls) {
         pose.p.lerpVectors(from.p, to.p, e); pose.l.lerpVectors(from.l, to.l, e); pose.fov = from.fov + (to.fov - from.fov) * e;
       }
       camera.position.copy(pose.p); camera.fov = pose.fov; camera.updateProjectionMatrix(); camera.lookAt(pose.l);
-      const s = stops[cur], focusWall = s.type === 'entry' ? hovWall : s.wall;
+      const s = stops[cur], focusWall = s.type === 'entry' ? -1 : s.wall;
       // imágenes a su color real las que se miran y algo atenuadas las demás (nunca por encima de 1: no se queman)
       const lit = new Set(s.prints || []);
       prints.forEach(p => { p.k = damp(p.k, s.type === 'entry' || lit.has(p) ? 1 : .72, 4, dt); p.mat.color.setScalar(p.k); });
       wash.forEach((l, i) => { l.intensity = damp(l.intensity, focusWall < 0 ? 2.2 : i === focusWall ? 2.8 : 1.1, 3, dt); });
-      const on = s.type === 'item' || s.type === 'collage';
+      const on = s.type === 'item' || s.type === 'apuntes';
       if (on) { spotAt.copy(at(s.side, s.t, FY)); spotFrom.copy(at(s.side, s.t, CH - .1, 1.1)); }
       const before = spot.position.clone(), a = 1 - Math.exp(-3.5 * dt);
       spot.position.lerp(spotFrom, a); spot.target.position.lerp(spotAt, a); spot.target.updateMatrixWorld();
@@ -349,25 +363,13 @@ export async function createGaleria(ctx, walls) {
     },
     pointer(type, e) {
       if (type === 'down') { down = { x: e.clientX, y: e.clientY }; return; }
-      if (type === 'move') {
-        if (!down && e.pointerType === 'mouse' && e.target === renderer.domElement) {
-          const h = k >= 1 ? hitAt(e) : null, t = target(h);
-          hovWall = cur === 0 && h ? h.wall : -1;
-          renderer.domElement.style.cursor = t === -2 || (t >= 0 && t !== cur) ? 'pointer' : '';
-        }
-        return;
-      }
       if (type === 'up' && down) {
         const dx = e.clientX - down.x, dy = e.clientY - down.y; down = null;
-        if (Math.max(Math.abs(dx), Math.abs(dy)) > 45) { step((Math.abs(dx) > Math.abs(dy) ? dx : dy) < 0 ? 1 : -1); return; }
-        if (Math.hypot(dx, dy) < 8 && k >= 1) {
-          const h = hitAt(e), t = target(h);
-          if (t === -2) window.open(h.url, '_blank', 'noopener'); else if (t >= 0 && t !== cur) go(t);
-        }
+        if (Math.max(Math.abs(dx), Math.abs(dy)) > 45) step((Math.abs(dx) > Math.abs(dy) ? dx : dy) < 0 ? 1 : -1);
       }
     },
     enter() { go(0, true); spot.position.copy(spotFrom); spot.target.position.copy(spotAt); spot.intensity = 0; },
-    leave() { renderer.domElement.style.cursor = ''; hovWall = -1; },
+    leave() { down = null; },
     lowQuality() { spot.shadow.mapSize.set(1024, 1024); if (spot.shadow.map) { spot.shadow.map.dispose(); spot.shadow.map = null; } },
   };
   return api;

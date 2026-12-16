@@ -170,11 +170,6 @@ body[data-page="sobre-mi"] #gl, body[data-page="proyectos"] #gl { touch-action: 
 .pj-card p { margin: 0 0 18px; font-size: 14.5px; line-height: 1.55; color: rgba(237, 230, 216, .8); }
 .pj-card .where { margin: 14px 0 0; font-size: 12px; color: rgba(237, 230, 216, .45); }
 .pj-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.pj-list { list-style: none; margin: -6px 0 18px; padding: 0; max-height: 30vh; overflow-y: auto; }
-.pj-list a { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid rgba(237, 230, 216, .1); color: #EDE6D8; text-decoration: none; font-size: 14px; }
-.pj-list a span { color: rgba(237, 230, 216, .45); }
-.pj-list a:hover, .pj-list a:focus-visible { color: #fff; outline: none; }
-.pj-list a:hover span, .pj-list a:focus-visible span { color: #EDE6D8; }
 .pj-sub { bottom: 76px; padding: 4px; }
 .pj-sub button { padding: 8px 13px; font-size: 10.5px; }
 body[data-page="proyectos"] .secs-hint { left: calc((100vw - min(400px, 36vw) - 56px) / 2); }
@@ -196,8 +191,6 @@ body.pj-has-sub[data-page="proyectos"] .secs-hint { bottom: 132px; }
   .pj-card p { font-size: 13.5px; margin-bottom: 12px; }
   .pj-card .where { display: none; }
   .pj-card .pill { padding: 10px 14px; font-size: 10.5px; letter-spacing: .14em; }
-  .pj-list { max-height: 16vh; margin-bottom: 12px; }
-  .pj-list a { font-size: 13px; padding: 7px 0; }
   .pj-sub { bottom: calc(56px + env(safe-area-inset-bottom)); }
   body[data-page="proyectos"] .secs-hint { display: none; }
 }
