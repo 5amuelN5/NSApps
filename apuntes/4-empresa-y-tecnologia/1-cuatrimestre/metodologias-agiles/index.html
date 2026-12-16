@@ -10,17 +10,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
- --bg:#f2f3fa;--bg2:#e9ebf6;--surface:#fff;--surface2:#f7f8fc;--fg:#12142a;--muted:#5d6180;--faint:#8e92ad;--line:#dcdff0;--line2:#eceef8;
- --accent:#6e56cf;--accent2:#0b8bd9;--ok:#14915a;--ok-soft:#dcf4e7;--bad:#d4372c;--bad-soft:#fde4e1;--warn:#c46f00;--warn-soft:#fff1d9;
- --h1:#0a0c22;--h2:#141a46;--hfg:#eef0ff;--hmuted:#a8afd8;--g1:#9d8bff;--g2:#45d7f0;--g3:#ff7ac2;
- --shadow:0 1px 2px rgba(18,20,42,.06),0 8px 24px -10px rgba(18,20,42,.16);
- --shadow-lg:0 2px 6px rgba(18,20,42,.06),0 28px 60px -24px rgba(18,20,42,.32);
+ --bg:#f8f4ee;--bg2:#f1eadf;--surface:#fff;--surface2:#fcf9f4;--fg:#1f1813;--muted:#6b5e54;--faint:#a3968a;--line:#e9dfd2;--line2:#f2ebe1;
+ --accent:#d9531e;--accent2:#e08a00;--ok:#14915a;--ok-soft:#dcf4e7;--bad:#d4372c;--bad-soft:#fde4e1;--warn:#b8740a;--warn-soft:#fff1d9;
+ --h1:#1a0f0a;--h2:#41200f;--hfg:#fff4ea;--hmuted:#d8bda8;--g1:#ffc247;--g2:#ff6a3d;--g3:#ff4f81;
+ --shadow:0 1px 2px rgba(31,24,19,.06),0 8px 24px -10px rgba(31,24,19,.16);
+ --shadow-lg:0 2px 6px rgba(31,24,19,.06),0 28px 60px -24px rgba(31,24,19,.32);
  --r:18px;--r-sm:12px;--nav-h:64px;
  --fd:"Bricolage Grotesque",system-ui,sans-serif;--fb:"Inter",system-ui,-apple-system,sans-serif;--fm:"IBM Plex Mono",ui-monospace,Menlo,monospace;
  color-scheme:light}
 :root[data-theme=dark]{
- --bg:#090a17;--bg2:#0d0f20;--surface:#12142a;--surface2:#171a33;--fg:#e8e9f7;--muted:#9a9ec0;--faint:#6d7196;--line:#262a4a;--line2:#1d2040;
- --accent:#a593ff;--accent2:#4fc3f7;--ok:#4fd197;--ok-soft:#10291d;--bad:#ff8a7e;--bad-soft:#2f1717;--warn:#ffc35c;--warn-soft:#2c2210;
+ --bg:#120c08;--bg2:#18110c;--surface:#1f1712;--surface2:#271d16;--fg:#f3ebe3;--muted:#b6a799;--faint:#807366;--line:#3b2e24;--line2:#2c221a;
+ --accent:#ff8a4c;--accent2:#ffb547;--ok:#4fd197;--ok-soft:#10291d;--bad:#ff8a7e;--bad-soft:#2f1717;--warn:#ffc35c;--warn-soft:#2c2210;
  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -10px rgba(0,0,0,.6);--shadow-lg:0 2px 6px rgba(0,0,0,.35),0 28px 60px -24px rgba(0,0,0,.8);
  color-scheme:dark}
 *{box-sizing:border-box}
@@ -41,7 +41,7 @@ a{color:var(--accent2)}
 /* nav */
 .topnav{position:sticky;top:0;z-index:60;height:var(--nav-h);display:flex;align-items:center;gap:1rem;padding:0 clamp(12px,3vw,28px);background:color-mix(in srgb,var(--bg) 74%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
 .brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--fg);flex-shrink:0}
-.brand .logo{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,#1b1f55,#3a2a8f);box-shadow:inset 0 0 0 1px rgba(157,139,255,.45),0 6px 16px -6px rgba(110,86,207,.7)}
+.brand .logo{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,#4a2414,#a8401a);box-shadow:inset 0 0 0 1px rgba(255,194,71,.45),0 6px 16px -6px rgba(217,83,30,.7)}
 .brand b{font-family:var(--fd);font-weight:800;letter-spacing:-.02em;font-size:1.02rem;line-height:1}
 .brand small{display:block;font-family:var(--fm);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .tabs{display:flex;gap:.2rem;padding:.25rem;border-radius:14px;background:color-mix(in srgb,var(--surface) 60%,transparent);border:1px solid var(--line);margin:0 auto;overflow-x:auto;scrollbar-width:none}
@@ -98,11 +98,11 @@ a{color:var(--accent2)}
 @media (max-width:600px){.g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}}
 
 /* HERO */
-.hero{position:relative;overflow:hidden;color:var(--hfg);border-radius:0 0 36px 36px;margin-bottom:1rem;background:radial-gradient(70% 90% at 88% 0%,rgba(69,215,240,.2),transparent 60%),radial-gradient(60% 80% at 5% 100%,rgba(157,139,255,.28),transparent 60%),radial-gradient(40% 50% at 50% 50%,rgba(255,122,194,.08),transparent 70%),linear-gradient(160deg,var(--h1),var(--h2))}
+.hero{position:relative;overflow:hidden;color:var(--hfg);border-radius:0 0 36px 36px;margin-bottom:1rem;background:radial-gradient(70% 90% at 88% 0%,rgba(255,106,61,.2),transparent 60%),radial-gradient(60% 80% at 5% 100%,rgba(255,194,71,.28),transparent 60%),radial-gradient(40% 50% at 50% 50%,rgba(255,79,129,.08),transparent 70%),linear-gradient(160deg,var(--h1),var(--h2))}
 .hero::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1px);background-size:22px 22px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 92%);mask-image:linear-gradient(180deg,#000,transparent 92%)}
 .hero-in{position:relative;max-width:1200px;margin:0 auto;padding:3.2rem clamp(14px,3vw,28px) 3.4rem;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:2rem;align-items:center}
 @media (max-width:880px){.hero-in{grid-template-columns:minmax(0,1fr);padding-top:2rem}.orbitwrap{max-width:320px;margin:0 auto;order:-1}}
-.hero .eyebrow{color:var(--g2);border-color:rgba(69,215,240,.32);background:rgba(69,215,240,.08)}
+.hero .eyebrow{color:var(--g2);border-color:rgba(255,106,61,.32);background:rgba(255,106,61,.08)}
 .hero h1{font-family:var(--fd);font-weight:800;font-size:clamp(2.4rem,6.2vw,4.3rem);line-height:.95;letter-spacing:-.045em;margin:1.1rem 0 1rem;text-wrap:balance}
 .hero h1 .shine{background-image:linear-gradient(100deg,var(--g1),var(--g2) 40%,var(--g3) 70%,var(--g1))}
 .hero .lead{color:var(--hmuted);font-size:1.07rem;max-width:50ch;margin:0}
@@ -111,7 +111,7 @@ a{color:var(--accent2)}
 .hstats b{display:block;font-family:var(--fd);font-size:2rem;font-weight:800;letter-spacing:-.03em;color:var(--hfg);text-transform:none;font-variant-numeric:tabular-nums;line-height:1.05}
 .hcta{display:flex;gap:.7rem;margin-top:1.8rem;flex-wrap:wrap}
 .hero .btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:var(--hfg)}
-.hero .btn.pri{background:linear-gradient(100deg,var(--g1),var(--g2));color:#0a0c22;border:0}
+.hero .btn.pri{background:linear-gradient(100deg,var(--g1),var(--g2));color:#1a0f0a;border:0}
 .orbitwrap{position:relative;width:100%;aspect-ratio:1}
 .orbitwrap svg{width:100%;height:100%;overflow:visible}
 .orb-ring{fill:none;stroke:rgba(255,255,255,.1)}
@@ -191,7 +191,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .toc a .ck{color:transparent;flex-shrink:0;width:18px;height:18px;border-radius:6px;border:1.5px solid var(--line);display:grid;place-items:center;font-size:.65rem;margin-top:1px}
 .toc a.read .ck{background:var(--ok);border-color:var(--ok);color:#fff}
 @media (max-width:960px){.toc{display:none}}
-.thead{position:relative;overflow:hidden;border-radius:24px;padding:2rem 2rem 1.8rem;color:#fff;background:radial-gradient(80% 120% at 100% 0%,color-mix(in srgb,var(--c) 70%,#fff 0%),transparent 60%),linear-gradient(135deg,color-mix(in srgb,var(--c) 85%,#000 15%),color-mix(in srgb,var(--c) 45%,#0a0c22))}
+.thead{position:relative;overflow:hidden;border-radius:24px;padding:2rem 2rem 1.8rem;color:#fff;background:radial-gradient(80% 120% at 100% 0%,color-mix(in srgb,var(--c) 70%,#fff 0%),transparent 60%),linear-gradient(135deg,color-mix(in srgb,var(--c) 85%,#000 15%),color-mix(in srgb,var(--c) 45%,#1a0f0a))}
 .thead::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.12) 1px,transparent 1px);background-size:20px 20px;-webkit-mask-image:linear-gradient(120deg,transparent 30%,#000);mask-image:linear-gradient(120deg,transparent 30%,#000)}
 .thead .big{position:absolute;right:1.2rem;top:50%;transform:translateY(-50%);font-size:7.5rem;opacity:.22;filter:saturate(0) brightness(2);pointer-events:none}
 .thead .tg{font-family:var(--fm);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
@@ -245,7 +245,7 @@ mark{background:color-mix(in srgb,#ffd84d 70%,transparent);color:inherit;border-
 .slide img{width:100%;height:auto;background:#fff}
 .slide figcaption{padding:.7rem .9rem;font-size:.86rem;color:var(--muted);display:flex;gap:.6rem;align-items:flex-start;border-top:1px solid var(--line2)}
 .slide figcaption .tag{flex-shrink:0;margin-top:2px}
-.slide .zoom{position:absolute;top:.6rem;right:.6rem;width:34px;height:34px;border-radius:10px;border:0;background:rgba(10,12,34,.7);color:#fff;display:grid;place-items:center;font-size:1rem;opacity:0;transition:opacity .2s;pointer-events:none}
+.slide .zoom{position:absolute;top:.6rem;right:.6rem;width:34px;height:34px;border-radius:10px;border:0;background:rgba(26,15,10,.7);color:#fff;display:grid;place-items:center;font-size:1rem;opacity:0;transition:opacity .2s;pointer-events:none}
 .slide:hover .zoom{opacity:1}
 .ejemplo{margin:1.1rem 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--c,var(--accent)) 30%,var(--line));overflow:hidden;background:var(--surface)}
 .ejemplo .eh{display:flex;align-items:center;gap:.55rem;padding:.65rem 1rem;background:color-mix(in srgb,var(--c,var(--accent)) 10%,var(--surface2));font-family:var(--fd);font-weight:700;font-size:.98rem}
@@ -459,7 +459,7 @@ details.dev[open]{padding-bottom:1rem}
 .gcard div{font-size:.86rem;color:var(--muted)}
 .gcard .tag{margin-top:.5rem}
 /* overlays */
-.scrim{position:fixed;inset:0;z-index:90;background:rgba(8,9,24,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:fade .2s}
+.scrim{position:fixed;inset:0;z-index:90;background:rgba(20,12,8,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:fade .2s}
 @keyframes fade{from{opacity:0}}
 .drawer{position:fixed;top:0;right:0;bottom:0;z-index:95;width:min(560px,100vw);background:var(--bg);border-left:1px solid var(--line);box-shadow:var(--shadow-lg);display:flex;flex-direction:column;animation:slidein .3s cubic-bezier(.2,.8,.2,1)}
 @keyframes slidein{from{transform:translateX(40px);opacity:0}}
@@ -471,9 +471,9 @@ details.dev[open]{padding-bottom:1rem}
 .modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:1rem}
 .modal .mbox{width:min(460px,100%);padding:1.4rem;border-radius:20px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-lg);animation:pop .25s;position:relative}
 .modal h3{margin:0 0 .5rem;font-family:var(--fd)}
-.lb{position:fixed;inset:0;z-index:110;background:rgba(5,6,18,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1rem;gap:.8rem;animation:fade .2s}
+.lb{position:fixed;inset:0;z-index:110;background:rgba(14,9,6,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1rem;gap:.8rem;animation:fade .2s}
 .lb img{max-width:min(1200px,96vw);max-height:82vh;border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,.6);background:#fff}
-.lb p{color:#d8dbf5;margin:0;max-width:900px;text-align:center;font-size:.92rem}
+.lb p{color:#f0dccb;margin:0;max-width:900px;text-align:center;font-size:.92rem}
 .lb .xbtn{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.2)}
 .pal{position:fixed;inset:0;z-index:105;display:flex;justify-content:center;align-items:flex-start;padding:12vh 1rem 1rem}
 .pal .pbox{width:min(620px,100%);border-radius:18px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-lg);overflow:hidden;animation:pop .2s}
@@ -490,7 +490,7 @@ details.dev[open]{padding-bottom:1rem}
 :root{--side-w:min(560px,45vw)}
 main{transition:padding-right .35s cubic-bezier(.2,.8,.2,1)}
 body.split main{padding-right:var(--side-w)}
-.helpside{position:fixed;top:var(--nav-h);right:0;bottom:0;width:var(--side-w);z-index:40;background:var(--bg);border-left:1px solid var(--line);box-shadow:-24px 0 60px -34px rgba(18,20,42,.45);display:flex;flex-direction:column;animation:slidein .35s cubic-bezier(.2,.8,.2,1)}
+.helpside{position:fixed;top:var(--nav-h);right:0;bottom:0;width:var(--side-w);z-index:40;background:var(--bg);border-left:1px solid var(--line);box-shadow:-24px 0 60px -34px rgba(31,24,19,.45);display:flex;flex-direction:column;animation:slidein .35s cubic-bezier(.2,.8,.2,1)}
 .helpside .dh{position:relative;padding:1rem 1.2rem;border-bottom:1px solid var(--line);background:linear-gradient(135deg,color-mix(in srgb,var(--c) 14%,var(--surface)),var(--surface))}
 .helpside .dh h3{margin:.35rem 2.6rem 0 0;font-family:var(--fd);font-size:1.2rem;letter-spacing:-.02em}
 .helpside .db2{flex:1;overflow:auto;padding:1rem 1.2rem}
@@ -507,7 +507,7 @@ body.split main{padding-right:var(--side-w)}
 <body>
 <div id="amb"></div>
 <header class="topnav">
- <a class="brand" href="#/inicio"><span class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c9beff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/><path d="M9 12l2 2 4-4"/></svg></span><span><b>Ágiles</b><small>G223 · CUNEF</small></span></a>
+ <a class="brand" href="#/inicio"><span class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffd59a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/><path d="M9 12l2 2 4-4"/></svg></span><span><b>Ágiles</b><small>G223 · CUNEF</small></span></a>
  <nav class="tabs" id="tabs">
   <a href="#/inicio" data-v="inicio"><span>🏠</span><span class="lbl">Inicio</span></a>
   <a href="#/temario" data-v="temario"><span>📚</span><span class="lbl">Temario</span></a>
@@ -535,7 +535,7 @@ body.split main{padding-right:var(--side-w)}
 <script>
 const DATA={};
 DATA.T1={
- meta:{ico:'🧭', c:'#6e56cf', sub:'Qué es un proyecto, historia de la agilidad, VUCA, cascada vs ágil, Manifiesto y 5 pilares',
+ meta:{ico:'🧭', c:'#0f8f80', sub:'Qué es un proyecto, historia de la agilidad, VUCA, cascada vs ágil, Manifiesto y 5 pilares',
        cae:[
         'Los 4 valores del Manifiesto Ágil (2001) y qué se prioriza «sobre» qué',
         'Los 12 principios: entregas de 2 semanas a 2 meses, software funcionando como medida de progreso, simplicidad, equipos auto-organizados',
@@ -1079,7 +1079,7 @@ DATA.T1={
 };
 
 DATA.T2={
- meta:{ico:'📋', c:'#0b8bd9', sub:'Kanban: método Lean para visualizar el trabajo, limitar el WIP y mejorar el flujo',
+ meta:{ico:'📋', c:'#d99a00', sub:'Kanban: método Lean para visualizar el trabajo, limitar el WIP y mejorar el flujo',
        cae:[
         'Qué significa Kanban («tarjeta señal»: Kan = letrero/tarjeta, Ban = tablero/señal) y sus orígenes: Toyota (Taiichi Ōno), David J. Anderson y W. Edwards Deming',
         'Qué representa cada columna del tablero, en especial el Backlog / To Do (tareas pendientes aún no iniciadas)',
@@ -1483,7 +1483,7 @@ DATA.T2={
 };
 
 DATA.T3={
- meta:{ico:'🏉', c:'#d6409f', sub:'Scrum: empirismo, valores, roles, artefactos, eventos, historias y estimación',
+ meta:{ico:'🏉', c:'#e0541f', sub:'Scrum: empirismo, valores, roles, artefactos, eventos, historias y estimación',
        cae:['Roles y responsabilidades: quién prioriza (PO), quién facilita y elimina impedimentos (SM), quién estima y decide el «cómo» (Developers); el SM NUNCA asigna tareas',
             'Los 5 eventos con sus timeboxes (Sprint ≤ 1 mes, Daily 15 min, Planning 2 h/semana, Review 1 h/semana, Retro máx. 3 h en Sprint de un mes) y qué pasa si se agota el tiempo',
             'Sprint Planning: las 3 preguntas (por qué, qué, cómo) y su output: Sprint Backlog = Sprint Goal + ítems seleccionados + plan de tareas',
@@ -2238,7 +2238,7 @@ DATA.T3={
 };
 
 DATA.T4={
- meta:{ico:'🧗', c:'#f76b15', sub:'Management 3.0, estilos de liderazgo, modelos organizativos y escalado ágil (SAFe y otros)',
+ meta:{ico:'🧗', c:'#2f7dd1', sub:'Management 3.0, estilos de liderazgo, modelos organizativos y escalado ágil (SAFe y otros)',
        cae:['Management 1.0, 2.0 y 3.0: «gestionas el sistema, no a las personas»',
             'Diferencia entre liderar, dirigir y gestionar (gestionar y liderar son funciones, no tipos de persona)',
             'Estilos de Kurt Lewin (1939): autocrático, democrático y laissez-faire, con ventajas e inconvenientes; y que NO es una taxonomía cerrada (situacional, servant, transaccional, transformacional)',
@@ -2743,7 +2743,7 @@ $('#themebtn').onclick=()=>setTheme(root.dataset.theme==='dark'?'light':'dark');
 
 /* ---------- toast y confeti ---------- */
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
-function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('#confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const cols=['#9d8bff','#45d7f0','#ff7ac2','#ffd84d','#4fd197','#6e56cf'];const Pp=Array.from({length:150},()=>({x:innerWidth/2+(Math.random()-.5)*200,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*13-4,s:Math.random()*7+4,c:cols[Math.random()*cols.length|0],r:Math.random()*6,vr:(Math.random()-.5)*.3}));let f=0;(function loop(){x.clearRect(0,0,c.width,c.height);Pp.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});if(++f<170)requestAnimationFrame(loop);else x.clearRect(0,0,c.width,c.height)})()}
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('#confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const cols=['#ffc247','#ff6a3d','#ff4f81','#ffd84d','#4fd197','#0f8f80'];const Pp=Array.from({length:150},()=>({x:innerWidth/2+(Math.random()-.5)*200,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*13-4,s:Math.random()*7+4,c:cols[Math.random()*cols.length|0],r:Math.random()*6,vr:(Math.random()-.5)*.3}));let f=0;(function loop(){x.clearRect(0,0,c.width,c.height);Pp.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});if(++f<170)requestAnimationFrame(loop);else x.clearRect(0,0,c.width,c.height)})()}
 
 /* ---------- capas (drawer, modal, lightbox, paleta) ---------- */
 const layers=[];
@@ -2872,13 +2872,13 @@ function renderHome(){
  <p class="lead">Los 4 temas con diapositivas de clase, ejemplos, ideas clave y simuladores; ${POOL.length} preguntas tipo test con ayuda del temario${nOf?`, ${nOf} de ellas sacadas de los ejemplos de examen del profesor,`:''} y simulacros cronometrados.</p>
  <div class="hcta"><a class="btn pri lg" href="#/temario/T3">🏉 Empezar por Scrum</a><a class="btn lg" href="#/simulacros">📝 Hacer un simulacro</a></div>
  <div class="hstats"><div><b>${POOL.length}</b>preguntas</div><div><b>${EXAMENES.length}</b>simulacros</div><div><b>${NSLIDES}</b>diapositivas</div><div><b>${SEC.length}</b>apartados</div></div>
- </div><div class="orbitwrap"><svg viewBox="0 0 400 400" role="img" aria-label="Los cuatro temas orbitando alrededor del ciclo ágil"><defs><linearGradient id="og" x1="0" x2="1"><stop offset="0" stop-color="#9d8bff"/><stop offset=".5" stop-color="#45d7f0"/><stop offset="1" stop-color="#ff7ac2"/></linearGradient><radialGradient id="cg"><stop offset="0" stop-color="#3a2a8f"/><stop offset="1" stop-color="#141a46"/></radialGradient></defs>
+ </div><div class="orbitwrap"><svg viewBox="0 0 400 400" role="img" aria-label="Los cuatro temas orbitando alrededor del ciclo ágil"><defs><linearGradient id="og" x1="0" x2="1"><stop offset="0" stop-color="#ffc247"/><stop offset=".5" stop-color="#ff6a3d"/><stop offset="1" stop-color="#ff4f81"/></linearGradient><radialGradient id="cg"><stop offset="0" stop-color="#a8401a"/><stop offset="1" stop-color="#41200f"/></radialGradient></defs>
  <circle class="orb-ring" cx="200" cy="200" r="150"/><circle class="orb-ring" cx="200" cy="200" r="98" stroke-dasharray="3 7"/><circle class="orb-flow" cx="200" cy="200" r="150"/>
- <g class="orb-core"><circle cx="200" cy="200" r="66" fill="url(#cg)" stroke="rgba(157,139,255,.5)"/><path d="M232 184a34 34 0 1 0 2 26" fill="none" stroke="#9d8bff" stroke-width="2.5" opacity=".55"/><path d="M236 172v14h-14" fill="none" stroke="#9d8bff" stroke-width="2.5" opacity=".55"/><text class="big" x="200" y="205" text-anchor="middle">AGILE</text><text x="200" y="224" text-anchor="middle">4 TEMAS</text></g>
+ <g class="orb-core"><circle cx="200" cy="200" r="66" fill="url(#cg)" stroke="rgba(157,139,255,.5)"/><path d="M232 184a34 34 0 1 0 2 26" fill="none" stroke="#ffc247" stroke-width="2.5" opacity=".55"/><path d="M236 172v14h-14" fill="none" stroke="#ffc247" stroke-width="2.5" opacity=".55"/><text class="big" x="200" y="205" text-anchor="middle">AGILE</text><text x="200" y="224" text-anchor="middle">4 TEMAS</text></g>
  <g class="orb-planets">${pts.map(p=>`<g class="planet" data-t="${p.t.id}" tabindex="0" role="link" aria-label="${p.t.n}: ${p.t.t}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><g class="counter"><circle class="bod" r="25" fill="${col(p.t.id)}" stroke="rgba(255,255,255,.55)" stroke-width="2"/><text text-anchor="middle" dy="7">${TMETA[p.t.id].ico}</text></g></g>`).join('')}</g></svg><div class="orb-label" id="orbl">Elige un tema: cada planeta abre el suyo</div></div></div></div>
  <div class="wrap">
  <div class="sechead"><h2>Cómo es el examen</h2><span>Lo que dicen los PDF del curso</span></div>
- <div class="card fmt"><b style="font-family:var(--fd);font-size:1.05rem">Cuestionario tipo test · 4 opciones por pregunta</b><div class="fbar">${TEMAS.map(t=>`<div style="flex:${W_EXAM[t.id]*100};background:linear-gradient(135deg,${col(t.id)},color-mix(in srgb,${col(t.id)} 60%,#0a0c22))"><b>${TMETA[t.id].ico} ${Math.round(W_EXAM[t.id]*100)} %</b><span>${t.t}</span></div>`).join('')}</div>
+ <div class="card fmt"><b style="font-family:var(--fd);font-size:1.05rem">Cuestionario tipo test · 4 opciones por pregunta</b><div class="fbar">${TEMAS.map(t=>`<div style="flex:${W_EXAM[t.id]*100};background:linear-gradient(135deg,${col(t.id)},color-mix(in srgb,${col(t.id)} 60%,#1a0f0a))"><b>${TMETA[t.id].ico} ${Math.round(W_EXAM[t.id]*100)} %</b><span>${t.t}</span></div>`).join('')}</div>
  <div class="row note"><span>Reparto que usan los tests «Como el examen» y los simulacros (Scrum pesa más porque es el tema más extenso).</span></div>
  <div class="fnotes"><div><b>📄 Estilo de las preguntas</b>Los temas 2 y 3 terminan con «Ejemplo preguntas cuestionario examen final»: definiciones, «¿qué representa…?», «¿cuál es el resultado de…?», «¿quién es responsable de…?».</div><div><b>⭐ Preguntas del profesor</b>${nOf?`Las ${nOf} preguntas de ejemplo están en el banco, marcadas con ⭐, y forman su propio simulacro.`:'Están integradas en el banco de preguntas.'}</div><div><b>❓ Lo que no consta</b>El número de preguntas y si los fallos restan no aparecen en los PDF: la calculadora y los tests te dejan elegir la penalización.</div></div></div>
  <div class="grid g2" style="margin-top:1rem">
@@ -2895,7 +2895,7 @@ function renderHome(){
  <div class="sechead"><h2>Tu progreso</h2><span>Lectura de apartados y acierto en test</span></div>
  <div class="grid">${TEMAS.map(t=>{const a=temaAcc(t.id),rp=readPc(t.id);return `<a class="prow" style="--c:${col(t.id)};text-decoration:none;color:inherit" href="#/temario/${t.id}">${ring(rp,col(t.id))}<div><h4>${TMETA[t.id].ico} ${t.n} · ${t.t} ${t.prio?'<span class="tag hot">El más extenso</span>':''}</h4><div class="pb"><i style="width:${a.pc??0}%"></i></div><small>${secsOf(t.id).filter(s=>read.has(s.id)).length}/${secsOf(t.id).length} apartados leídos · ${a.pc===null?'sin respuestas aún':a.pc+' % de acierto en '+a.seen+' preguntas'}</small></div><span class="btn sm">Abrir →</span></a>`}).join('')}</div>
  <div class="sechead"><h2>Explora</h2></div>
- <div class="grid g3">${[['#/temario','📚','Temario',`4 temas y ${SEC.length} apartados con diapositivas, ejemplos, ideas clave y trampas de examen.`,'#6e56cf'],['#/tests','🎯','Tests','Elige temas y apartados, con ayuda del temario en cada pregunta.','#d6409f'],['#/simulacros','📝','Simulacros',`${EXAMENES.length} simulacros fijos + examen aleatorio, con cronómetro.`,'#f76b15'],['#/lab','🧪','Laboratorio',`${Object.keys(WIDGETS).length+SCEN.length} simuladores: tablero Kanban, burndown, Planning Poker, timeboxes, clasificadores y flashcards.`,'#0090ff'],['#/glosario','🔤','Glosario',GLOS.length+' términos enlazados con el temario.','#3e63dd']].map(([h,i,t,p,c])=>`<a class="navcard" href="${h}" style="--c:${c}"><span class="nic">${i}</span><h3>${t}</h3><p>${p}</p><span class="go">Abrir →</span></a>`).join('')}</div>
+ <div class="grid g3">${[['#/temario','📚','Temario',`4 temas y ${SEC.length} apartados con diapositivas, ejemplos, ideas clave y trampas de examen.`,'#0f8f80'],['#/tests','🎯','Tests','Elige temas y apartados, con ayuda del temario en cada pregunta.','#d9531e'],['#/simulacros','📝','Simulacros',`${EXAMENES.length} simulacros fijos + examen aleatorio, con cronómetro.`,'#d99a00'],['#/lab','🧪','Laboratorio',`${Object.keys(WIDGETS).length+SCEN.length} simuladores: tablero Kanban, burndown, Planning Poker, timeboxes, clasificadores y flashcards.`,'#2f7dd1'],['#/glosario','🔤','Glosario',GLOS.length+' términos enlazados con el temario.','#b8336a']].map(([h,i,t,p,c])=>`<a class="navcard" href="${h}" style="--c:${c}"><span class="nic">${i}</span><h3>${t}</h3><p>${p}</p><span class="go">Abrir →</span></a>`).join('')}</div>
  </div><div class="foot">Gestión de proyectos con metodologías ágiles (G223) · Hecho a partir de los PDF de los temas 1 a 4 del curso.</div>`;
  drawCalc();drawCD();
  $$('.planet',v).forEach(p=>{const t=TM[p.dataset.t];p.onmouseenter=p.onfocus=()=>$('#orbl').textContent=`${TMETA[t.id].ico} ${t.n} · ${t.t}`;p.onclick=()=>location.hash='#/temario/'+t.id;p.onkeydown=e=>{if(e.key==='Enter')location.hash='#/temario/'+t.id}});
