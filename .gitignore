@@ -3,3 +3,4 @@ node_modules/
 src/apuntes/*/index.html
 src/apuntes/*/.capturas/
 src/apuntes/*/.prev/
+__pycache__/

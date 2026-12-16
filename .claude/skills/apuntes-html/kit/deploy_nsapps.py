@@ -11,7 +11,7 @@ Uso:  python3 deploy_nsapps.py RUTA_REPO [archivo_nuevo ...]
    Los archivos nuevos son rutas relativas al repositorio, p. ej.
    apuntes/4-empresa-y-tecnologia/1-cuatrimestre/x/index.html assets/catalog.js covers/x.jpg
 """
-import json, os, subprocess, sys, tempfile
+import json, os, re, subprocess, sys, tempfile, time
 
 if len(sys.argv) < 2:
     sys.exit(__doc__)
@@ -28,8 +28,16 @@ def api(path):
 acc = api('/accounts')['result'][0]['id']
 env.setdefault('CLOUDFLARE_ACCOUNT_ID', acc)
 
-print('→ wrangler deploy…', flush=True)
-p = subprocess.run(['npx', '-y', 'wrangler@4', 'deploy'], cwd=R, env=env, capture_output=True, text=True)
+for intento in range(4):  # Cloudflare limita la frecuencia (código 971): espera lo que pida y reintenta
+    print('→ wrangler deploy…', flush=True)
+    p = subprocess.run(['npx', '-y', 'wrangler@4', 'deploy'], cwd=R, env=env, capture_output=True, text=True)
+    out = p.stdout + p.stderr
+    if p.returncode == 0 or '971' not in out:
+        break
+    m = re.search(r'wait (\d+) second', out)
+    w = int(m.group(1)) + 5 if m else 90
+    print(f'  Cloudflare pide esperar {w} s…', flush=True)
+    time.sleep(w)
 if p.returncode == 0:
     json.dump([], open(bridge_f, 'w'))
     print(p.stdout[-800:])
@@ -98,7 +106,12 @@ cmd = ['curl', '-s', '-X', 'PUT', f"{API}/accounts/{acc}/workers/scripts/{w['nam
        '-F', f"metadata=@{tmp}/meta.json;type=application/json",
        '-F', f"index.js=@{tmp}/index.js;filename=index.js;type=application/javascript+module",
        '-F', f"worker.js=@{os.path.join(R, w['main'])};filename=worker.js;type=application/javascript+module"] + parts
-res = json.loads(subprocess.check_output(cmd))
+for intento in range(4):
+    res = json.loads(subprocess.check_output(cmd))
+    if res.get('success') or not any(e.get('code') == 971 for e in res.get('errors') or []):
+        break
+    print('  Cloudflare pide esperar 90 s…', flush=True)
+    time.sleep(90)
 if not res.get('success'):
     sys.exit('Cloudflare rechazó el puente: ' + json.dumps(res.get('errors')))
 json.dump(files, open(bridge_f, 'w'), indent=1)
