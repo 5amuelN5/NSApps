@@ -70,14 +70,20 @@ export async function create(ctx) {
     nav.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', (b.dataset.wall === undefined ? wi < 0 : +b.dataset.wall === wi) ? 'true' : 'false'));
     subNav(s);
     sub.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', +b.dataset.stop === i ? 'true' : 'false'));
-    card.innerHTML = cardHTML(s, walls); card.dataset.type = s.type;
-    if (s.type !== 'item' && s.type !== 'mona') card.style.left = card.style.top = '';
-    card.classList.remove('in'); void card.offsetWidth; card.classList.add('in');
+    // si la ficha se está desvaneciendo, su contenido se cambia cuando ya no se ve (así no salta ni parpadea)
+    clearTimeout(swapT);
+    if (card.classList.contains('moving')) swapT = setTimeout(() => fill(s), 190); else fill(s);
     label.textContent = s.type === 'entry' ? 'Elige una sala abajo o desliza'
       : i === stops.length - 1 ? 'Final de la visita · Esc para volver' : 'Desliza para seguir la visita';
     const cur = sub.querySelector('[aria-current="true"]'); if (cur && sub.scrollWidth > sub.clientWidth) cur.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  }
+  function fill(s) {
+    card.innerHTML = cardHTML(s, walls); card.dataset.type = s.type;
+    if (s.type !== 'item' && s.type !== 'mona') card.style.left = card.style.top = '';
+    if (!card.classList.contains('moving')) { card.classList.remove('in'); void card.offsetWidth; card.classList.add('in'); }
     insets();
   }
+  let swapT = 0;
   room.onSection = sync; sync(0);
   // la ficha se desvanece mientras la cámara viaja y reaparece (con su entrada suave) cuando se queda quieta
   room.onMove = m => { card.classList.toggle('moving', m); if (!m) { card.classList.remove('in'); void card.offsetWidth; card.classList.add('in'); } };
