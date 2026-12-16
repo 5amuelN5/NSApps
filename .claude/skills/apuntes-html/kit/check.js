@@ -7,7 +7,7 @@ const errs=[];p.on('pageerror',e=>errs.push('PAGEERR '+e.message));p.on('console
 await p.goto('file://'+html+'#/inicio');await p.waitForTimeout(900);await p.screenshot({path:out+'/inicio.png'});
 const temas=await p.evaluate(()=>TEMAS.map(t=>t.id));
 let empty=0;
-for(const h of [...temas.map(t=>'#/temario/'+t),'#/tests','#/simulacros','#/lab','#/glosario']){await p.evaluate(h=>location.hash=h,h);await p.waitForTimeout(450);
+for(const h of [...temas.map(t=>'#/temario/'+t),'#/tests','#/simulacros','#/casos','#/lab','#/glosario']){await p.evaluate(h=>location.hash=h,h);await p.waitForTimeout(450);
  empty+=await p.evaluate(()=>[...document.querySelectorAll('.wdg')].filter(w=>!w.innerHTML.trim()).length);
  if(h.startsWith('#/temario/'))await p.screenshot({path:out+'/'+h.split('/').pop()+'.png'})}
 await p.screenshot({path:out+'/lab.png'});

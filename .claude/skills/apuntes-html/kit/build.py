@@ -91,7 +91,12 @@ head = head.replace('/*@@WIDGET_CSS@@*/', r(wcss) if os.path.exists(wcss) else '
 eng = r(f'{KIT}/engine.js')
 wjs = os.path.join(C, 'widgets.js')
 eng = eng.replace('/*@@WIDGETS@@*/', r(wjs) if os.path.exists(wjs) else '')
-html = head + '<script>\nconst DATA={};\nconst PAL=' + json.dumps(PAL) + ';\n' + r(f'{C}/curso.js') + '\n'
+html = head + '<script>\nconst DATA={};\nconst CASOS=[];\nconst PAL=' + json.dumps(PAL) + ';\n' + r(f'{C}/curso.js') + '\n'
+cdir = os.path.join(C, 'casos')
+if os.path.isdir(cdir):  # casos prácticos: primero los oficiales (oficial*.js), luego el resto por orden alfabético
+    for f in sorted(os.listdir(cdir), key=lambda x: (not x.startswith('oficial'), x)):
+        if f.endswith('.js'):
+            html += r(os.path.join(cdir, f)) + '\n'
 for tid in info['temas']:
     html += r(f'{C}/data/{tid}.js') + '\n'
 html += 'const IMG=' + json.dumps(IMG) + ';\n' + r(f'{KIT}/assemble.js') + '</script>\n<script>\n' + eng + '</script>\n</body>\n</html>\n'

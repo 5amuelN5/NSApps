@@ -133,7 +133,7 @@ function ring(pc,c,size=52,label){const r=size/2-5,C=2*Math.PI*r;return `<svg cl
 const readPc=t=>{const ss=secsOf(t);return ss.filter(s=>read.has(s.id)).length/ss.length*100};
 
 /* =================== INICIO =================== */
-let calc=store.get(P+'calc',{n:30,ok:20,ko:6,pen:1/3});
+let calc=store.get(P+'calc',{n:30,ok:20,ko:6,pen:1/3});if(calc.cas===undefined)calc.cas=5;
 const START=TEMAS.find(t=>t.prio)||TEMAS[0];
 function renderHome(){
  const v=$('#v-inicio');const NT=TEMAS.length;const pts=TEMAS.map((t,i)=>{const a=-Math.PI/2+i*2*Math.PI/NT;return {t,x:200+150*Math.cos(a),y:200+150*Math.sin(a)}});
@@ -150,14 +150,14 @@ function renderHome(){
  <g class="orb-planets">${pts.map(p=>`<g class="planet" data-t="${p.t.id}" tabindex="0" role="link" aria-label="${p.t.n}: ${p.t.t}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><g class="counter"><circle class="bod" r="25" fill="${col(p.t.id)}" stroke="rgba(255,255,255,.55)" stroke-width="2"/><text text-anchor="middle" dy="7">${TMETA[p.t.id].ico}</text></g></g>`).join('')}</g></svg><div class="orb-label" id="orbl">Elige un tema: cada planeta abre el suyo</div></div></div></div>
  <div class="wrap">
  <div class="sechead"><h2>Cómo es el examen</h2><span>${COURSE.examen.fuente}</span></div>
- <div class="card fmt"><b style="font-family:var(--fd);font-size:1.05rem">${COURSE.examen.titulo}</b><div class="fbar">${TEMAS.map(t=>`<div style="flex:${W_EXAM[t.id]*100};background:linear-gradient(135deg,${col(t.id)},color-mix(in srgb,${col(t.id)} 60%,var(--h1)))"><b>${TMETA[t.id].ico} ${Math.round(W_EXAM[t.id]*100)} %</b><span>${t.t}</span></div>`).join('')}</div>
+ <div class="card fmt"><b style="font-family:var(--fd);font-size:1.05rem">${COURSE.examen.titulo}</b>${COURSE.examen.partes?`<div class="fbar">${COURSE.examen.partes.map(([l,p,h],i)=>`<a href="${h}" style="flex:${p};display:flex;flex-direction:column;justify-content:center;padding:0 .9rem;color:#fff;text-decoration:none;background:linear-gradient(135deg,${PAL.nav[i===0?1:3]},color-mix(in srgb,${PAL.nav[i===0?1:3]} 60%,var(--h1)))"><b>${p} %</b><span>${l}</span></a>`).join('')}</div><div class="note" style="margin-top:-.2rem">${COURSE.examen.temasLabel||'Reparto de las preguntas tipo test por temas:'}</div>`:''}<div class="fbar">${TEMAS.map(t=>`<div style="flex:${W_EXAM[t.id]*100};background:linear-gradient(135deg,${col(t.id)},color-mix(in srgb,${col(t.id)} 60%,var(--h1)))"><b>${TMETA[t.id].ico} ${Math.round(W_EXAM[t.id]*100)} %</b><span>${t.t}</span></div>`).join('')}</div>
  <div class="row note"><span>${COURSE.examen.reparto}</span></div>
  <div class="fnotes">${COURSE.examen.notas.map(([h,x])=>`<div><b>${h}</b>${typeof x==='function'?x(nOf):x}</div>`).join('')}</div></div>
  <div class="grid g2" style="margin-top:1rem">
   <div class="card calc"><div><b style="font-family:var(--fd);font-size:1.1rem">🧮 Calculadora de nota</b>
    <div class="rng"><label>Preguntas del test <b data-o="n"></b></label><input type="range" min="10" max="60" data-c="n"></div>
    <div class="rng"><label>Aciertos <b data-o="ok"></b></label><input type="range" min="0" max="60" data-c="ok"></div>
-   <div class="rng"><label>Fallos <b data-o="ko"></b></label><input type="range" min="0" max="60" data-c="ko"></div>
+   <div class="rng"><label>Fallos <b data-o="ko"></b></label><input type="range" min="0" max="60" data-c="ko"></div>${COURSE.examen&&COURSE.examen.partes?`<div class="rng"><label>Nota de los casos <b data-o="cas"></b></label><input type="range" min="0" max="10" step="0.5" data-c="cas"></div>`:''}
    <div class="field"><label>Penalización por fallo</label><div class="seg" id="cpen">${PENS.map(([p,l])=>`<button data-cp="${p}" aria-pressed="${Math.abs(calc.pen-p)<1e-6}">${l}</button>`).join('')}</div></div></div>
    <div class="gauge" id="gauge"></div></div>
   <div style="display:grid;gap:1rem;align-content:start">
@@ -167,15 +167,15 @@ function renderHome(){
  <div class="sechead"><h2>Tu progreso</h2><span>Lectura de apartados y acierto en test</span></div>
  <div class="grid">${TEMAS.map(t=>{const a=temaAcc(t.id),rp=readPc(t.id);return `<a class="prow" style="--c:${col(t.id)};text-decoration:none;color:inherit" href="#/temario/${t.id}">${ring(rp,col(t.id))}<div><h4>${TMETA[t.id].ico} ${t.n} · ${t.t} ${t.prio?'<span class="tag hot">El más extenso</span>':''}</h4><div class="pb"><i style="width:${a.pc??0}%"></i></div><small>${secsOf(t.id).filter(s=>read.has(s.id)).length}/${secsOf(t.id).length} apartados leídos · ${a.pc===null?'sin respuestas aún':a.pc+' % de acierto en '+a.seen+' preguntas'}</small></div><span class="btn sm">Abrir →</span></a>`}).join('')}</div>
  <div class="sechead"><h2>Explora</h2></div>
- <div class="grid g3">${[['#/temario','📚','Temario',`${TEMAS.length} temas y ${SEC.length} apartados con diapositivas, ejemplos, ideas clave y trampas de examen.`,PAL.nav[0]],['#/tests','🎯','Tests','Elige temas y apartados, con ayuda del temario en cada pregunta.',PAL.nav[1]],['#/simulacros','📝','Simulacros',`${EXAMENES.length} simulacros fijos + examen aleatorio, con cronómetro.`,PAL.nav[2]],['#/lab','🧪','Laboratorio',`${Object.keys(WIDGETS).length+SCEN.length} simuladores interactivos${COURSE.labCorto?': '+COURSE.labCorto:''}, clasificadores y flashcards.`,PAL.nav[3]],['#/glosario','🔤','Glosario',GLOS.length+' términos enlazados con el temario.',PAL.nav[4]]].map(([h,i,t,p,c])=>`<a class="navcard" href="${h}" style="--c:${c}"><span class="nic">${i}</span><h3>${t}</h3><p>${p}</p><span class="go">Abrir →</span></a>`).join('')}</div>
+ <div class="grid g3">${[['#/temario','📚','Temario',`${TEMAS.length} temas y ${SEC.length} apartados con diapositivas, ejemplos, ideas clave y trampas de examen.`,PAL.nav[0]],['#/tests','🎯','Tests','Elige temas y apartados, con ayuda del temario en cada pregunta.',PAL.nav[1]],['#/simulacros','📝','Simulacros',`${EXAMENES.length} simulacros fijos + examen aleatorio, con cronómetro.`,PAL.nav[2]],...(CASOS.length?[['#/casos','💼','Casos prácticos',`${CASOS.length} casos resueltos como los del examen, con examen de casos cronometrado y autocorrección.`,PAL.nav[3]]]:[]),['#/lab','🧪','Laboratorio',`${Object.keys(WIDGETS).length+SCEN.length} simuladores interactivos${COURSE.labCorto?': '+COURSE.labCorto:''}, clasificadores y flashcards.`,PAL.nav[3]],['#/glosario','🔤','Glosario',GLOS.length+' términos enlazados con el temario.',PAL.nav[4]]].map(([h,i,t,p,c])=>`<a class="navcard" href="${h}" style="--c:${c}"><span class="nic">${i}</span><h3>${t}</h3><p>${p}</p><span class="go">Abrir →</span></a>`).join('')}</div>
  </div><div class="foot">${COURSE.pie}</div>`;
  drawCalc();drawCD();
  $$('.planet',v).forEach(p=>{const t=TM[p.dataset.t];p.onmouseenter=p.onfocus=()=>$('#orbl').textContent=`${TMETA[t.id].ico} ${t.n} · ${t.t}`;p.onclick=()=>location.hash='#/temario/'+t.id;p.onkeydown=e=>{if(e.key==='Enter')location.hash='#/temario/'+t.id}});
  v.oninput=e=>{const k=e.target.dataset.c;if(!k)return;calc[k]=+e.target.value;drawCalc()};
  $('#cpen').onclick=e=>{const b=e.target.closest('[data-cp]');if(!b)return;calc.pen=+b.dataset.cp;$$('#cpen button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawCalc()};
 }
-function drawCalc(){const c=calc;c.ok=Math.min(c.ok,c.n);c.ko=Math.min(c.ko,c.n-c.ok);store.set(P+'calc',c);$$('[data-c]').forEach(i=>{if(i.dataset.c==='ok'||i.dataset.c==='ko')i.max=c.n;i.value=c[i.dataset.c]});$$('[data-o]').forEach(o=>o.textContent=fmt(c[o.dataset.o]));const net=Math.max(0,c.ok-c.ko*c.pen),nota=net/c.n*10;const needOk=Math.ceil(c.n/2+c.ko*c.pen);
- $('#gauge').innerHTML=`<div style="position:relative;width:150px;margin:0 auto">${ring(nota*10,nota>=5?'var(--ok)':'var(--bad)',150,'')}<div class="big" style="position:absolute;inset:0;display:grid;place-items:center;font-size:2.7rem;color:${nota>=5?'var(--ok)':'var(--bad)'}">${fmt(nota)}</div></div><div class="msg">${fmt(net)} aciertos netos de ${c.n} · ${c.n-c.ok-c.ko} en blanco</div><div class="msg">Con ${c.ko} fallos necesitas <b>${needOk>c.n-c.ko?'más preguntas de las que quedan':needOk+' aciertos'}</b> para el 5.</div>`}
+function drawCalc(){const c=calc;c.ok=Math.min(c.ok,c.n);c.ko=Math.min(c.ko,c.n-c.ok);store.set(P+'calc',c);$$('[data-c]').forEach(i=>{if(i.dataset.c==='ok'||i.dataset.c==='ko')i.max=c.n;i.value=c[i.dataset.c]});$$('[data-o]').forEach(o=>o.textContent=fmt(c[o.dataset.o]));const net=Math.max(0,c.ok-c.ko*c.pen),notaT=net/c.n*10;const PT=COURSE.examen&&COURSE.examen.partes;const nota=PT?notaT*PT[0][1]/100+(c.cas??5)*PT[1][1]/100:notaT;const needOk=Math.ceil(c.n/2+c.ko*c.pen);
+ $('#gauge').innerHTML=`<div style="position:relative;width:150px;margin:0 auto">${ring(nota*10,nota>=5?'var(--ok)':'var(--bad)',150,'')}<div class="big" style="position:absolute;inset:0;display:grid;place-items:center;font-size:2.7rem;color:${nota>=5?'var(--ok)':'var(--bad)'}">${fmt(nota)}</div></div>${PT?`<div class="msg">Test <b>${fmt(notaT)}</b> × ${PT[0][1]} % + casos <b>${fmt(c.cas??5)}</b> × ${PT[1][1]} % = nota final</div><div class="msg">${fmt(net)} aciertos netos de ${c.n} en el test · ${c.n-c.ok-c.ko} en blanco</div>`:`<div class="msg">${fmt(net)} aciertos netos de ${c.n} · ${c.n-c.ok-c.ko} en blanco</div><div class="msg">Con ${c.ko} fallos necesitas <b>${needOk>c.n-c.ko?'más preguntas de las que quedan':needOk+' aciertos'}</b> para el 5.</div>`}`}
 function drawCD(){const d=store.get(P+'date','');const el=$('#cd');let txt='<span class="note">Elige la fecha del examen para ver la cuenta atrás.</span>';if(d){const days=Math.ceil((new Date(d+'T09:00')-new Date())/864e5);txt=days>0?`<span class="num">${days}</span><span><b>día${days===1?'':'s'}</b> para el examen<br><span class="note">${new Date(d+'T12:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})}</span></span>`:days===0?'<span class="num">¡Hoy!</span><span>Mucha suerte 🍀</span>':'<span class="note">La fecha ya ha pasado.</span>'}el.innerHTML=`<b style="font-family:var(--fd);font-size:1.05rem;width:100%">⏳ Cuenta atrás</b>${txt}<input type="date" value="${d}" aria-label="Fecha del examen" style="margin-left:auto">`;$('input',el).onchange=e=>{store.set(P+'date',e.target.value);drawCD()}}
 
 /* =================== TEMARIO =================== */
@@ -343,6 +343,58 @@ $('#sview').addEventListener('click',e=>{
  if(e.target.id==='savea'){const t=testScore();const d=new Date();att.push({id:exam.ex.id,t:exam.ex.titulo,f:d.toLocaleDateString('es-ES')+' '+d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}),nota:Math.round(t.nota*100)/100});store.set(P+'exams',att);e.target.textContent='✓ Guardado';e.target.disabled=true;toast('Intento guardado')}
 });
 
+/* =================== CASOS PRÁCTICOS =================== */
+const CT=COURSE.casosTipos||{};
+const tipoOf=t=>CT[t]||['🧩',t];
+const caseById=id=>CASOS.find(c=>c.id===id);
+let cgr=store.get(P+'casos',{});
+const saveCgr=()=>store.set(P+'casos',cgr);
+const caseScore=c=>{const g=cgr[c.id]||{};const v=c.partes.map((_,k)=>g[k]).filter(x=>x!==undefined);return v.length===c.partes.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+let cf=store.get(P+'cf','all'),cx=null,cxTimer=null;
+const cv=()=>$('#v-casos');
+function renderCasosList(){clearInterval(cxTimer);cx=null;
+ const tipos=[...new Set(CASOS.map(c=>c.tipo))];const done=CASOS.filter(c=>caseScore(c)!==null);const avg=done.length?done.reduce((a,c)=>a+caseScore(c),0)/done.length*10:null;
+ const list=CASOS.filter(c=>cf==='all'||(cf==='of'?c.oficial:c.tipo===cf));
+ cv().innerHTML=`<div class="wrap"><div class="pagehead"><span class="eyebrow"><span class="dot"></span>${COURSE.casosEyebrow||'Parte práctica del examen'}</span><h1>Casos <span class="shine">prácticos</span></h1><p>${COURSE.casosDesc||`${CASOS.length} casos resueltos para practicar. Escribe tu respuesta, compárala con la solución y puntúate.`}</p></div>
+ <div class="grid g2"><div class="card panel"><b style="font-family:var(--fd);font-size:1.1rem">🎯 Examen de casos</b><p class="note" style="margin:.4rem 0 .8rem">${COURSE.casosExamenDesc||'Un caso al azar de cada tipo, con cronómetro y sin soluciones hasta que entregues. Después te corriges parte a parte.'}</p><div class="row"><button class="btn pri" data-cx="exam">Empezar examen de casos →</button><button class="btn" data-cx="rand">🎲 Un caso al azar</button></div></div>
+ <div class="card panel"><b style="font-family:var(--fd);font-size:1.1rem">📈 Tu progreso</b><div class="pb" style="margin:.7rem 0 .4rem"><i style="width:${done.length/CASOS.length*100}%"></i></div><p class="note" style="margin:0">${done.length} de ${CASOS.length} casos corregidos${avg!==null?` · nota media <b>${fmt(avg)}</b> / 10`:''}. Cómo puntuar: ✅ bien = 1, 🟡 a medias = ½, ❌ mal = 0 en cada apartado.</p></div></div>
+ <div class="row" style="margin:1.4rem 0 .8rem">${[['all','Todos'],...(CASOS.some(c=>c.oficial)?[['of','⭐ De clase']]:[]),...tipos.map(t=>[t,tipoOf(t).join(' ')])].map(([k,l])=>`<button class="chip" data-cf="${k}" aria-pressed="${cf===k}">${l} <span class="note">${k==='all'?CASOS.length:k==='of'?CASOS.filter(c=>c.oficial).length:CASOS.filter(c=>c.tipo===k).length}</span></button>`).join('')}</div>
+ <div class="egrid">${list.map(c=>{const s=caseScore(c);return `<a class="ecard ${c.oficial?'of':''}" href="#/casos/${c.id}" style="text-decoration:none;color:inherit"><div class="row" style="gap:.35rem">${c.oficial?'<span class="tag hot">⭐ De clase</span>':''}<span class="tag">${tipoOf(c.tipo).join(' ')}</span></div><h3>${c.titulo}</h3><p>${c.empresa?c.empresa+' · ':''}${c.partes.length} apartados</p><p>${s===null?'Sin corregir':`Tu nota: <b style="color:${s>=.5?'var(--ok)':'var(--bad)'}">${fmt(s*10)}</b> / 10`}</p><span class="go" style="margin-top:auto;font-weight:600;color:var(--accent)">Resolver →</span></a>`}).join('')}</div></div>`;
+}
+function partHTML(c,k,mode){const p=c.partes[k],key=`${P}cs-${c.id}-${k}`,g=(cgr[c.id]||{})[k];const showSol=mode==='review'||(mode==='free'&&cx&&cx.open[c.id+'-'+k]);
+ return `<div class="eq cso"><div class="qt">${p.q}</div><textarea data-ans="${key}" placeholder="Tu respuesta…" aria-label="Tu respuesta">${esc(store.get(key,''))}</textarea>
+ <div class="row" style="margin-top:.6rem">${mode!=='exam'?`<button class="btn sm help" data-help="${c.sec}">💡 Ayuda</button>`:''}${mode==='free'&&!showSol?`<button class="btn sm pri" data-sol="${c.id}-${k}">Ver solución</button>`:''}</div>
+ ${showSol?`<div class="expl"><b>Solución</b>${p.sol}<div class="row" style="margin-top:.7rem"><span class="note">¿Cómo te ha salido?</span>${[[1,'✅ Bien'],[.5,'🟡 A medias'],[0,'❌ Mal']].map(([v,l])=>`<button class="chip" data-gr="${c.id}|${k}|${v}" aria-pressed="${g===v}">${l}</button>`).join('')}</div></div>`:''}</div>`}
+function caseHTML(c,mode,n){return `<div class="card panel" style="margin-top:1rem"><div class="row" style="gap:.35rem;margin-bottom:.4rem">${n?`<span class="tag">Caso ${n}</span>`:''}${c.oficial?'<span class="tag hot">⭐ De clase</span>':''}<span class="tag">${tipoOf(c.tipo).join(' ')}</span>${c.empresa?`<span class="note">${c.empresa}</span>`:''}</div><h2 style="font-family:var(--fd);margin:.2rem 0 .6rem">${c.titulo}</h2><div class="prose">${c.enunciado}</div>${c.pista&&mode!=='review'?`<details class="dev" style="margin-top:.6rem"><summary>💡 Pista</summary><p>${c.pista}</p></details>`:''}</div>
+ ${c.partes.map((_,k)=>partHTML(c,k,mode)).join('')}${mode!=='exam'&&c.idea&&(mode==='review'||c.partes.every((_,k)=>cx.open[c.id+'-'+k]))?`<div class="key" style="margin:1rem 0"><b>Idea clave.</b> ${c.idea}</div>`:''}`}
+function renderCase(id){const c=caseById(id);if(!c){renderCasosList();return}clearInterval(cxTimer);cx={mode:'free',id,open:(cx&&cx.id===id)?cx.open:{}};
+ const i=CASOS.indexOf(c),nx=CASOS[(i+1)%CASOS.length];const s=caseScore(c);
+ cv().innerHTML=`<div class="wrap"><div class="ebar"><a class="btn sm" href="#/casos">← Todos los casos</a><span class="note">${tipoOf(c.tipo).join(' ')} · ${i+1} de ${CASOS.length}</span><span style="margin-left:auto" class="note">${s===null?'':'Tu nota: <b>'+fmt(s*10)+'</b> / 10'}</span><button class="btn sm" data-allsol>Ver todas las soluciones</button><a class="btn sm pri" href="#/casos/${nx.id}">Siguiente →</a></div>${caseHTML(c,'free')}</div>`;setTimeout(syncHelpBtns);$$('.prose,.expl',cv()).forEach(linkGlossary)}
+function startCaseExam(){const tipos=[...new Set(CASOS.filter(c=>c.tipo!=='mixto').map(c=>c.tipo))];const sel=tipos.map(t=>shuffle(CASOS.filter(c=>c.tipo===t))[0]);
+ const mins=(COURSE.casosMin||12)*sel.length;cx={mode:'exam',cases:sel,end:Date.now()+mins*60000,open:{}};drawCaseExam();window.scrollTo(0,0)}
+function drawCaseExam(){const done=cx.mode==='review';const mins=Math.round((cx.end-Date.now())/60000);
+ cv().innerHTML=`<div class="wrap"><div class="ebar">${done?'<b style="font-family:var(--fd)">✅ Corrección del examen de casos</b>':`<span class="timer" id="ctimer">${mins}:00</span><span class="note">Examen de casos · ${cx.cases.length} casos · tiempo orientativo</span>`}<span style="margin-left:auto"></span>${done?'<a class="btn sm" href="#/casos">Volver a los casos</a>':'<button class="btn sm" data-cxq>Salir</button><button class="btn sm pri" data-cxe>Entregar</button>'}</div>
+ ${done?`<div class="card panel" id="cxres" style="margin-top:1rem"></div>`:`<div class="einfo">Responde por escrito cada apartado como en el examen. Las soluciones aparecen al entregar; entonces te puntúas cada apartado y verás tu nota de casos${COURSE.examen&&COURSE.examen.partes?' y la nota final combinada con tu último test':''}.</div>`}
+ ${cx.cases.map((c,i)=>caseHTML(c,done?'review':'exam',i+1)).join('')}
+ ${done?'':'<div class="row" style="margin:24px 0"><button class="btn pri lg" data-cxe>Entregar examen de casos</button></div>'}</div>`;
+ if(done)drawCxRes();else{clearInterval(cxTimer);const t=()=>{const el=$('#ctimer');if(!el||!cx||cx.mode!=='exam'){clearInterval(cxTimer);return}const left=Math.max(0,cx.end-Date.now());el.textContent=`${String(Math.floor(left/60000)).padStart(2,'0')}:${String(Math.floor(left%60000/1000)).padStart(2,'0')}`;el.classList.toggle('low',left<120000);if(!left){clearInterval(cxTimer);cx.mode='review';cx.cases.forEach(c=>{delete cgr[c.id]});drawCaseExam();window.scrollTo(0,0);toast('⏰ Tiempo agotado')}};t();cxTimer=setInterval(t,1000)}}
+function drawCxRes(){const el=$('#cxres');if(!el)return;const parts=cx.cases.flatMap(c=>c.partes.map((_,k)=>(cgr[c.id]||{})[k]));const g=parts.filter(x=>x!==undefined);const nota=g.length?g.reduce((a,b)=>a+b,0)/parts.length*10:null;
+ const PT=COURSE.examen&&COURSE.examen.partes;const last=att.length?att[att.length-1].nota:null;let comb='';
+ if(PT&&nota!==null&&g.length===parts.length){const pt=PT[0][1]/100,pc=PT[1][1]/100;comb=last!==null?`<p style="margin:.6rem 0 0">Con tu último simulacro tipo test (<b>${fmt(last)}</b>): nota final ≈ ${fmt(last)} × ${PT[0][1]} % + ${fmt(nota)} × ${PT[1][1]} % = <b style="font-size:1.2rem">${fmt(last*pt+nota*pc)}</b> / 10</p>`:`<p class="note" style="margin:.6rem 0 0">Haz un simulacro tipo test para ver tu nota final combinada (${PT[0][1]} % test + ${PT[1][1]} % casos).</p>`}
+ el.innerHTML=`<b style="font-family:var(--fd);font-size:1.1rem">Tu nota de casos</b>${g.length<parts.length?`<p class="note" style="margin:.4rem 0 0">Puntúa los ${parts.length} apartados (✅ / 🟡 / ❌) comparando con la solución: llevas ${g.length}.</p>`:`<div style="font-family:var(--fd);font-size:2.4rem;font-weight:800;color:${nota>=5?'var(--ok)':'var(--bad)'}">${fmt(nota)} <span class="note" style="font-size:1rem">/ 10</span></div>`}${comb}`;if(nota>=8&&g.length===parts.length)confetti()}
+$('#v-casos').addEventListener('click',e=>{
+ const h=e.target.closest('[data-help]');if(h){openHelp(h.dataset.help);return}
+ const f=e.target.closest('[data-cf]');if(f){cf=f.dataset.cf;store.set(P+'cf',cf);renderCasosList();return}
+ const x=e.target.closest('[data-cx]');if(x){if(x.dataset.cx==='exam')startCaseExam();else location.hash='#/casos/'+shuffle(CASOS)[0].id;return}
+ const s=e.target.closest('[data-sol]');if(s){cx.open[s.dataset.sol]=true;const y=scrollY;renderCase(cx.id);scrollTo(0,y);return}
+ if(e.target.closest('[data-allsol]')){const c=caseById(cx.id);c.partes.forEach((_,k)=>cx.open[c.id+'-'+k]=true);const y=scrollY;renderCase(cx.id);scrollTo(0,y);return}
+ const gr=e.target.closest('[data-gr]');if(gr){const [id,k,v]=gr.dataset.gr.split('|');(cgr[id]=cgr[id]||{})[k]=+v;saveCgr();$$(`[data-gr^="${id}|${k}|"]`,cv()).forEach(b=>b.setAttribute('aria-pressed',b===gr));if(cx&&cx.mode==='review')drawCxRes();return}
+ if(e.target.closest('[data-cxe]')){ask('Entregar el examen de casos','Verás las soluciones y podrás puntuarte cada apartado.','Entregar',()=>{clearInterval(cxTimer);cx.mode='review';cx.cases.forEach(c=>{delete cgr[c.id]});saveCgr();drawCaseExam();window.scrollTo(0,0)});return}
+ if(e.target.closest('[data-cxq]')){ask('Salir del examen de casos','Tus respuestas escritas se quedan guardadas en cada caso.','Salir',()=>{renderCasosList();scrollTo(0,0)});return}
+});
+$('#v-casos').addEventListener('input',e=>{const k=e.target.dataset.ans;if(k)store.set(k,e.target.value)});
+if(!CASOS.length){const t=$('#tabs a[data-v="casos"]');if(t)t.remove()}
+
 /* =================== LABORATORIO =================== */
 const DECK=[...Object.entries(EXTRA).flatMap(([sid,bs])=>bs.filter(b=>b.k==='flip').flatMap(b=>b.items.map(([a,z])=>({t:SECMAP[sid].tema,a,z,sid})))),...GLOS.map(([a,z,sid])=>({t:'G',a,z,sid}))];
 let deck={f:'all',i:0,list:DECK};
@@ -372,7 +424,7 @@ function openPal(){if($('.pal'))return;const el=layer(`<div class="pbox" role="d
 $('#palbtn').onclick=openPal;
 
 /* =================== ROUTER =================== */
-const VIEWS=['inicio','temario','tests','simulacros','lab','glosario'];
+const VIEWS=['inicio','temario','tests','simulacros','casos','lab','glosario'];
 let labDone=false,glosDone=false;
 function route(){
  const h=location.hash.replace(/^#\/?/,'');
@@ -384,6 +436,7 @@ function route(){
  if(v==='temario')renderTemario(a||curT||TEMAS[0].id,b);
  if(v==='tests'){gstat();if(!quiz)renderConfig();scrollTo(0,0)}
  if(v==='simulacros'){if(!exam)renderExams();scrollTo(0,0)}
+ if(v==='casos'){if(a)renderCase(a);else if(!cx||cx.mode!=='exam'&&cx.mode!=='review'||!b)renderCasosList();scrollTo(0,0)}
  if(v==='lab'&&!labDone){labDone=true;renderLab()}
  if(v==='glosario'&&!glosDone){glosDone=true;renderGlos()}
  const el=$('#v-'+v);el.classList.remove('view-enter');void el.offsetWidth;el.classList.add('view-enter');

@@ -17,16 +17,23 @@ const COURSE={
  simN:30, nSim:4,                     // preguntas por simulacro y número de simulacros fijos
  oficialSub:'Las «Ejemplo preguntas cuestionario examen final» que vienen en los PDF de los temas 2 y 3.',
  examen:{
-  fuente:'Lo que dicen los PDF del curso',
-  titulo:'Cuestionario tipo test · 4 opciones por pregunta',
+  fuente:'Indicaciones del profesor',
+  titulo:'Examen final: 30 % tipo test + 70 % casos prácticos',
+  partes:[['🎯 Tipo test · 4 opciones','30','#/simulacros'],['💼 Casos prácticos como TurnoFácil','70','#/casos']].map(([l,p,h])=>[l,+p,h]),
+  temasLabel:'Reparto de las preguntas tipo test por temas:',
   reparto:'Reparto que usan los tests «Como el examen» y los simulacros (Scrum pesa más porque es el tema más extenso).',
   notas:[ // [título, html] o [título, nOf=>html]  (nOf = nº de preguntas del profesor)
-   ['📄 Estilo de las preguntas','Los temas 2 y 3 terminan con «Ejemplo preguntas cuestionario examen final»: definiciones, «¿qué representa…?», «¿cuál es el resultado de…?», «¿quién es responsable de…?».'],
-   ['⭐ Preguntas del profesor',nOf=>nOf?`Las ${nOf} preguntas de ejemplo están en el banco, marcadas con ⭐, y forman su propio simulacro.`:'Están integradas en el banco de preguntas.'],
-   ['❓ Lo que no consta','El número de preguntas y si los fallos restan no aparecen en los PDF: la calculadora y los tests te dejan elegir la penalización.']
+   ['💼 Casos (70 %)','Como los de TurnoFácil: Cynefin, historias de usuario con criterios e INVEST, tablero Kanban con límites WIP y tiempos, Sprint con Burnup y velocidad, y liderazgo y escalado. Practícalos en <a href="#/casos">Casos</a>.'],
+   ['🎯 Test (30 %)',nOf=>`Preguntas de 4 opciones${nOf?`; las ${nOf} de ejemplo del profesor están en el banco, marcadas con ⭐`:''}.`],
+   ['❓ Lo que no consta','El número de preguntas del test y si los fallos restan: la calculadora y los tests te dejan elegir la penalización.']
   ]
  },
- plan:['Tema 3 (Scrum): roles, eventos, artefactos y compromisos, con sus simuladores.','Tema 2 (Kanban): tablero, límites WIP y métricas.','Temas 1 y 4: Manifiesto Ágil, historia, liderazgo y escalado.','Las preguntas de ejemplo del profesor (⭐) hasta acertarlas todas.','Simulacros con tiempo y «Mis fallos» hasta superar el 80 %.','Flashcards y glosario el día antes.'],
+ casosTipos:{cynefin:['🧭','Cynefin'],historias:['📝','Historias de usuario'],kanban:['📋','Kanban y WIP'],scrum:['🏉','Scrum y métricas'],liderazgo:['🧗','Liderazgo y escalado'],mixto:['🧩','Examen completo']},
+ casosEyebrow:'70 % del examen',
+ casosDesc:'Los 5 casos de clase de TurnoFácil (⭐) y más casos del mismo tipo para practicar. Escribe tu respuesta, compárala con la solución y puntúate cada apartado.',
+ casosExamenDesc:'Un caso al azar de cada tipo (Cynefin, historias, Kanban, Scrum, liderazgo), como el examen de TurnoFácil, con cronómetro y sin soluciones hasta que entregues.',
+ casosMin:12,
+ plan:['Los casos de clase de TurnoFácil (⭐): resuélvelos por escrito y compara con la solución.','Tema 3 (Scrum): roles, eventos, artefactos y compromisos, con sus simuladores.','Tema 2 (Kanban): tablero, límites WIP y métricas.','Temas 1 y 4: Manifiesto Ágil, historia, liderazgo y escalado.','Las preguntas de ejemplo del profesor (⭐) hasta acertarlas todas.','Un «Examen de casos» cronometrado por semana y simulacros tipo test con «Mis fallos» hasta superar el 80 %.','Flashcards y glosario el día antes.'],
  labCorto:'tablero Kanban, burndown, Planning Poker, timeboxes',
  labDesc:'Simuladores para entender con casos lo que más cae: el tablero Kanban con límites WIP, las métricas de flujo, los timeboxes de Scrum, el Planning Poker, el burndown y la velocidad, y clasificadores de cada tema. También aparecen dentro de su apartado del temario.',
  pie:'Gestión de proyectos con metodologías ágiles (G223) · Hecho a partir de los PDF de los temas 1 a 4 del curso.'

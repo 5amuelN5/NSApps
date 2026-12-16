@@ -1,6 +1,6 @@
 ---
 name: apuntes-html
-description: Crea una web de estudio en un solo archivo HTML (como las de Privacidad, Sostenibilidad o Metodologías Ágiles de apuntes.nunezsouto.com) a partir del material de una asignatura que suba el usuario (temario en PDF/PPTX/DOCX, exámenes, preguntas de ejemplo, ejercicios). Incluye temario con diapositivas, ideas clave y simuladores, cientos de preguntas tipo test con ayuda, simulacros cronometrados, laboratorio interactivo, flashcards y glosario, con un color elegido al azar. Úsala cuando el usuario escriba /apuntes-html o pida «hazme un html de apuntes / una web de estudio / un preparador del examen» de una asignatura.
+description: Crea una web de estudio en un solo archivo HTML (como las de Privacidad, Sostenibilidad o Metodologías Ágiles de apuntes.nunezsouto.com) a partir del material de una asignatura que suba el usuario (temario en PDF/PPTX/DOCX, exámenes, preguntas de ejemplo, ejercicios). Incluye temario con diapositivas, ideas clave y simuladores, cientos de preguntas tipo test con ayuda, simulacros cronometrados, casos prácticos resueltos con examen de casos, laboratorio interactivo, flashcards y glosario, con un color elegido al azar. Úsala cuando el usuario escriba /apuntes-html o pida «hazme un html de apuntes / una web de estudio / un preparador del examen» de una asignatura.
 ---
 
 # apuntes-html
@@ -70,6 +70,20 @@ const CUSTOM_WIDE=['nombre'];  // ocupa dos columnas en el Laboratorio
 ```
 
 Usa las clases ya existentes (`.row`, `.btn`, `.btn.sm`, `.btn.pri`, `.chip`, `.note`, `.verdict`, `.little`, `.field`, `.seg`) y los colores `var(--accent)`, `var(--accent2)`, `var(--ok)`, `var(--bad)`, `var(--warn)`, `var(--line)`, `var(--surface2)`. **No pongas colores fijos** que choquen con la paleta aleatoria, salvo los de categorías dentro del propio widget. El CSS propio va en `widgets.css`. Si no aportan nada, omite ambos archivos.
+
+## 4b. Casos prácticos (si el examen tiene parte práctica)
+
+Si el examen incluye casos o ejercicios de desarrollo (p. ej. «30 % test + 70 % casos»), crea la carpeta `casos/` con archivos `.js` que hagan `CASOS.push({…},…)`. Se compilan solos y aparece la pestaña **Casos**: lista filtrable, resolución por escrito con «Ver solución» y autocorrección por apartado (✅ 1 · 🟡 ½ · ❌ 0), ayuda del temario y un **examen de casos** cronometrado con un caso al azar de cada tipo. El ejemplo completo está en el repositorio NSApps, en `src/apuntes/metodologias-agiles/casos/`.
+
+```js
+CASOS.push({id:'kanban-1', tipo:'kanban', sec:'t2-wip', oficial:true, empresa:'TurnoFácil', titulo:'…',
+ enunciado:`<p>…</p><table class="stack">…</table>`,
+ partes:[{q:'a) …', sol:`<p>…</p>`}, …], pista:'opcional', idea:'Frase-idea final'});
+```
+
+- Los casos del profesor van **literales** en `casos/oficial*.js` con `oficial:true` (se marcan con ⭐ y salen primero).
+- Crea **muchos más del mismo tipo** con agentes en paralelo (unos 5 por tipo, más 2-3 «exámenes completos» de tipo `mixto`): misma estructura, empresas ficticias distintas y cuentas comprobadas. Dales el texto de los casos del profesor como modelo y los apartados del temario de cada tipo.
+- En `curso.js`: `casosTipos:{tipo:['emoji','Nombre'],…}`, `casosDesc`, `casosEyebrow`, `casosExamenDesc` y `casosMin` (minutos por caso del examen de casos), y en `examen.partes` el peso de cada parte: `[['🎯 Tipo test','30','#/simulacros'],['💼 Casos prácticos','70','#/casos']].map(([l,p,h])=>[l,+p,h])`. Con `partes`, la portada muestra el reparto y la calculadora pide también la nota de los casos.
 
 ## 5. Compilar con color aleatorio
 

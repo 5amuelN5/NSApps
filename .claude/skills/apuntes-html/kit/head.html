@@ -316,6 +316,9 @@ mark{background:color-mix(in srgb,var(--g1) 70%,transparent);color:inherit;borde
 .verdict{margin-top:.8rem;padding:.8rem 1rem;border-radius:14px;font-weight:600;display:flex;gap:.7rem;align-items:center}
 .verdict .vb{font-family:var(--fd);font-size:1.5rem;font-weight:800}
 .verdict.r{background:var(--bad-soft);color:var(--bad)}.verdict.y{background:var(--warn-soft);color:var(--warn)}.verdict.g{background:var(--ok-soft);color:var(--ok)}
+.cso .qt{font-size:1rem}
+.cso textarea{min-height:100px;margin-top:.2rem}
+.cso .expl p:first-of-type{margin-top:.3rem}
 /*@@WIDGET_CSS@@*/
 /* tests */
 .panel{padding:1.4rem}
@@ -480,6 +483,7 @@ body.split main{padding-right:var(--side-w)}
   <a href="#/temario" data-v="temario"><span>📚</span><span class="lbl">Temario</span></a>
   <a href="#/tests" data-v="tests"><span>🎯</span><span class="lbl">Tests</span></a>
   <a href="#/simulacros" data-v="simulacros"><span>📝</span><span class="lbl">Simulacros</span></a>
+  <a href="#/casos" data-v="casos"><span>💼</span><span class="lbl">Casos</span></a>
   <a href="#/lab" data-v="lab"><span>🧪</span><span class="lbl">Laboratorio</span></a>
   <a href="#/glosario" data-v="glosario"><span>🔤</span><span class="lbl">Glosario</span></a>
  </nav>
@@ -493,6 +497,7 @@ body.split main{padding-right:var(--side-w)}
  <section id="v-temario" hidden></section>
  <section id="v-tests" hidden><div class="wrap"><div class="pagehead"><span class="eyebrow"><span class="dot"></span>Test personalizado</span><h1>Practica como en el <span class="shine">examen</span></h1><p id="gstat"></p></div><div id="tview"></div></div></section>
  <section id="v-simulacros" hidden><div class="wrap" id="sview"></div></section>
+ <section id="v-casos" hidden></section>
  <section id="v-lab" hidden></section>
  <section id="v-glosario" hidden></section>
 </main>
