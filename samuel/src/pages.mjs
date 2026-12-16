@@ -143,8 +143,8 @@ h1{margin:0;font:600 clamp(32px,6.4vw,52px)/1.08 "Oswald",sans-serif;letter-spac
   <p class="lead">${[`Soy ${PERSON.name}. Me gusta el punto en el que se unen`, 'el negocio y la tecnología, y crear las herramientas', 'que llevan a una empresa al siguiente nivel.', 'Aquí encontrarás mi trayectoria y', 'los proyectos que he creado.'].map(l => `<span>${esc(l)}</span>`).join(' ')}</p>
   <p class="choose" id="elige">¿Cómo quieres verla?</p>
   <nav class="opts" aria-labelledby="elige">
-    <a class="opt" href="/creativa/"><b>Forma creativa ${ICON.arrow}</b></a>
     <a class="opt" href="/formal/"><b>Forma clásica ${ICON.arrow}</b></a>
+    <a class="opt" href="/creativa/"><b>Forma creativa ${ICON.arrow}</b></a>
   </nav>
   <a class="cv" href="/${PDF}" download>${ICON.dl} Descargar CV</a>
 </main>
@@ -160,13 +160,6 @@ const SALA = { ocio: 'Juegos', tecnologia: 'Herramientas', campus: 'Apuntes' };
 const nav = [['sobre-mi', 'Sobre mí'], ['experiencia', 'Experiencia'], ['formacion', 'Formación'], ['aptitudes', 'Aptitudes'], ['proyectos', 'Proyectos']];
 
 const nums = ['01', '02', '03', '04', '05'];
-// aptitudes: un color sobrio y un icono por grupo (negocio, tecnología, finanzas)
-const SK_COL = ['#9a7431', '#2f6f95', '#3f7d4a'];
-const SK_ICON = [
-  '<path d="M4 20V10m6 10V4m6 16v-7m6 7H2" />',
-  '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16" />',
-  '<path d="M3 17l6-6 4 4 8-8M15 7h6v6" />',
-].map(d => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`);
 const shead = (i, id, title, sub) => `<header class="shead"><span class="num" aria-hidden="true">${nums[i]}</span><div><h2 id="h-${id}">${title}</h2><p class="sub">${sub}</p></div></header>`;
 const ring = pct => { const r = 34, L = 2 * Math.PI * r; return `<svg class="ring" viewBox="0 0 84 84" role="img" aria-label="${pct} % del grado completado"><circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--acc2)" stroke-width="8"/><circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--acc)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(L * pct / 100).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle">${pct}%</text></svg>`; };
 const CHECK = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -186,7 +179,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 .bar .wrap{display:flex;align-items:center;gap:20px;min-height:64px}
 .bar .me img{width:30px;height:30px;border-radius:8px}
 .bar .me{display:inline-flex;align-items:center;gap:12px;font:600 17px/1 "Oswald",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--cream);text-decoration:none;white-space:nowrap}
-.bar nav{display:flex;gap:2px;margin-left:auto}
+.bar nav{flex:1;display:flex;justify-content:center;gap:2px}   /* centrado entre el nombre y «Descargar CV» */
 .bar nav a{padding:10px 12px;border-radius:8px;color:rgba(237,230,216,.78);text-decoration:none;font-size:14.5px;font-weight:500}
 .bar nav a:hover{background:rgba(237,230,216,.08);color:var(--cream)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--acc);background:var(--acc);color:#fff;text-decoration:none;font:600 14.5px/1 "Geist",sans-serif;white-space:nowrap}
@@ -253,19 +246,13 @@ h3{margin:0;font:600 18px/1.3 "Geist",sans-serif}
 .certs li{display:flex;gap:10px;align-items:flex-start}
 .certs svg{flex:none;margin-top:4px;color:#fff;background:var(--acc);border-radius:50%;padding:2px;width:20px;height:20px}
 /* aptitudes */
-.quals{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;margin:0 0 18px;padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
-.quals h3{margin:0;font:600 13px/1 "Oswald",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#7d5d24}
-.quals ul{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
-.quals li{padding:8px 14px;border-radius:999px;background:var(--dark);color:var(--cream);font-size:14.5px;font-weight:500}
-.skills{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.skills .box{position:relative;overflow:hidden}
-.skills .box::before{content:'';position:absolute;inset:0 0 auto;height:4px;background:var(--c)}
-.skills .gh{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-.skills .gi{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff)}
-.skills .gh small{display:block;color:var(--ink3);font-size:13px;font-weight:500}
-.skills ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-.skills li{display:inline-flex;flex-direction:column;gap:1px;padding:8px 12px;border-radius:10px;background:#f6f4ef;border:1px solid var(--line);font-size:14.5px;font-weight:500;line-height:1.25}
-.skills li span{color:var(--ink3);font-size:12px;font-weight:400}
+.quals{margin:0 0 34px;max-width:60em;font:400 19px/1.6 "Source Serif 4",Georgia,serif;color:#262a33}
+.quals b{display:block;margin-bottom:6px;font:600 12.5px/1 "Oswald",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#7d5d24}
+.skills{display:grid;grid-template-columns:repeat(3,1fr);gap:28px 48px}
+.skills h3{margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line);font:600 19px/1.2 "Oswald",sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.skills ul{list-style:none;margin:0;padding:0}
+.skills li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:16px}
+.skills li span{color:var(--ink3);font-size:14px;text-align:right}
 /* proyectos */
 .pgroup+.pgroup{margin-top:36px}
 .pgroup h3{display:flex;align-items:center;gap:10px;margin-bottom:14px;font:600 20px/1.2 "Oswald",sans-serif;letter-spacing:.06em;text-transform:uppercase}
@@ -305,7 +292,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
       <div>
         <h1>${esc(PERSON.name)}</h1>
         <p class="t"><span>Me apasiona el punto exacto en el que se cruzan el negocio y la tecnología.</span> <span>Construyo un perfil que une operaciones, datos y decisiones estratégicas.</span></p>
-        <div class="acts"><a class="btn light" href="/${PDF}" download>${ICON.dl} Descargar CV</a><a class="btn line" href="/creativa/">Ver la versión creativa</a></div>
+        <div class="acts"><a class="btn light" href="/${PDF}" download>${ICON.dl} Descargar CV</a><a class="btn line" href="/">← Inicio</a></div>
       </div>
     </div>
     <dl class="stats">${ABOUT.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
@@ -336,8 +323,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
 
   <section id="aptitudes" aria-labelledby="h-apt">
     ${shead(3, 'apt', 'Aptitudes', 'Qué sé hacer y dónde lo he aprendido.')}
-    <div class="quals rv"><h3>Cualidades</h3><ul>${QUALITIES.map(q => `<li>${esc(q)}</li>`).join('')}</ul></div>
-    <div class="skills rv">${SKILLS.map((g, i) => `<div class="box" style="--c:${SK_COL[i % 3]}"><div class="gh"><span class="gi">${SK_ICON[i % 3]}</span><div><h3>${esc(g.g)}</h3><small>${g.items.length} aptitudes</small></div></div><ul>${g.items.map(([a, b]) => `<li>${esc(a)}<span>${esc(b)}</span></li>`).join('')}</ul></div>`).join('')}</div>
+    <p class="quals rv"><b>Cualidades</b>${QUALITIES.map(esc).join(' · ')}.</p>
+    <div class="skills rv">${SKILLS.map(g => `<div><h3>${esc(g.g)}</h3><ul>${g.items.map(([a, b]) => `<li>${esc(a)}<span>${esc(b)}</span></li>`).join('')}</ul></div>`).join('')}</div>
   </section>
 
   <section id="proyectos" aria-labelledby="h-pro">

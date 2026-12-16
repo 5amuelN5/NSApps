@@ -262,7 +262,7 @@ export async function createGaleria(ctx, walls) {
       // la Mona Lisa, sola en su pared
       const ow = MW + MAT * 2 + RAIL * 2, oh = MH + MAT * 2 + RAIL * 2;
       const g = frame(side, 0, ow, oh);
-      const s = { type: 'mona', wall: wi, side, t: 0, fw: ow + .3, oh: oh + .06 };
+      const s = { type: 'mona', wall: wi, side, t: 0, fw: ow + .3, ow, oh: oh + .06 };
       const { p } = print(side, 0, 0, MW, MH, imgs.mona || tex(512, 763, (c, w, h) => drawMissing(c, w, h, { name: 'Mona Lisa' }, wall.col))); s.prints = [p];
       label(g, ow, oh, .42, .12, 1100, 300, (c, w, h) => drawMonaLabel(c, w, h));
       stops.push(s);
@@ -274,7 +274,7 @@ export async function createGaleria(ctx, walls) {
     wall.items.forEach((it, i) => {
       const g = frame(side, ts[i], OW, OH);
       const map = imgs.covers[wi][i] || tex(960, 720, (c, w, h) => drawMissing(c, w, h, it, wall.col));
-      const s = { type: 'item', wall: wi, item: i, side, t: ts[i], fw: OW + .02, oh: OH };
+      const s = { type: 'item', wall: wi, item: i, side, t: ts[i], fw: OW + .02, ow: OW, oh: OH };
       const { p } = print(side, ts[i], 0, IW, IH, map); s.prints = [p];
       if (wallStop) wallStop.prints.push(p);
       label(g, OW, OH, .32, .1, 768, 240, (c, w, h) => drawLabel(c, w, h, it, i + 1, n));
@@ -392,6 +392,12 @@ export async function createGaleria(ctx, walls) {
       prints.forEach(p => { p.k = damp(p.k, s.type === 'entry' || lit.has(p) ? 1 : .72, 4, dt); p.mat.color.setScalar(p.k); });
       wash.forEach((l, i) => { l.intensity = damp(l.intensity, focusWall < 0 ? 3.2 : i === focusWall ? 3.8 : 2.4, 3, dt); });
       const on = s.type === 'item' || s.type === 'mona';
+      // borde derecho y centro del cuadro en pantalla: la ficha se coloca a su lado, con un hueco
+      if (on && api.onFrame) {
+        const w = WALL[s.side], ctr = at(s.side, s.t, FY), r = ctr.clone().addScaledVector(w.r, s.ow / 2);
+        const pc = ctr.clone().project(camera), pr = r.project(camera);
+        api.onFrame((pr.x + 1) / 2 * W, (1 - pc.y) / 2 * H);
+      }
       if (on) { spotAt.copy(at(s.side, s.t, FY)); spotFrom.copy(at(s.side, s.t, CH - .1, 1.1)); }
       const before = spot.position.clone(), a = 1 - Math.exp(-3.5 * dt);
       spot.position.lerp(spotFrom, a); spot.target.position.lerp(spotAt, a); spot.target.updateMatrixWorld();

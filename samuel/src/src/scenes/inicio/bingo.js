@@ -335,7 +335,7 @@ export function createBingo(ctx) {
       shots.outP.copy(b).addScaledVector(dd, .55); shots.outL.set(b.x, b.y - .03, b.z);
     } else {
       const d = .85, hw = d * tn * aspect, hh = d * tn;
-      cardRest.s = 1; cardRest.p.set(-hw + CW * .5 + hw * .09, -hh * .2, -d); cardRest.r.set(0, .26, 0);
+      cardRest.s = 1; cardRest.p.set(-hw + CW * .5 + hw * .2, -hh * .2, -d); cardRest.r.set(0, .26, 0);   // cerca de la mesa
       shots.wide.p.set(.02, 1.3, 1.85); shots.wide.l.set(-.15, .99, -.02); shots.outP.copy(shots.out.p); shots.outL.copy(shots.out.l);
     }
   }
@@ -408,6 +408,11 @@ export function createBingo(ctx) {
         tmp.copy(camera.position); const qq = new THREE.Quaternion(); const o = new THREE.Object3D(); o.position.copy(outBall.position); o.lookAt(tmp); qq.copy(o.quaternion);
         outBall.quaternion.slerp(qq, 1 - Math.exp(-4 * dt));
         if (presented >= 1 && phase === 'present') phase = 'shown';
+        // dónde queda la bola en pantalla: el aviso («Ha salido la bola…») va justo debajo
+        if (ui.onBallPos) {
+          const c = outBall.position.clone().project(camera), e = outBall.position.clone().addScaledVector(V(0, 1, 0).applyQuaternion(camera.quaternion), -BR).project(camera);
+          ui.onBallPos((c.x + 1) / 2 * innerWidth, (1 - e.y) / 2 * innerHeight);
+        }
       }
       dust.rotation.y = t * .02;
       holder.position.copy(cardRest.p);
