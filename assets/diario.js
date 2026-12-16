@@ -48,6 +48,22 @@
   const skip = $('[data-skip]'), main = $('#v');
   if (skip && main) skip.addEventListener('click', () => { main.focus(); main.scrollIntoView(); });
 
+  /* móvil: menú desplegable de secciones */
+  const menu = $('.secnav .menu'), navEl = $('#secnav');
+  if (menu && navEl) {
+    const set = o => { navEl.classList.toggle('open', o); menu.setAttribute('aria-expanded', String(o)); };
+    menu.addEventListener('click', () => set(!navEl.classList.contains('open')));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && navEl.classList.contains('open')) { set(false); menu.focus(); } });
+    document.addEventListener('click', e => { if (!navEl.contains(e.target)) set(false); });
+    matchMedia('(min-width:641px)').addEventListener('change', () => set(false));
+  }
+
+  /* móvil: en la página de un proyecto, el botón queda fijo abajo siempre que el de la ficha no se ve */
+  const bar = $('[data-ctabar]'), cta = $('.pside .cta');
+  if (bar && cta && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([en]) => bar.classList.toggle('show', !en.isIntersecting)).observe(cta);
+  }
+
   /* la barra de secciones se queda arriba al bajar, con el nombre del diario en pequeño */
   const nav = $('#secnav');
   if (nav && 'IntersectionObserver' in window) new IntersectionObserver(([en]) => nav.classList.toggle('stuck', en.intersectionRatio < 1), { threshold: [1], rootMargin: '-1px 0px 0px 0px' }).observe(nav);
