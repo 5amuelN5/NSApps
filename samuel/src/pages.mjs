@@ -151,6 +151,13 @@ const SALA = { ocio: 'Juegos', tecnologia: 'Herramientas', campus: 'Apuntes' };
 const nav = [['sobre-mi', 'Sobre mí'], ['experiencia', 'Experiencia'], ['formacion', 'Formación'], ['aptitudes', 'Aptitudes'], ['proyectos', 'Proyectos']];
 
 const nums = ['01', '02', '03', '04', '05'];
+// aptitudes: un color sobrio y un icono por grupo (negocio, tecnología, finanzas)
+const SK_COL = ['#9a7431', '#2f6f95', '#3f7d4a'];
+const SK_ICON = [
+  '<path d="M4 20V10m6 10V4m6 16v-7m6 7H2" />',
+  '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16" />',
+  '<path d="M3 17l6-6 4 4 8-8M15 7h6v6" />',
+].map(d => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`);
 const shead = (i, id, title, sub) => `<header class="shead"><span class="num" aria-hidden="true">${nums[i]}</span><div><h2 id="h-${id}">${title}</h2><p class="sub">${sub}</p></div></header>`;
 const ring = pct => { const r = 34, L = 2 * Math.PI * r; return `<svg class="ring" viewBox="0 0 84 84" role="img" aria-label="${pct} % del grado completado"><circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--acc2)" stroke-width="8"/><circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--acc)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(L * pct / 100).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle">${pct}%</text></svg>`; };
 const CHECK = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -236,10 +243,14 @@ h3{margin:0;font:600 18px/1.3 "Geist",sans-serif}
 .certs svg{flex:none;margin-top:4px;color:#fff;background:var(--acc);border-radius:50%;padding:2px;width:20px;height:20px}
 /* aptitudes */
 .skills{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.skills .box{border-top:4px solid var(--c)}
-.skills ul{list-style:none;margin:12px 0 0;padding:0}
-.skills li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
-.skills li span{color:var(--ink3);font-size:13.5px;text-align:right}
+.skills .box{position:relative;overflow:hidden}
+.skills .box::before{content:'';position:absolute;inset:0 0 auto;height:4px;background:var(--c)}
+.skills .gh{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.skills .gi{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff)}
+.skills .gh small{display:block;color:var(--ink3);font-size:13px;font-weight:500}
+.skills ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.skills li{display:inline-flex;flex-direction:column;gap:1px;padding:8px 12px;border-radius:10px;background:#f6f4ef;border:1px solid var(--line);font-size:14.5px;font-weight:500;line-height:1.25}
+.skills li span{color:var(--ink3);font-size:12px;font-weight:400}
 /* proyectos */
 .pgroup+.pgroup{margin-top:36px}
 .pgroup h3{display:flex;align-items:center;gap:10px;margin-bottom:14px;font:600 20px/1.2 "Oswald",sans-serif;letter-spacing:.06em;text-transform:uppercase}
@@ -311,7 +322,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
 
   <section id="aptitudes" aria-labelledby="h-apt">
     ${shead(3, 'apt', 'Aptitudes', 'Qué sé hacer y dónde lo he aprendido.')}
-    <div class="skills rv">${SKILLS.map(g => `<div class="box" style="--c:${g.col}"><h3>${esc(g.g)}</h3><ul>${g.items.map(([a, b]) => `<li>${esc(a)}<span>${esc(b)}</span></li>`).join('')}</ul></div>`).join('')}</div>
+    <div class="skills rv">${SKILLS.map((g, i) => `<div class="box" style="--c:${SK_COL[i % 3]}"><div class="gh"><span class="gi">${SK_ICON[i % 3]}</span><div><h3>${esc(g.g)}</h3><small>${g.items.length} aptitudes</small></div></div><ul>${g.items.map(([a, b]) => `<li>${esc(a)}<span>${esc(b)}</span></li>`).join('')}</ul></div>`).join('')}</div>
   </section>
 
   <section id="proyectos" aria-labelledby="h-pro">
@@ -354,7 +365,7 @@ h2{margin:0 0 2.6mm;padding-bottom:1.2mm;font:700 9pt/1.2 "Geist",sans-serif;let
 h2:not(:first-child){margin-top:5.5mm}
 p{margin:0 0 1.8mm}
 .thesis{font-size:10.4pt;font-weight:500;line-height:1.45;color:#16181d}
-.job{margin-bottom:4mm}
+.job{margin-bottom:5.2mm}
 .job .top{display:flex;justify-content:space-between;gap:4mm;align-items:baseline}
 .job h3{margin:0;font:700 10.2pt/1.3 "Geist",sans-serif}
 .job .when{color:#8a6a2c;font-size:8pt;font-weight:600;white-space:nowrap}
@@ -369,10 +380,12 @@ p{margin:0 0 1.8mm}
 ul{margin:0;padding:0;list-style:none}
 .certs li{position:relative;padding-left:3.4mm;margin-bottom:1.3mm;font-size:8.4pt}
 .certs li::before{content:'';position:absolute;left:0;top:1.6mm;width:1.4mm;height:1.4mm;border-radius:50%;background:#1f3a5f}
-.sk{margin-bottom:2.2mm}
-.sk h3{margin-bottom:.8mm}
-.sk li{display:flex;justify-content:space-between;gap:2mm;padding:.6mm 0;border-top:.4pt solid #dedbd2;font-size:8.2pt}
-.sk li span{color:#6b7080;font-size:7.6pt;text-align:right}
+.sk{margin-bottom:3mm}
+.sk h3{display:flex;align-items:center;gap:1.6mm;margin:0 0 1.4mm;font:600 8.8pt/1.25 "Geist",sans-serif}
+.sk h3 i{flex:none;width:2.2mm;height:2.2mm;border-radius:.6mm;background:var(--c)}
+.sk ul{display:flex;flex-direction:column;gap:.9mm}
+.sk li{display:flex;justify-content:space-between;align-items:baseline;gap:2mm;padding:.75mm 1.8mm;border-radius:1mm;background:#fff;border-left:1.4pt solid var(--c);font-size:7.9pt;font-weight:500;line-height:1.25}
+.sk li span{flex:none;color:#7a7f8c;font-size:6.8pt;font-weight:400}
 </style></head><body><div class="page">
 <header><img src="__FOTO__" alt=""><div><h1>${esc(PERSON.name)}</h1><p class="place">${esc(PERSON.place)}</p><p class="web">samuel.nunezsouto.com</p></div></header>
 <div class="main">
@@ -381,6 +394,7 @@ ul{margin:0;padding:0;list-style:none}
 ${ABOUT.paras.map(p => `<p>${esc(p)}</p>`).join('')}
 <h2>Experiencia</h2>
 ${JOBS.map(j => `<div class="job"><div class="top"><h3>${esc(j.org)}</h3><span class="when">${esc(dates(j))}</span></div><p class="role">${esc(j.role)}</p><p>${esc(withBadge(j))}</p><p class="tags">${j.tags.map(esc).join(' · ')}</p></div>`).join('')}
+
 </div>
 <aside class="side">
 <h2>Formación</h2>
@@ -389,7 +403,7 @@ ${STUDY.courses.map(c => `<div class="ed"><h3>${esc(c.t)}${c.live ? ' (en curso)
 <h2>Certificaciones</h2>
 <ul class="certs">${STUDY.certs.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
 <h2>Aptitudes</h2>
-${SKILLS.map(g => `<div class="sk"><h3>${esc(g.g)}</h3><ul>${g.items.map(([a, b]) => `<li>${esc(a)}<span>${esc(b)}</span></li>`).join('')}</ul></div>`).join('')}
+<div class="skills">${SKILLS.map((g, i) => `<div class="sk" style="--c:${SK_COL[i % 3]}"><h3><i></i>${esc(g.g)}</h3><ul>${g.items.map(([a, b]) => `<li>${esc(a)}<span>${esc(b)}</span></li>`).join('')}</ul></div>`).join('')}</div>
 </aside>
 </div></body></html>`;
 

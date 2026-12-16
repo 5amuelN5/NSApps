@@ -40,7 +40,14 @@ npm run build        # genera dist/ (para subir) y preview/web.html (un solo arc
 | --- | --- |
 | `#/` | Inicio (bingo): cartón con Sobre mí y Proyectos. Al entrar sale una bienvenida que se va sola a los 5 s |
 | `#/sobre-mi` | Sobre mí: CV en el cubículo (rueda, flechas, deslizar o botones para cambiar de sección) |
-| `#/proyectos` | Proyectos: sala de tres paredes. Izquierda, Juegos (un cuadro por juego); fondo, la Mona Lisa (`src/assets/mona-lisa.webp`, dominio público); derecha, Herramientas (un cuadro por herramienta). Dos plantas en las esquinas del fondo |
+| `#/proyectos` | Proyectos: galería tipo Prado (bóveda con casetones y lucernario, paredes azul grisáceo, marcos dorados), de tres paredes. Izquierda, Juegos (un cuadro por juego); fondo, la Mona Lisa (`src/assets/mona-lisa.webp`, dominio público); derecha, Herramientas (un cuadro por herramienta). Dos plantas en las esquinas del fondo |
+
+### Mirar alrededor y ampliar
+
+En las tres salas se puede girar un poco la vista y ampliarla (`src/main.js`, «mirar alrededor y ampliar»):
+arrastrar con el ratón, pellizco del trackpad o Ctrl + rueda (en el bingo también la rueda), dos dedos en el móvil
+(en el bingo, también uno). Doble clic o doble toque vuelve a la vista inicial, y cada parada del museo o de la
+oficina empieza con la vista recta. En el museo y la oficina, la rueda y deslizar un dedo siguen cambiando de parada.
 
 ### De dónde salen los proyectos
 

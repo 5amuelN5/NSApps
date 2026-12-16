@@ -240,10 +240,11 @@ export function createBingo(ctx) {
   }
 
   /* física sencilla de las bolas dentro del tambor (gravedad, pared que gira con fricción, choques entre bolas) */
-  let omega = 3.2, ang = 0;   // el bombo ya gira al entrar
+  let omega = 3.8, ang = 0;   // el bombo ya gira al entrar
+  const RODS = 22, RODW = (BR * .55) / DR, RR = rng(29);   // las varillas de la jaula hacen de palas: suben las bolas y las dejan caer en cascada
   const g = -9.81, Rin = DR - BR - .003, tmp = new THREE.Vector3(), q = new THREE.Quaternion(), axisV = new THREE.Vector3();
   function physics(dt) {
-    const steps = 4, h = dt / steps;
+    const steps = 6, h = dt / steps;
     for (let s = 0; s < steps; s++) {
       for (const b of balls) {
         if (b.out) continue;
@@ -257,11 +258,17 @@ export function createBingo(ctx) {
           const wy = -omega * b.p.z, wz = omega * b.p.y, k = 1 - Math.exp(-h * 18);
           const ty = -nz, tz = ny, vt = b.v.y * ty + b.v.z * tz, wt = wy * ty + wz * tz;
           b.v.y += (wt - vt) * k * ty; b.v.z += (wt - vt) * k * tz;
-          // las varillas arrastran las bolas hacia arriba un poco más cuando el bombo gira rápido
-          if (Math.abs(omega) > 1) { b.v.y += (wy) * 0.02; b.v.z += wz * 0.02; }
+          // una varilla que pasa por debajo de la bola la empuja (una vez por varilla): sube con el giro y luego cae rodando
+          const phi = Math.atan2(b.p.z, b.p.y), rel = ((phi - ang) / (Math.PI * 2 / RODS)) % 1, near = rel < 0 ? rel + 1 : rel;
+          const rod = Math.floor((phi - ang) / (Math.PI * 2 / RODS));
+          if (near < RODW * RODS / (Math.PI * 2) && rod !== b.rod && Math.abs(omega) > .5) {
+            b.rod = rod; const kick = omega * DR * (1 + RR() * .35);
+            if (vt < kick) { b.v.y += (kick - vt) * ty; b.v.z += (kick - vt) * tz; }
+            b.v.y -= ny * (.12 + RR() * .25); b.v.z -= nz * (.12 + RR() * .25); b.v.x += (RR() - .5) * .18;   // un saltito hacia dentro y de lado
+          }
         }
         if (Math.abs(b.p.x) > DL / 2 - BR - .004) { b.p.x = Math.sign(b.p.x) * (DL / 2 - BR - .004); b.v.x *= -.4; }
-        b.v.multiplyScalar(1 - .6 * h);
+        b.v.multiplyScalar(1 - .35 * h);
       }
       for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
         const a = balls[i], c = balls[j]; if (a.out || c.out) continue;
@@ -269,7 +276,7 @@ export function createBingo(ctx) {
         if (d < m && d > 1e-6) {
           tmp.divideScalar(d); const push = (m - d) / 2; a.p.addScaledVector(tmp, -push); c.p.addScaledVector(tmp, push);
           const rv = (c.v.x - a.v.x) * tmp.x + (c.v.y - a.v.y) * tmp.y + (c.v.z - a.v.z) * tmp.z;
-          if (rv < 0) { const jn = -rv * .7; a.v.addScaledVector(tmp, -jn); c.v.addScaledVector(tmp, jn); }
+          if (rv < 0) { const jn = -rv * .82; a.v.addScaledVector(tmp, -jn); c.v.addScaledVector(tmp, jn); }
         }
       }
     }
@@ -294,6 +301,12 @@ export function createBingo(ctx) {
     const paperBack = new THREE.MeshStandardMaterial({ color: 0xe8e1d2, roughness: .9 }), edge = new THREE.MeshStandardMaterial({ color: 0xd9d0bf, roughness: .9 });
     const paper = new THREE.Mesh(new THREE.BoxGeometry(CW, CH, .0012), [edge, edge, edge, edge, new THREE.MeshStandardMaterial({ map: card.tex, roughness: .85, envMapIntensity: .05 }), paperBack]);
     float.add(paper); card.mesh = paper;
+    // debajo, impreso en el aire y pegado al cartón (paralelo a él y moviéndose con él): «Selecciona a dónde quieres ir»
+    const draw = (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(237,230,216,.66)'; g.font = `500 44px ${PRINT}`; if ('letterSpacing' in g) g.letterSpacing = '12px'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SELECCIONA A DÓNDE QUIERES IR', w / 2 + 6, h / 2); };
+    const ht = canvasTex(1400, 96, draw); ht.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    if (document.fonts) document.fonts.load(`500 44px ${PRINT}`).then(() => { draw(ht.userData.g, 1400, 96); ht.needsUpdate = true; }).catch(() => 0);
+    const hint = new THREE.Mesh(new THREE.PlaneGeometry(CW * .92, CW * .92 * 96 / 1400), new THREE.MeshBasicMaterial({ map: ht, transparent: true, depthWrite: false }));
+    hint.position.set(0, -CH / 2 - .0085, 0); float.add(hint); card.hintMesh = hint;
   }
   // luz de la lámpara que cae sobre el cartón (solo alcanza unos centímetros)
   const cardLight = new THREE.PointLight(0xffd2a0, .7, .7, 2); cardLight.position.set(.07, .16, .2); holder.add(cardLight);
@@ -362,7 +375,7 @@ export function createBingo(ctx) {
       tPhase += dt;
       // perfil de giro del bombo
       // el bombo gira siempre; al marcar una sala acelera un instante y suelta la bola enseguida
-      let target = 3.2;
+      let target = 3.8;
       if (phase === 'spin') { target = 8; if (tPhase > .8) { phase = 'drop'; tPhase = 0; startDrop(); } }
       else if (phase === 'drop') target = 2;
       omega = damp(omega, target, phase === 'spin' ? 6 : 2.5, dt);
@@ -399,13 +412,8 @@ export function createBingo(ctx) {
       float.rotation.z = Math.sin(t * .6 + .5) * .018;
       float.rotation.x = Math.sin(t * .75 + 1) * .03;
       float.rotation.y = Math.sin(t * .45) * .05;
-      // dónde queda en pantalla el borde de abajo del cartón (para poner debajo «Selecciona a dónde quieres ir»)
-      if (ui.onCard) {
-        holder.updateMatrixWorld(true);
-        const a = V(-CW / 2, -CH / 2, 0), b = V(CW / 2, -CH / 2, 0);
-        card.mesh.localToWorld(a).project(ocam); card.mesh.localToWorld(b).project(ocam);
-        ui.onCard((a.x + b.x) / 4 * innerWidth + innerWidth / 2, (1 - Math.min(a.y, b.y)) / 2 * innerHeight, Math.abs(b.x - a.x) / 2 * innerWidth);
-      }
+      // el texto de debajo del cartón se apaga mientras sale la bola
+      card.hintMesh.material.opacity = damp(card.hintMesh.material.opacity, phase === 'idle' ? 1 : 0, 5, dt);
       // la lámpara también se mece un poco desde el techo (la luz y las sombras la siguen)
       lamp.rotation.z = Math.sin(t * 1.1) * .007 * (.8 + .2 * Math.sin(t * .17));
       lamp.rotation.x = Math.sin(t * .83 + 2) * .004;
@@ -415,6 +423,7 @@ export function createBingo(ctx) {
       room.look.dof[0] = close * 5;   // desenfoque solo al acercarse a la bola (si no, el pase se salta)
     },
     pointer(type, e) {
+      if (type === 'cancel') { down = null; return; }
       if (type === 'move') { if (e.target.tagName === 'CANVAS') { const r = rowAt(e); if (r !== hov) room.hover(r); document.body.style.cursor = r >= 0 ? 'pointer' : ''; } }
       if (type === 'down') down = [e.clientX, e.clientY];
       if (type === 'up' && down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 8) { const r = rowAt(e); if (r >= 0) pick(r); else if (phase === 'shown') reset(); }

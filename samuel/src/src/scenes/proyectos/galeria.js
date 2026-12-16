@@ -1,4 +1,5 @@
-// Proyectos: una sala de museo de tres paredes y techo bajo.
+// Proyectos: una sala de museo de tres paredes, inspirada en las galerías del Prado: paredes azul grisáceo, cornisa clara,
+// bóveda de cañón con casetones y un lucernario a lo largo, marcos dorados y suelo de piedra clara.
 //   izquierda → Juegos (un cuadro por juego) · fondo → la Mona Lisa (porque esto es un museo)
 //   derecha → Herramientas (un cuadro por herramienta). Sobre cada pared, su rótulo de sala. En las esquinas del fondo, dos plantas.
 // Paradas del recorrido: entrada, cada pared y cada cuadro. La cámara va de una a otra; un foco sigue al cuadro elegido.
@@ -65,8 +66,42 @@ async function loadImages(renderer, walls) {
   return { covers: c, mona };
 }
 
+/* suelo de losas de piedra clara, con vetas suaves y juntas finas */
+function stoneFloor(w, l) {
+  const t = canvasTex(1024, 1024, (g, W, H) => {
+    let k = 7; const r = () => ((k = (k * 9301 + 49297) % 233280) / 233280), n = 4;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const v = 214 + r() * 18 | 0; g.fillStyle = `rgb(${v},${v - 3},${v - 9})`; g.fillRect(i * W / n, j * H / n, W / n, H / n);
+      g.strokeStyle = 'rgba(120,112,100,.18)'; g.lineWidth = 2;
+      for (let q = 0; q < 3; q++) { g.beginPath(); let x = i * W / n + r() * W / n, y = j * H / n; g.moveTo(x, y); for (let s = 0; s < 6; s++) { x += (r() - .5) * 70; y += H / n / 6; g.lineTo(x, y); } g.stroke(); }
+    }
+    g.strokeStyle = 'rgba(70,64,56,.55)'; g.lineWidth = 3; for (let i = 0; i <= n; i++) { g.beginPath(); g.moveTo(i * W / n, 0); g.lineTo(i * W / n, H); g.stroke(); g.beginPath(); g.moveTo(0, i * H / n); g.lineTo(W, i * H / n); g.stroke(); }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(w / 2.4, l / 2.4); return t;
+}
+/* casetones de la bóveda: cuadros hundidos con sus molduras en luz y sombra */
+function coffers(l) {
+  const t = canvasTex(512, 512, (g, W, H) => {
+    g.fillStyle = '#ede7db'; g.fillRect(0, 0, W, H);
+    const p = 40, x0 = p, y0 = p, x1 = W - p, y1 = H - p;
+    const bev = (x, y, w, h, light, dark) => { g.fillStyle = light; g.fillRect(x, y, w, 14); g.fillRect(x, y, 14, h); g.fillStyle = dark; g.fillRect(x, y + h - 14, w, 14); g.fillRect(x + w - 14, y, 14, h); };
+    g.fillStyle = '#d9d1c2'; g.fillRect(x0, y0, x1 - x0, y1 - y0); bev(x0, y0, x1 - x0, y1 - y0, '#c7bdab', '#f6f1e7');
+    g.fillStyle = '#e4dccd'; g.fillRect(x0 + 60, y0 + 60, x1 - x0 - 120, y1 - y0 - 120); bev(x0 + 60, y0 + 60, x1 - x0 - 120, y1 - y0 - 120, '#cfc5b3', '#f4eee3');
+    g.fillStyle = '#d6cdbd'; g.beginPath(); g.arc(W / 2, H / 2, 26, 0, 7); g.fill();   // roseta
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(14, l / .9); return t;
+}
+/* lucernario: cristal claro con su retícula */
+function skylight(l) {
+  const t = canvasTex(256, 256, (g, W, H) => {
+    const gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, '#dfe7ef'); gr.addColorStop(.5, '#ffffff'); gr.addColorStop(1, '#dfe7ef'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#9aa3ad'; g.lineWidth = 6; g.strokeRect(0, 0, W, H); g.lineWidth = 3; [1, 2, 3].forEach(i => { g.beginPath(); g.moveTo(i * W / 4, 0); g.lineTo(i * W / 4, H); g.stroke(); });
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, l / .8); return t;
+}
+
 /* planta en maceta: tallos que salen del centro y hojas alargadas que se abren y caen un poco */
-function plant(x, z, sc, seed) {
+function plant(x, z, sc, seed, a0 = 0, a1 = Math.PI * 2) {   // a0…a1: hacia dónde se abren las hojas (lejos de las paredes)
   let k = seed * 9301 + 49297; const rnd = () => ((k = (k * 9301 + 49297) % 233280) / 233280);
   const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(sc);
   const pot = new THREE.MeshStandardMaterial({ color: 0x2e2b27, roughness: .45, envMapIntensity: .6 });
@@ -79,12 +114,12 @@ function plant(x, z, sc, seed) {
   // hoja: forma de lanza
   const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(.1, .17, 0, .4); sh.quadraticCurveTo(-.1, .17, 0, 0);
   const leafG = new THREE.ShapeGeometry(sh, 10);
-  for (let i = 0; i < 34; i++) {
-    const a = i / 34 * Math.PI * 2 * 3 + rnd() * .6, tilt = .25 + rnd() * .75, len = .45 + rnd() * .55;
+  for (let i = 0; i < 30; i++) {
+    const a = a0 + (a1 - a0) * rnd(), tilt = .15 + rnd() * .7, len = .3 + rnd() * .4;
     const st = new THREE.Group(); st.position.y = .4; st.rotation.y = a; g.add(st);
     const piv = new THREE.Group(); piv.rotation.z = -tilt; st.add(piv);
     const s = new THREE.Mesh(new THREE.CylinderGeometry(.005, .007, len, 5), stem); s.position.y = len / 2; piv.add(s);
-    const leaf = new THREE.Mesh(leafG, leafM[i % 3]); leaf.position.y = len - .02; leaf.rotation.set(-.2 - rnd() * .5, 0, -tilt * .6 - rnd() * .4); leaf.scale.setScalar(.8 + rnd() * .5); leaf.castShadow = true; piv.add(leaf);
+    const leaf = new THREE.Mesh(leafG, leafM[i % 3]); leaf.position.y = len - .02; leaf.rotation.set(-.2 - rnd() * .5, 0, -tilt * .6 - rnd() * .4); leaf.scale.setScalar(.7 + rnd() * .35); leaf.castShadow = true; piv.add(leaf);
   }
   return g;
 }
@@ -105,20 +140,23 @@ export async function createGaleria(ctx, walls) {
     back: { c: V(0, 0, 0), n: V(0, 0, 1), ry: 0, r: V(1, 0, 0), maxD: D - .3 },
     right: { c: V(RW / 2, 0, D / 2), n: V(-1, 0, 0), ry: -Math.PI / 2, r: V(0, 0, 1), maxD: RW - .45 },
   };
+  const VY_TOP = () => CH + .22 + RW / 2;
   const at = (side, t, y, off = 0) => WALL[side].c.clone().addScaledVector(WALL[side].r, t).setY(y).addScaledVector(WALL[side].n, off);
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x07080a);
-  scene.environment = roomEnv(renderer); scene.environmentIntensity = .2;
+  scene.environment = roomEnv(renderer); scene.environmentIntensity = .38;
   const camera = new THREE.PerspectiveCamera(50, 1, .03, 40);
 
   /* ---------- materiales ---------- */
   const L = D + EXT, zc = L / 2;
   const M = {
-    floor: new THREE.MeshStandardMaterial({ ...tiled(concrete(.62), 2.5, 4), roughness: .4, envMapIntensity: .5 }),
-    wall: new THREE.MeshStandardMaterial({ ...tiled(plaster('#57534d', 6), 3, 1.5), roughness: .95, envMapIntensity: .1 }),
-    ceiling: new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 1 }),
-    frame: new THREE.MeshStandardMaterial({ color: 0x121212, roughness: .55, envMapIntensity: .6 }),
+    floor: new THREE.MeshStandardMaterial({ map: stoneFloor(RW, L), roughness: .32, envMapIntensity: .7 }),
+    wall: new THREE.MeshStandardMaterial({ ...tiled(plaster('#5b6c84', 6), 3, 1.5), roughness: .95, envMapIntensity: .15 }),
+    cornice: new THREE.MeshStandardMaterial({ color: 0xece6da, roughness: .8, envMapIntensity: .3 }),
+    vault: new THREE.MeshStandardMaterial({ map: coffers(L), roughness: .9, envMapIntensity: .3, side: THREE.BackSide }),
+    skirt: new THREE.MeshStandardMaterial({ color: 0xd9d3c7, roughness: .4, envMapIntensity: .5 }),
+    frame: new THREE.MeshStandardMaterial({ color: 0xc19a4b, metalness: .85, roughness: .32, envMapIntensity: 1 }),
     mat: new THREE.MeshStandardMaterial({ color: 0xdcd7cc, roughness: .92, envMapIntensity: .1 }),
     track: new THREE.MeshStandardMaterial({ color: 0x0d0d0e, roughness: .5, metalness: .4, envMapIntensity: .5 }),
     bench: new THREE.MeshStandardMaterial({ ...tiled(wood('walnut'), 1, .5), roughness: .5, envMapIntensity: .4 }),
@@ -130,24 +168,32 @@ export async function createGaleria(ctx, walls) {
   const room = new THREE.Group(); scene.add(room);
   {
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(RW, L), M.floor); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, zc); floor.receiveShadow = true; room.add(floor);
-    const ceil = new THREE.Mesh(new THREE.PlaneGeometry(RW, L), M.ceiling); ceil.rotation.x = Math.PI / 2; ceil.position.set(0, CH, zc); room.add(ceil);
     for (const side of ['left', 'back', 'right']) {
       const w = WALL[side], len = side === 'back' ? RW : L;
       const m = new THREE.Mesh(new THREE.PlaneGeometry(len, CH), M.wall); m.rotation.y = w.ry; m.receiveShadow = true;
       m.position.copy(side === 'back' ? w.c : V(w.c.x, 0, zc)).setY(CH / 2); room.add(m);
-      const sk = box(len, .09, .014, M.frame, 0, 0, 0, room); sk.rotation.y = w.ry; sk.position.copy(m.position).setY(.045).addScaledVector(w.n, .007);   // zócalo
+      const sk = box(len, .14, .02, M.skirt, 0, 0, 0, room); sk.rotation.y = w.ry; sk.position.copy(m.position).setY(.07).addScaledVector(w.n, .01);   // zócalo de piedra
+      // cornisa clara en lo alto: tres molduras escalonadas
+      [[.1, .03, CH + .05], [.06, .07, CH + .13], [.05, .12, CH + .19]].forEach(([h, d, y]) => { const c = box(len, h, d, M.cornice, 0, 0, 0, room); c.rotation.y = w.ry; c.position.copy(m.position).setY(y).addScaledVector(w.n, d / 2); });
     }
-    // carril perimetral en el techo, a 0,9 m de las paredes
-    const o = .9;
-    box(.05, .035, D - o, M.track, -RW / 2 + o, CH - .02, (D + o) / 2, room); box(.05, .035, D - o, M.track, RW / 2 - o, CH - .02, (D + o) / 2, room);
-    box(RW - o * 2, .035, .05, M.track, 0, CH - .02, o, room);
+    // bóveda de cañón con casetones, sobre la cornisa, y el tímpano del fondo
+    const VR = RW / 2, VY = CH + .22;
+    const vault = new THREE.Mesh(new THREE.CylinderGeometry(VR, VR, L, 72, 1, true, Math.PI / 2, Math.PI), M.vault);
+    vault.rotation.x = Math.PI / 2; vault.position.set(0, VY, zc); room.add(vault);
+    const lun = new THREE.Mesh(new THREE.CircleGeometry(VR, 64, 0, Math.PI), M.cornice); lun.position.set(0, VY, .001); room.add(lun);
+    const lunW = new THREE.Mesh(new THREE.PlaneGeometry(RW, VY - CH), M.cornice); lunW.position.set(0, CH + (VY - CH) / 2, .002); room.add(lunW);
+    // arcos fajones que cortan la bóveda cada pocos metros
+    for (let z = 1.6; z < L - .5; z += 2.2) { const a = new THREE.Mesh(new THREE.TorusGeometry(VR - .02, .05, 10, 64, Math.PI), M.cornice); a.position.set(0, VY, z); room.add(a); }
+    // lucernario a lo largo de la clave
+    const sky = new THREE.Mesh(new THREE.PlaneGeometry(1.1, L), new THREE.MeshBasicMaterial({ map: skylight(L), color: new THREE.Color(1.6, 1.6, 1.6) }));
+    sky.rotation.x = Math.PI / 2; sky.position.set(0, VY + VR - .04, zc); room.add(sky);
     // banco en el centro
     const bz = D * .58;
     box(.42, .05, 1.6, M.bench, 0, .44, bz, room);
     for (const s of [-1, 1]) { box(.36, .42, .04, M.steel, 0, .21, bz + s * .68, room); box(.36, .02, .04, M.steel, 0, .01, bz + s * .68, room); }
   }
   // dos plantas en las esquinas del fondo
-  scene.add(plant(-RW / 2 + .42, .42, 1, 3), plant(RW / 2 - .42, .42, .9, 8));
+  scene.add(plant(-RW / 2 + .5, .5, 1, 3, -Math.PI / 2 - .15, .15), plant(RW / 2 - .5, .5, .92, 8, -Math.PI - .15, -Math.PI / 2 + .15));
 
   /* ---------- cuadros, cartelas y rótulos ---------- */
   const prints = [];   // materiales de las imágenes, con su brillo actual
@@ -206,14 +252,6 @@ export async function createGaleria(ctx, walls) {
     });
   });
   if (document.fonts) document.fonts.ready.then(() => redraw.forEach(([t, draw]) => { const c = t.userData.c; draw(t.userData.g, c.width, c.height); t.needsUpdate = true; }));
-  // un proyector del carril sobre cada cuadro, apuntando a él
-  cans.forEach(([p, side, t]) => {
-    const aimAt = at(side, t, FY), dir = aimAt.clone().sub(p).normalize();
-    const can = new THREE.Mesh(new THREE.CylinderGeometry(.035, .045, .14, 20), M.track); can.position.copy(p);
-    can.quaternion.setFromUnitVectors(V(0, -1, 0), dir); room.add(can);
-    const lens = new THREE.Mesh(new THREE.CircleGeometry(.036, 20), M.lens); lens.position.copy(p).addScaledVector(dir, .071); lens.lookAt(aimAt); scene.add(lens);
-  });
-
   /* ---------- luces ---------- */
   // un bañador cálido por pared (con un toque de su color), un foco que sigue al cuadro elegido y un relleno suave
   const wash = walls.map(wall => {
@@ -226,7 +264,9 @@ export async function createGaleria(ctx, walls) {
   spot.castShadow = true; spot.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048); spot.shadow.bias = -.0003; spot.shadow.normalBias = .004;
   spot.shadow.camera.near = .3; spot.shadow.camera.far = 5;
   scene.add(spot, spot.target);
-  scene.add(new THREE.HemisphereLight(0xd8dde6, 0x1d1a16, .55));
+  scene.add(new THREE.HemisphereLight(0xeef1f6, 0x3a3530, 1.05));
+  // la luz del lucernario cae a lo largo de la galería
+  { const l = rectLight(0xf4f6fa, 3.2, 1.1, L); l.position.set(0, VY_TOP() - .06, zc); l.up.set(0, 0, 1); l.lookAt(0, 0, zc + .001); scene.add(l); }
 
   mergeStatic(room);
 
@@ -297,7 +337,7 @@ export async function createGaleria(ctx, walls) {
   const spotAt = V(0, FY, 0), spotFrom = V(0, CH - .1, 1.1); let moving = 3;
   const api = {
     scene, camera, stops, parent, firstOf,
-    look: { exposure: 1.2, bloom: .04, thr: [1.6, .8], vig: .24, grain: .008, lift: 1, tint: [1, 1, 1], ao: [0, 0], aoMix: 0, dof: [0, 2, 0], edge: 0, fx: [0, 0], soft: 0, sharp: .35 },
+    look: { exposure: 1.18, bloom: .04, thr: [1.6, .8], vig: .24, grain: .008, lift: 1, tint: [1, 1, 1], ao: [0, 0], aoMix: 0, dof: [0, 2, 0], edge: 0, fx: [0, 0], soft: 0, sharp: .35 },
     staticShadows: true,
     shadowsDirty: f => moving > 0 && f % 2 === 0,   // el foco se desplaza: sombras cada 2 fotogramas mientras se mueve
     get section() { return cur; }, get count() { return stops.length; }, go: i => go(i), step, onSection: null,
@@ -317,7 +357,7 @@ export async function createGaleria(ctx, walls) {
       // imágenes a su color real las que se miran y algo atenuadas las demás (nunca por encima de 1: no se queman)
       const lit = new Set(s.prints || []);
       prints.forEach(p => { p.k = damp(p.k, s.type === 'entry' || lit.has(p) ? 1 : .72, 4, dt); p.mat.color.setScalar(p.k); });
-      wash.forEach((l, i) => { l.intensity = damp(l.intensity, focusWall < 0 ? 3 : i === focusWall ? 3.6 : 1.7, 3, dt); });
+      wash.forEach((l, i) => { l.intensity = damp(l.intensity, focusWall < 0 ? 3.2 : i === focusWall ? 3.8 : 2.4, 3, dt); });
       const on = s.type === 'item' || s.type === 'mona';
       if (on) { spotAt.copy(at(s.side, s.t, FY)); spotFrom.copy(at(s.side, s.t, CH - .1, 1.1)); }
       const before = spot.position.clone(), a = 1 - Math.exp(-3.5 * dt);
@@ -336,6 +376,7 @@ export async function createGaleria(ctx, walls) {
       if (Math.abs(wheelAcc) > 40) { step(Math.sign(wheelAcc)); wheelAcc = 0; consumed = true; }
     },
     pointer(type, e) {
+      if (type === 'cancel') { down = null; return; }
       if (type === 'down') { down = { x: e.clientX, y: e.clientY }; return; }
       if (type === 'up' && down) {
         const dx = e.clientX - down.x, dy = e.clientY - down.y; down = null;

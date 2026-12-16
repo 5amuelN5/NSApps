@@ -1,16 +1,16 @@
 // Inicio: une la escena del bingo con su interfaz HTML (cartón accesible y bola que sale).
 // Al salir la bola, la sala se prepara mientras se mira y se entra sola a los 2 s.
-// Al entrar sale una bienvenida que se va sola a los 5 s; bajo el cartón, «Selecciona a dónde quieres ir».
+// Al entrar sale una bienvenida que se va sola a los 5 s (el «Selecciona a dónde quieres ir» va impreso bajo el cartón 3D).
 import { createBingo, SECTIONS } from './bingo.js';
 
 export function create(ctx) {
   const $ = s => document.querySelector(s);
-  const cap = $('#ball'), hint = $('#hint'), list = $('#salas'), hello = $('#welcome');
+  const cap = $('#ball'), list = $('#salas'), hello = $('#welcome');
   let helloT = 0;
   let current = null, autoGo = 0;
   const lock = on => list.querySelectorAll('button').forEach(b => { b.disabled = on; });
   const ui = {
-    onPick(s) { if (!s.href && ctx.preload) ctx.preload(s.id); hint.classList.add('off'); cap.classList.remove('on'); lock(true); },
+    onPick(s) { if (!s.href && ctx.preload) ctx.preload(s.id); cap.classList.remove('on'); lock(true); },
     onBall(s) {
       current = s;
       $('#ball-n').textContent = String(s.n);
@@ -21,8 +21,7 @@ export function create(ctx) {
       clearTimeout(autoGo);
       autoGo = setTimeout(() => { if (current !== s) return; if (s.href) location.href = s.href; else ctx.go(s.id); }, 2000);
     },
-    onReset() { clearTimeout(autoGo); current = null; cap.classList.remove('on'); hint.classList.remove('off'); lock(false); },
-    onCard(x, y, w) { hint.style.transform = `translate(${Math.round(x)}px, ${Math.round(y + 10)}px) translateX(-50%)`; hint.style.maxWidth = Math.max(150, Math.round(w * 1.2)) + 'px'; },
+    onReset() { clearTimeout(autoGo); current = null; cap.classList.remove('on'); lock(false); },
   };
   const room = createBingo({ ...ctx, ui });
 

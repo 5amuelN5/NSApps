@@ -528,6 +528,7 @@ export async function createCubiculo(ctx) {
       if (Math.abs(wheelAcc) > 40) { step(Math.sign(wheelAcc)); wheelAcc = 0; consumed = true; }
     },
     pointer(type, e) {
+      if (type === 'cancel') { down = null; return; }
       if (type === 'down') { down = { x: e.clientX, y: e.clientY, tx: zoom.tx, ty: zoom.ty, moved: false }; return; }
       if (type === 'move') {
         if (down && zoom.to > 1) {   // arrastrar con zoom: mover la vista
