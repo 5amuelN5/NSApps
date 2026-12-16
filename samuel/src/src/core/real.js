@@ -1,5 +1,5 @@
-// Utilidades de realismo: entornos PBR, texturas procedurales (hormigón, madera, metal cepillado, carbono, tela),
-// mapas de normales, cámara al hombro y algunas piezas comunes.
+// Utilidades de realismo: entorno PBR, texturas procedurales (hormigón, madera, metal cepillado, tela, yeso)
+// con sus mapas de normales, y algunas piezas comunes.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { makeNoise, rng } from './util.js';
@@ -27,7 +27,7 @@ function dataTex(size, fill, { srgb = false, repeat = 1 } = {}) {
   Object.defineProperty(t.userData, 'h', { value: img.data, enumerable: false, configurable: true }); return t;
 }
 /* mapa de normales a partir de una altura (canal R de un array RGBA) */
-export function normalFrom(h, size, k = 2, repeat = 1) {
+function normalFrom(h, size, k = 2, repeat = 1) {
   return dataTex(size, (d) => {
     const H = (x, y) => h[(((y + size) % size) * size + ((x + size) % size)) * 4] / 255;
     for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
@@ -94,20 +94,6 @@ export const brushed = () => once('brushed', () => {
   return { roughnessMap: t };
 });
 
-/* fibra de carbono: sarga 2x2 */
-export const carbon = () => once('carbon', () => {
-  const S = 256, cells = 16, c = S / cells;
-  const col = dataTex(S, (d) => {
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-      const cx = Math.floor(x / c), cy = Math.floor(y / c), warp = ((cx + cy) >> 1) % 2 === 0;
-      const u = (x % c) / c, v = (y % c) / c, a = warp ? u : v;
-      const sheen = Math.sin(a * Math.PI), g = 10 + sheen * 26, i = (y * S + x) * 4;
-      d[i] = g; d[i + 1] = g; d[i + 2] = g * 1.08; d[i + 3] = 255;
-    }
-  }, { srgb: true, repeat: 1 });
-  return { map: col, normalMap: normalFrom(col.userData.h, S, 3) };
-});
-
 /* tela / tapicería */
 export const fabric = (hex = '#2a2d33') => once('fabric' + hex, () => {
   const base = new THREE.Color(hex), r = rng(4);
@@ -139,16 +125,6 @@ export function tiled(set, rx, ry = rx) {
   return o;
 }
 
-/* ---------- cámara al hombro: ±5 cm, 0,4 % de mirada, 0,2° de giro ---------- */
-export function handheld(camera, t, amt = 1) {
-  const s = (a, b, c) => Math.sin(t * a + b) * .6 + Math.sin(t * c + b * 2.1) * .4;
-  camera.position.x += s(.71, 1.3, 1.37) * .05 * amt;
-  camera.position.y += s(.53, 4.1, 1.13) * .035 * amt;
-  camera.rotateY(s(.37, 2.2, .91) * .0042 * amt);
-  camera.rotateX(s(.43, 5.7, 1.21) * .0032 * amt);
-  camera.rotateZ(s(.29, .7, .83) * .0035 * amt);
-}
-
 /* ---------- piezas ---------- */
 export function box(w, h, d, mat, x = 0, y = 0, z = 0, parent) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z);
@@ -170,18 +146,4 @@ export function tube(a, b, r1, r2 = r1, mat, seg = 16) {
   const m = new THREE.Mesh(new THREE.CylinderGeometry(r2, r1, L, seg), mat);
   m.position.copy(a).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(UPV, d.normalize());
   m.castShadow = true; m.receiveShadow = true; return m;
-}
-/* sombras activadas en todo un grupo */
-export function shadows(o, cast = true, receive = true) { o.traverse(m => { if (m.isMesh) { m.castShadow = cast; m.receiveShadow = receive; } }); return o; }
-
-/* pantalla emisiva: brillo en HDR controlado (no satura) */
-export function screenMat(map, nits = 1.6) {
-  return new THREE.MeshBasicMaterial({ map, color: new THREE.Color(nits, nits, nits) });
-}
-
-/* desplaza cámara y mirada a la derecha de la cámara para dejar el objeto a la izquierda del panel HTML */
-const _r = new THREE.Vector3(), _u = new THREE.Vector3(0, 1, 0);
-export function panelShift(p, l, amt) {
-  _r.subVectors(l, p).cross(_u).normalize().multiplyScalar(amt);
-  p.add(_r); l.add(_r);
 }

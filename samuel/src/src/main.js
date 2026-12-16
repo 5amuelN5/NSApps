@@ -6,10 +6,8 @@ import { Post, LOOK } from './core/post.js';
 const PAGES = {
   inicio: { title: 'Samuel Núñez Souto', load: () => import('./scenes/inicio/index.js') },
   'sobre-mi': { title: 'Sobre mí · Samuel Núñez Souto', load: () => import('./scenes/sobre-mi/index.js') },
-  inversion: { title: 'Inversión · Samuel Núñez Souto', load: () => import('./scenes/inversion/index.js') },
-  deporte: { title: 'Deporte · Samuel Núñez Souto', load: () => import('./scenes/deporte/index.js') },
+  proyectos: { title: 'Proyectos · Samuel Núñez Souto', load: () => import('./scenes/proyectos/index.js') },
 };
-// salas en construcción (EN_PRUEBA, ver build.mjs): se añaden aquí y solo existen en la vista previa local
 
 const $ = s => document.querySelector(s);
 const mobile = matchMedia('(max-width: 760px), (pointer: coarse)').matches;

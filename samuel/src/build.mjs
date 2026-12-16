@@ -3,12 +3,11 @@
 //   preview/web.html      → un único HTML con todo dentro, para abrir con doble clic sin servidor
 // Uso: node build.mjs            (una vez)
 //      node build.mjs --serve    (servidor local en http://localhost:8000 que reconstruye al guardar)
-// EN_PRUEBA: las salas en construcción solo existen en la vista previa y en el servidor local, nunca en dist/
 import * as esbuild from 'esbuild';
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync } from 'node:fs';
 
 const serve = process.argv.includes('--serve');
-const common = { define: { EN_PRUEBA: 'false' }, bundle: true, minify: !serve && !process.env.SIN_MINIFICAR, target: 'es2020', legalComments: 'none', logLevel: 'info', loader: { '.webp': 'dataurl' } };
+const common = { bundle: true, minify: !serve && !process.env.SIN_MINIFICAR, target: 'es2020', legalComments: 'none', logLevel: 'info', loader: { '.webp': 'dataurl', '.jpg': 'dataurl' } };
 
 rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist/assets', { recursive: true });
@@ -18,10 +17,12 @@ if (existsSync('public')) cpSync('public', 'dist', { recursive: true });
 const site = {
   ...common, entryPoints: { main: 'src/main.js', style: 'src/styles/style.css' }, outdir: 'dist/assets',
   format: 'esm', splitting: true, chunkNames: 'chunks/[name]-[hash]',
+  // las portadas de proyectos van como archivos aparte (en la vista previa de un solo archivo, dentro del HTML)
+  loader: { ...common.loader, '.jpg': 'file' }, assetNames: 'chunks/[name]-[hash]', publicPath: '/assets',
 };
 
 if (serve) {
-  const c = await esbuild.context({ ...site, define: { EN_PRUEBA: 'true' } });
+  const c = await esbuild.context(site);
   await c.watch();
   const { port } = await c.serve({ servedir: 'dist', port: 8000 });
   console.log(`\n  Web en http://localhost:${port}\n`);
@@ -39,7 +40,7 @@ if (serve) {
     .replace(/\.\/assets\/(main\.js|style\.css)/g, (m) => `${m}?v=${v}`)
     .replace(/(<link rel="modulepreload" href="\.\/assets\/main\.js[^"]*">)/, (m) => `${m}\n${links}`));
   // versión de un solo archivo (las páginas se cargan dentro del mismo HTML)
-  const one = await esbuild.build({ ...common, entryPoints: ['src/main.js'], define: { EN_PRUEBA: 'true' }, format: 'iife', write: false, logLevel: 'warning' });
+  const one = await esbuild.build({ ...common, entryPoints: ['src/main.js'], format: 'iife', write: false, logLevel: 'warning' });
   const js = one.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
   const css = readFileSync('dist/assets/style.css', 'utf8');
   let html = readFileSync('index.html', 'utf8')

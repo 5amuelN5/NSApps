@@ -1,7 +1,7 @@
 // Inicio: sala a oscuras, mesa cuadrada de juego, bombo de bingo de latón bajo una lámpara colgante
 // y un cartón con las salas. Al marcar una sala, el bombo gira y sale la bola de esa sección.
 import * as THREE from 'three';
-import { PRINT, FONT, rng, makeNoise, canvasTex, damp, clamp, ease } from '../../core/util.js';
+import { PRINT, rng, makeNoise, canvasTex, damp, clamp, ease } from '../../core/util.js';
 import { wood, fabric, tiled, box, tube } from '../../core/real.js';
 import { mergeStatic } from '../../core/merge.js';
 
@@ -9,9 +9,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 export const SECTIONS = [
   { id: 'sobre-mi', name: 'Sobre mí', n: 1, c: '#B4382C' },
-  { id: 'inversion', name: 'Inversión', n: 2, c: '#2F6E5A' },
-  { id: 'deporte', name: 'Deporte', n: 3, c: '#B97A1F' },
-  { id: 'proyectos', soon: true, name: 'Proyectos', n: 4, c: '#2C4F86' },
+  { id: 'proyectos', name: 'Proyectos', n: 2, c: '#2C4F86' },
 ];
 
 /* medidas reales (metros) */
@@ -382,10 +380,10 @@ export function createBingo(ctx) {
   }
 }
 
-/* ---------- el cartón: papel impreso a dos tintas, en horizontal y con cuatro casillas ---------- */
+/* ---------- el cartón: papel impreso a dos tintas, en horizontal, con una casilla por sala (dos por fila) ---------- */
 function makeCard() {
   const W = 1400, H = 976;
-  const G = { x: 90, y: 306, w: W - 180, h: 548 }, cw = G.w / 2, chh = G.h / 2;
+  const rows = Math.ceil(SECTIONS.length / 2), G = { x: 90, y: 306, w: W - 180, h: 548 }, cw = G.w / 2, chh = G.h / rows;
   const tex = canvasTex(W, H);
   const noise = makeNoise(3), R = rng(8);
   const paper = document.createElement('canvas'); paper.width = W; paper.height = H;
@@ -420,11 +418,10 @@ function makeCard() {
       g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 110px ${PRINT}`; g.fillText(String(sct.n), cx, cy + 6);
       if (i === stamped) dauber(g, cx, cy, Math.min(1, stampT * 5));
       g.fillStyle = INK; g.textAlign = 'left'; g.textBaseline = 'middle'; fit(g, name, cw - 280, 84); g.fillText(name, nx, cy + 6);
-      if (sct.soon) { g.fillStyle = '#8a8274'; g.font = `500 30px ${PRINT}`; if ('letterSpacing' in g) g.letterSpacing = '4px'; g.textAlign = 'center'; g.fillText('PRÓXIMAMENTE', x + cw / 2, y + chh - 34); if ('letterSpacing' in g) g.letterSpacing = '0px'; }
-      else if (i === hov && stamped < 0) { g.fillStyle = RED; g.font = `500 30px ${PRINT}`; g.textAlign = 'center'; g.fillText('MARCAR →', x + cw / 2, y + chh - 34); }
+      if (i === hov && stamped < 0) { g.fillStyle = RED; g.font = `500 30px ${PRINT}`; g.textAlign = 'center'; g.fillText('MARCAR →', x + cw / 2, y + chh - 34); }
     });
     g.strokeStyle = INK; g.lineWidth = 3; g.strokeRect(G.x, G.y, G.w, G.h);
-    g.beginPath(); g.moveTo(G.x + cw, G.y); g.lineTo(G.x + cw, G.y + G.h); g.moveTo(G.x, G.y + chh); g.lineTo(G.x + G.w, G.y + chh); g.stroke();
+    g.beginPath(); g.moveTo(G.x + cw, G.y); g.lineTo(G.x + cw, G.y + G.h); for (let r = 1; r < rows; r++) { g.moveTo(G.x, G.y + r * chh); g.lineTo(G.x + G.w, G.y + r * chh); } g.stroke();
     g.fillStyle = '#6d665b'; g.font = `400 34px ${PRINT}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     g.fillText('SORTEO PERMANENTE · VÁLIDO PARA TODAS LAS SALAS', W / 2, H - 70);
     tex.needsUpdate = true;
@@ -445,7 +442,7 @@ function makeCard() {
     rowAt(uv) {
       const x = uv.x * W - G.x, y = (1 - uv.y) * H - G.y;
       if (x < 0 || y < 0 || x > G.w || y > G.h) return -1;
-      return Math.floor(y / chh) * 2 + Math.floor(x / cw);
+      const i = Math.floor(y / chh) * 2 + Math.floor(x / cw); return i < SECTIONS.length ? i : -1;
     },
     hover(i) { hov = i; draw(); },
     stamp(i) {

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <title>Samuel Núñez Souto</title>
-<meta name="description" content="Samuel Núñez Souto: estudiante de Empresa y Tecnología en CUNEF, CTO de Doyfi, en prácticas en Azenea y en el equipo de ZARA desde 2022.">
+<meta name="description" content="Samuel Núñez Souto: estudiante de Empresa y Tecnología en CUNEF, CTO de Doyfi, en prácticas en Azenea y en el equipo de ZARA desde 2022. Su CV y sus proyectos.">
 <link rel="icon" type="image/svg+xml" href="./logo.svg">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="canonical" href="https://samuel.nunezsouto.com/">
@@ -17,11 +17,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Geist:wght@400;500;600&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./assets/style.css?v=mxp8my9i">
-<link rel="modulepreload" href="./assets/main.js?v=mxp8my9i">
-<link rel="modulepreload" href="./assets/chunks/chunk-6Z6AK7BP.js">
-<link rel="modulepreload" href="./assets/chunks/inicio-IBKVAB6J.js">
-<link rel="modulepreload" href="./assets/chunks/chunk-GIZTAQTQ.js">
+<link rel="stylesheet" href="./assets/style.css?v=mxpykykc">
+<link rel="modulepreload" href="./assets/main.js?v=mxpykykc">
+<link rel="modulepreload" href="./assets/chunks/chunk-RU2MOLIA.js">
+<link rel="modulepreload" href="./assets/chunks/inicio-LPXO2WG3.js">
+<link rel="modulepreload" href="./assets/chunks/chunk-PSJEGDHM.js">
 </head>
 <body>
 <canvas id="gl" aria-label="Escena 3D de la web de Samuel Núñez Souto"></canvas>
@@ -41,36 +41,27 @@
   <section class="ball" id="ball" aria-live="polite">
     <p class="kick">Ha salido la bola <b id="ball-n">1</b></p>
     <h1 id="ball-name">Sobre mí</h1>
-    <p class="soon" id="ball-soon">Próximamente</p>
-    <div class="ball-actions">
-      <button type="button" class="pill solid" id="ball-enter" hidden>Entrar en la sala →</button>
-      <button type="button" class="pill" id="back">← Volver al cartón</button>
-    </div>
+    <p class="soon">Entrando en la sala…</p>
   </section>
 </div>
 
 <!-- Sobre mí: el CV en el cubículo -->
 <div data-ui="sobre-mi" hidden>
   <a class="pill back-home" href="#/" data-go="inicio">← Volver al bingo</a>
-  <nav class="cv-nav" id="cv-nav" aria-label="Secciones del CV"></nav>
-  <button type="button" class="cv-hint icon" id="cv-hint"><span class="mouse" aria-hidden="true"></span><span class="t">Desliza para recorrer el CV</span></button>
+  <nav class="secs" id="cv-nav" aria-label="Secciones del CV"></nav>
+  <button type="button" class="secs-hint icon" id="cv-hint"><span class="mouse" aria-hidden="true"></span><span class="t">Desliza para recorrer el CV</span></button>
   <div class="cv-read" id="cv-read"></div>
 </div>
 
-<!-- Inversión: sala de forex -->
-<div data-ui="inversion" hidden>
+<!-- Proyectos: la galería -->
+<div data-ui="proyectos" hidden>
   <a class="pill back-home" href="#/" data-go="inicio">← Volver al bingo</a>
-  <p class="room-tag"><b>Inversión</b><span>Sala de forex · pantallas de ejemplo, mis datos llegarán pronto</span></p>
-</div>
-
-<!-- Deporte: sala de entrenamiento -->
-<div data-ui="deporte" hidden>
-  <a class="pill back-home" href="#/" data-go="inicio">← Volver al bingo</a>
-  <nav class="cv-nav" id="dep-nav" aria-label="Elige deporte"></nav>
-  <button type="button" class="cv-hint" id="dep-hint"><span class="t">Elige ciclismo o carrera</span></button>
+  <article class="pj-card" id="pj-card" aria-live="polite"></article>
+  <nav class="secs" id="pj-nav" aria-label="Proyectos"></nav>
+  <button type="button" class="secs-hint" id="pj-hint"><span class="t">Desliza o haz clic en un cuadro</span></button>
 </div>
 
 <noscript><p class="nogl-msg">Esta página necesita JavaScript y WebGL.</p></noscript>
-<script type="module" src="./assets/main.js?v=mxp8my9i"></script>
+<script type="module" src="./assets/main.js?v=mxpykykc"></script>
 </body>
 </html>

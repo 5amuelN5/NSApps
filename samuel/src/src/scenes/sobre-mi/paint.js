@@ -16,7 +16,7 @@ function lines(g, text, maxW) {
 function wrap(g, text, x, y, maxW, lh) { for (const l of lines(g, text, maxW)) { g.fillText(l, x, y); y += lh; } return y; }
 
 /* ---------- escritorio del sistema ---------- */
-export function wallpaper(g, w, h) {
+function wallpaper(g, w, h) {
   const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#0d1b2e'); gr.addColorStop(.55, '#1d3550'); gr.addColorStop(1, '#3b2f4a');
   g.fillStyle = gr; g.fillRect(0, 0, w, h);
   [[.25, .35, .3, 'rgba(90,160,220,.35)'], [.72, .62, .36, 'rgba(200,120,170,.25)'], [.55, .2, .24, 'rgba(120,200,190,.2)']].forEach(([x, y, r, c]) => {

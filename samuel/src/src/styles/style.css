@@ -21,11 +21,9 @@ body { font: 400 15px/1.5 "Geist", ui-sans-serif, system-ui, sans-serif; -webkit
 .pill:hover, .pill:focus-visible { border-color: #EDE6D8; background: rgba(237, 230, 216, .08); outline: none; }
 .pill.solid { background: #EDE6D8; color: #15130f; border-color: #EDE6D8; }
 .pill.solid:hover, .pill.solid:focus-visible { background: #fff; }
-.ball-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 
-/* sobre mí */
-.back-home { position: fixed; left: 28px; bottom: 28px; }
-.page-tag { position: fixed; right: 28px; top: 22px; margin: 0; font: 500 13px/1 "Oswald", sans-serif; letter-spacing: .22em; text-transform: uppercase; color: rgba(237, 230, 216, .62); }
+/* volver al bingo (arriba a la derecha en las salas) */
+.back-home { position: fixed; right: 24px; top: 14px; }
 
 .hint {
   position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); margin: 0;
@@ -61,41 +59,37 @@ body { font: 400 15px/1.5 "Geist", ui-sans-serif, system-ui, sans-serif; -webkit
 
 @media (max-width: 760px) {
   .top { padding: 16px 18px; }
-  .back-home { left: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); }
-  .page-tag { right: 18px; top: 16px; }
   .hint { bottom: auto; top: 44px; left: 18px; transform: none; }
   .ball { bottom: auto; top: 70px; width: 90vw; }   /* arriba, para no tapar el cartón de abajo */
 }
 @media (prefers-reduced-motion: reduce) { .ball, .ball.on, .hint { transition: none; } }
-.ball-actions { margin-top: 18px; }
 
-/* ---------- sobre mí: navegación por secciones del CV ---------- */
-body[data-page="sobre-mi"] #gl { touch-action: none; }
-.cv-nav {
+/* ---------- salas con secciones (sobre mí y proyectos): botones de abajo y pista ---------- */
+body[data-page="sobre-mi"] #gl, body[data-page="proyectos"] #gl { touch-action: none; }
+.secs {
   position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; gap: 2px; padding: 5px;
   background: rgba(12, 12, 14, .72); border: 1px solid rgba(237, 230, 216, .12); border-radius: 999px;
 }
-.cv-nav button {
+.secs button {
   display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 10px 15px; border-radius: 999px; cursor: pointer; white-space: nowrap;
   font: 400 11.5px/1 "Oswald", sans-serif; letter-spacing: .18em; text-transform: uppercase; color: rgba(237, 230, 216, .62);
   transition: color .25s, background .25s;
 }
-.cv-nav button .n { font-size: 10px; letter-spacing: .08em; color: #e07062; }
-.cv-nav button:hover, .cv-nav button:focus-visible { color: #EDE6D8; background: rgba(237, 230, 216, .08); outline: none; }
-.cv-nav button[aria-current="true"] { background: #EDE6D8; color: #15130f; }
-.cv-nav button[aria-current="true"] .n { color: #b4382c; }
-body[data-page="sobre-mi"] .back-home { left: auto; bottom: auto; right: 24px; top: 14px; }
+.secs button .n { font-size: 10px; letter-spacing: .08em; color: #e07062; }
+.secs button:hover, .secs button:focus-visible { color: #EDE6D8; background: rgba(237, 230, 216, .08); outline: none; }
+.secs button[aria-current="true"] { background: #EDE6D8; color: #15130f; }
+.secs button[aria-current="true"] .n { color: #b4382c; }
 
-.cv-hint {
+.secs-hint {
   position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px;
   background: none; border: 0; cursor: pointer; padding: 6px 8px;
   font: 400 12px/1 "Oswald", sans-serif; letter-spacing: .26em; text-transform: uppercase; color: rgba(237, 230, 216, .6);
   transition: opacity .5s, color .2s;
 }
-.cv-hint:hover, .cv-hint:focus-visible { color: #EDE6D8; outline: none; }
-.cv-hint.off { opacity: 0; pointer-events: none; }
-.cv-hint .mouse { width: 16px; height: 25px; border: 1.5px solid currentColor; border-radius: 9px; position: relative; }
-.cv-hint .mouse::after { content: ""; position: absolute; left: 50%; top: 5px; width: 2px; height: 5px; margin-left: -1px; border-radius: 1px; background: currentColor; animation: wheel 1.8s ease-in-out infinite; }
+.secs-hint:hover, .secs-hint:focus-visible { color: #EDE6D8; outline: none; }
+.secs-hint.off { opacity: 0; pointer-events: none; }
+.secs-hint .mouse { width: 16px; height: 25px; border: 1.5px solid currentColor; border-radius: 9px; position: relative; }
+.secs-hint .mouse::after { content: ""; position: absolute; left: 50%; top: 5px; width: 2px; height: 5px; margin-left: -1px; border-radius: 1px; background: currentColor; animation: wheel 1.8s ease-in-out infinite; }
 @keyframes wheel { 0%, 20% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(7px); opacity: 0; } 100% { opacity: 0; } }
 
 /* texto del CV: en escritorio solo para lectores de pantalla (se lee en la escena); en móvil, panel inferior */
@@ -143,34 +137,51 @@ body[data-page="sobre-mi"] .back-home { left: auto; bottom: auto; right: 24px; t
 .cv-index span { font: 500 15px/1.2 "Oswald", sans-serif; letter-spacing: .1em; text-transform: uppercase; }
 .cv-index small { display: block; margin-top: 3px; font: 400 12px/1 "Geist", sans-serif; letter-spacing: 0; text-transform: none; color: rgba(237, 230, 216, .55); }
 
-.cv-nav .s { display: none; }
-.cv-hint:not(.icon) .mouse { display: none; }
-.cv-hint:not(.icon) { letter-spacing: .18em; color: rgba(237, 230, 216, .5); }
+.secs .s { display: none; }
+.secs-hint:not(.icon) .mouse { display: none; }
+.secs-hint:not(.icon) { letter-spacing: .18em; color: rgba(237, 230, 216, .5); }
 
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
-  body[data-page="sobre-mi"] .back-home { right: 12px; top: 10px; padding: 8px 12px; font-size: 10px; }
-  .cv-nav {
+  .back-home { right: 12px; top: 10px; padding: 8px 12px; font-size: 10px; }
+  .secs {
     left: 8px; right: 8px; bottom: calc(10px + env(safe-area-inset-bottom)); transform: none; justify-content: space-between;
     gap: 0; padding: 4px; overflow-x: auto; scrollbar-width: none;
   }
-  .cv-nav::-webkit-scrollbar { display: none; }
-  .cv-nav button { flex: 1 0 auto; justify-content: center; padding: 10px 8px; font-size: 10px; letter-spacing: .08em; }
-  .cv-nav button .n, .cv-nav button .t { display: none; }
-  .cv-nav button .s { display: inline; }
-  .cv-hint { bottom: calc(64px + env(safe-area-inset-bottom)); font-size: 10px; letter-spacing: .16em; white-space: nowrap; }
+  .secs::-webkit-scrollbar { display: none; }
+  .secs button { flex: 1 0 auto; justify-content: center; padding: 10px 8px; font-size: 10px; letter-spacing: .08em; }
+  .secs button .n, .secs button .t { display: none; }
+  .secs button .s { display: inline; }
+  .secs-hint { bottom: calc(64px + env(safe-area-inset-bottom)); font-size: 10px; letter-spacing: .16em; white-space: nowrap; }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .cv-hint .mouse::after, .cv-read .cv-sec.on { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .secs-hint .mouse::after, .pj-card.in { animation: none; } }
 
-/* Inversión: sala de forex */
-body[data-page="deporte"] .back-home, body[data-page="inversion"] .back-home { left: auto; bottom: auto; right: 24px; top: 14px; }
-.room-tag { position: fixed; left: 28px; bottom: 26px; margin: 0; display: grid; gap: 4px; pointer-events: none; }
-.room-tag b { font: 600 13px/1 "Oswald", sans-serif; letter-spacing: .22em; text-transform: uppercase; color: #EDE6D8; }
-.room-tag span { font-size: 12px; letter-spacing: .04em; color: rgba(237, 230, 216, .55); }
+/* ---------- proyectos: ficha del proyecto (a la derecha; abajo en pantallas estrechas) ---------- */
+.pj-card {
+  position: fixed; right: 28px; top: 50%; transform: translateY(-50%); width: min(400px, 36vw); padding: 26px 26px 22px;
+  background: rgba(12, 12, 14, .78); border: 1px solid rgba(237, 230, 216, .12); border-radius: 18px;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.pj-card.in > * { animation: rise .6s .15s both; }
+.pj-card .kick { margin: 0 0 12px; font: 500 11px/1.4 "Oswald", sans-serif; letter-spacing: .2em; text-transform: uppercase; color: rgba(237, 230, 216, .6); }
+.pj-card .kick b { color: var(--c, #e07062); font-weight: 600; filter: brightness(1.45) saturate(.9); }
+.pj-card h2 { margin: 0 0 10px; font: 600 clamp(26px, 2.6vw, 36px)/1.05 "Oswald", sans-serif; letter-spacing: .03em; text-transform: uppercase; }
+.pj-card p { margin: 0 0 18px; font-size: 14.5px; line-height: 1.55; color: rgba(237, 230, 216, .8); }
+.pj-card .where { margin: 12px 0 0; font-size: 12px; color: rgba(237, 230, 216, .45); }
+body[data-page="proyectos"] .secs-hint { left: calc((100vw - min(400px, 36vw) - 56px) / 2); }
+/* en la vista general la ficha baja a la izquierda, sobre el suelo, para no tapar la galería */
+@media (min-width: 761px) and (min-aspect-ratio: 1/1) { .pj-card[data-i="0"] { right: auto; left: 28px; top: auto; bottom: 92px; transform: none; width: min(360px, 32vw); } }
+
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
-  body[data-page="deporte"] .back-home, body[data-page="inversion"] .back-home { right: 12px; top: 10px; padding: 8px 12px; font-size: 10px; }
-  .room-tag { left: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); }
+  .pj-card {
+    left: 8px; right: 8px; top: auto; bottom: calc(66px + env(safe-area-inset-bottom)); transform: none; width: auto;
+    max-height: min(46vh, 360px); overflow-y: auto; padding: 18px 18px 16px; border-radius: 14px;
+  }
+  .pj-card h2 { font-size: 24px; }
+  .pj-card p { font-size: 13.5px; margin-bottom: 14px; }
+  .pj-card .where { display: none; }
+  body[data-page="proyectos"] .secs-hint { display: none; }
 }
 
 /* legibilidad sobre la escena: halo oscuro detrás de los textos que pueden quedar encima de la cadena o la lámpara */
-.brand, .hint, .ball .kick, .ball h1, .ball .soon, .cv-hint, .room-tag { text-shadow: 0 0 4px rgba(0, 0, 0, .9), 0 0 12px rgba(0, 0, 0, .8), 0 0 24px rgba(0, 0, 0, .6); }
+.brand, .hint, .ball .kick, .ball h1, .ball .soon, .secs-hint { text-shadow: 0 0 4px rgba(0, 0, 0, .9), 0 0 12px rgba(0, 0, 0, .8), 0 0 24px rgba(0, 0, 0, .6); }

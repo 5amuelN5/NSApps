@@ -1,14 +1,12 @@
-// Utilidades compartidas: colores, salas, ruido, texturas y dibujo de gráficos.
+// Utilidades compartidas: fuentes, números, azar con semilla, ruido y texturas de canvas.
 import * as THREE from 'three';
 
 export const FONT = '"Geist", ui-sans-serif, system-ui, sans-serif';
 export const PRINT = '"Oswald", "Arial Narrow", sans-serif';
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-export const lerp = (a, b, t) => a + (b - a) * t;
 export const ease = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 export const damp = (a, b, l, dt) => a + (b - a) * (1 - Math.exp(-l * dt));
-export const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
 export function rng(seed) {
   let s = seed % 2147483647; if (s <= 0) s += 2147483646;
