@@ -34,7 +34,7 @@ Cada página tiene un solo `<h1>` (su titular); el nombre del diario en la cabec
 
 ## Retícula
 
-Ancho máximo 1200 px. La portada usa tres columnas (texto · foto · redacción) con el dato curioso bajo la noticia principal, y debajo una banda por sección con tarjetas del mismo tamaño. Por debajo de 980 px pasa a dos columnas y por debajo de 640 px a una.
+Ancho máximo entre 1200 y 1440 px: crece con la pantalla (82 % del ancho) para aprovechar los monitores grandes. La portada usa tres columnas (texto · foto · redacción) con el dato curioso bajo la noticia principal, y debajo una banda por sección con tarjetas del mismo tamaño. Por debajo de 980 px pasa a dos columnas y por debajo de 640 px a una.
 
 ## Componentes
 

@@ -1,9 +1,10 @@
 /* Núñez Souto Journal — estilos comunes de todas las páginas del diario (las genera tools/diario.mjs) */
 :root{color-scheme:light dark;--paper:light-dark(#f6f2e8,#171512);--paper2:light-dark(#efe9db,#201d19);--ink:light-dark(#1b1a17,#ece5d6);--ink2:light-dark(#57524a,#b1a999);--rule:light-dark(#1b1a17,#ece5d6);--soft:light-dark(#cfc6b4,#3a352e);
   --ocio:light-dark(#8a5a00,#f2b92e);--tec:light-dark(#2347d1,#7c98ff);--campus:light-dark(#0f6b4f,#3cc596);--tecnologia:var(--tec);--redaccion:var(--ink);--red:light-dark(#b3261e,#ff7b6e);
-  --hl:"Libre Caslon Text",Georgia,serif;--sans:"Libre Franklin",Arial,sans-serif;--goth:"UnifrakturMaguntia",serif;--max:1200px}
+  --hl:"Libre Caslon Text",Georgia,serif;--sans:"Libre Franklin",Arial,sans-serif;--goth:"UnifrakturMaguntia",serif;--max:clamp(1200px,82vw,1440px)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+img{max-width:100%;height:auto}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .skip{position:absolute;left:12px;top:-60px;z-index:50;font:600 14px/1 var(--sans);padding:12px 16px;background:var(--ink);color:var(--paper);border:0;border-radius:2px;cursor:pointer}
 .skip:focus{top:12px}
@@ -34,10 +35,10 @@ h1,h2,h3,.h1{font-family:var(--hl);font-weight:700;margin:0;line-height:1.24;let
 .theme{justify-self:end;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border:1px solid var(--soft);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer;font:600 12px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase}
 .theme:hover{border-color:var(--ink)}
 nav.secnav{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--rule)}
-nav.secnav .wrap{display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.secnav .wrap{display:flex;align-items:center;overflow-x:auto;scrollbar-width:none}
 nav.secnav .wrap::-webkit-scrollbar{display:none}
-.mini{font:400 22px/1 var(--goth);text-decoration:none;white-space:nowrap;margin-right:auto;padding:12px 10px 12px 0;opacity:0;width:0;overflow:hidden;visibility:hidden;transition:opacity .3s,width .3s}
-.stuck .mini{opacity:1;width:auto;visibility:visible}
+.mini{font:400 22px/1 var(--goth);text-decoration:none;white-space:nowrap;padding:12px 0;opacity:0;width:0;overflow:hidden;visibility:hidden;transition:opacity .3s,width .3s}
+.stuck .mini{opacity:1;width:auto;visibility:visible;margin-right:auto;padding-right:10px}
 
 .secnav .items{display:flex;gap:2px;margin:0 auto;flex:none}
 .secnav a.s{flex:none}
@@ -89,12 +90,11 @@ nav.secnav .wrap::-webkit-scrollbar{display:none}
 .bandhead p{margin:0;color:var(--ink2);font-size:15px;flex:1}
 .bandhead .all{font:800 12px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:var(--c)}
 .bandhead .all:hover,.bandhead h2 a:hover{text-decoration:underline}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 32px;clip-path:inset(-12px -8px -12px -8px)}
 .cards.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.cards>*{padding:0 16px;border-left:1px solid var(--soft)}
-.cards>:nth-child(4n+1){border-left:0;padding-left:0}.cards>:nth-child(4n){padding-right:0}
-.cards.c3>*{border-left:1px solid var(--soft);padding:0 16px}.cards.c3>:nth-child(3n+1){border-left:0;padding-left:0}.cards.c3>:nth-child(3n){padding-right:0}
-.cards.c3>:nth-child(n+4){margin-top:22px}
+/* todas las columnas miden lo mismo; la regla vertical va en mitad del hueco y la de la primera columna queda recortada */
+.cards>*{position:relative}
+.cards>::before{content:'';position:absolute;left:-16px;top:0;bottom:0;border-left:1px solid var(--soft)}
 .card{display:flex;flex-direction:column;text-decoration:none}
 .card img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;display:block;margin-bottom:10px}
 .card h3{font-size:20px}
@@ -103,7 +103,7 @@ nav.secnav .wrap::-webkit-scrollbar{display:none}
 .steps{list-style:none;margin:0;padding:0;counter-reset:s}
 .steps.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px}
 .steps.row li{grid-template-columns:1fr;gap:6px;padding:12px 0}
-.panel{display:flex;flex-direction:column;justify-content:center}
+.panel{display:flex;flex-direction:column;justify-content:flex-start;padding-top:4px}
 .panel .nx{margin:12px 0 0;color:var(--ink2);font-size:15px}
 .span2{grid-column:span 2}
 .steps li{counter-increment:s;display:grid;grid-template-columns:auto 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--soft)}
@@ -203,9 +203,7 @@ main{animation:fade .35s ease}
   .lead{grid-template-columns:1fr 1fr;grid-template-areas:'fig fig' 'txt rail' 'fact fact'}.lead figure{padding:0;margin-bottom:18px}
   .lead .txt{padding-left:0}.lead>.rail{border-left:1px solid var(--soft)}
   .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .cards>*{padding:0 14px}.cards>:nth-child(2n+1){border-left:0;padding-left:0}.cards>:nth-child(2n){padding-right:0}.cards>:nth-child(n+3){margin-top:22px}
-  .cards.c3{grid-template-columns:repeat(2,minmax(0,1fr))}.cards.c3>*{border-left:1px solid var(--soft);padding:0 14px;margin-top:0}
-  .cards.c3>:nth-child(2n+1){border-left:0;padding-left:0}.cards.c3>:nth-child(2n){padding-right:0}.cards.c3>:nth-child(n+3){margin-top:22px}
+  .cards.c3{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:640px){
   body{font-size:16px}
@@ -219,9 +217,8 @@ main{animation:fade .35s ease}
   .lead>.rail,.split>:last-child,.people>a:last-child{border-top:1px solid var(--soft);padding-top:18px!important;margin-top:18px}
   .lead>.factrow{padding:18px 0 0!important}
   .cards,.cards.c3{grid-template-columns:1fr}
-  .cards>*,.cards.c3>*{padding:0!important;border-left:0!important;margin-top:0!important;border-top:1px solid var(--soft);padding-top:16px!important}
-  .cards>:first-child{border-top:0;padding-top:0!important}
-  .cards>*+*{margin-top:16px!important}
+  .cards{gap:16px;clip-path:none}.cards>::before{display:none}
+  .cards>*+*{border-top:1px solid var(--soft);padding-top:16px}
     .card{display:grid;grid-template-columns:minmax(0,1fr) 104px;column-gap:14px;align-content:start}
   .card>*{grid-column:1}
   .card img{grid-column:2;grid-row:1/span 6;aspect-ratio:1;margin:0}
