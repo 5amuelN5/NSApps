@@ -72,7 +72,7 @@ function page({ title, desc, path, image, here = '', body, scripts = '' }) {
   <div class="mast"><p class="h1"><a href="/" aria-label="Núñez Souto Journal, ir a la portada">Núñez Souto Journal</a></p></div>
   <div class="dateline"><i>«Todo lo que cabe en una pestaña»</i><span data-madrid></span><button type="button" id="theme" class="theme" aria-pressed="false">Edición de noche</button></div>
 </header>
-<nav class="secnav" id="secnav" aria-label="Secciones"><div class="wrap"><a class="mini" href="/">Núñez Souto Journal</a><div class="items">${items}</div></div></nav>
+<nav class="secnav" id="secnav" aria-label="Secciones"><div class="wrap"><a class="mini" href="/">Núñez Souto Journal</a><button type="button" class="menu" aria-expanded="false" aria-controls="secitems"><span class="burger" aria-hidden="true"></span><span>Secciones</span></button><div class="items" id="secitems">${items}</div></div></nav>
 <main id="v" class="wrap" tabindex="-1">
 ${body}
 </main>
@@ -161,6 +161,7 @@ for (const i of IT) {
     </div>
   </div>
 </article>
+<div class="ctabar" data-ctabar><a href="${i.app}" style="--c:var(--${i.sec})"><span class="n">${esc(i.name)}</span><span class="b">${S.act} <span aria-hidden="true">→</span></span></a></div>
 ${others.length ? `<section class="band last" aria-labelledby="h-more"><div class="bandhead" style="--c:var(--${i.sec})"><h2 id="h-more">Más en ${S.name}</h2><a class="all" href="/${i.sec}/">Ver la sección →</a></div><div class="cards c3">${others.map(card).join('')}</div></section>` : ''}`,
   }));
 }
