@@ -44,9 +44,9 @@ const page = (folder) => {
 <body data-folder="${esc(folder)}">
 <main id="main" tabindex="-1"></main>
 <noscript><p style="padding:40px;text-align:center">Esta página necesita JavaScript para mostrar su contenido.</p></noscript>
-<script src="/assets/catalog.js?v=13"></script>
+<script src="/assets/catalog.js?v=17"></script>
 <script src="/assets/photos.js?v=13"></script>
-${folder ? '' : '<script src="/assets/facts.js?v=13"></script>\n'}<script src="/assets/hub.js?v=16"></script>
+${folder ? '' : '<script src="/assets/facts.js?v=13"></script>\n'}<script src="/assets/hub.js?v=17"></script>
 </body>
 </html>
 `;

@@ -324,18 +324,22 @@ function sectionView(p) {
     <div class="plates" id="grid"></div>
   </section>`}`;
 }
+/* filtros: en Juegos, por modo de juego; en el resto, por tipo */
+const MODOS = ['Multijugador', 'Individual'];
+const facet = (i) => (topOf(i.folder) === 'juegos' && i.modo) || i.kind;
 function toolbar(all) {
-  const kinds = [...new Set(all.map((i) => i.kind))];
+  const isGames = topOf(here) === 'juegos';
+  const kinds = isGames ? MODOS.filter((m) => all.some((i) => facet(i) === m)) : [...new Set(all.map(facet))];
   const chips = kinds.length > 1
-    ? `<div class="chips" role="group" aria-label="Filtrar por tipo"><button class="chip" type="button" data-kind="" aria-pressed="true">Todo<span class="n">${all.length}</span></button>${kinds.map((k) =>
-        `<button class="chip" type="button" data-kind="${esc(k)}" aria-pressed="false">${esc(k)}<span class="n">${all.filter((i) => i.kind === k).length}</span></button>`).join('')}</div>`
+    ? `<div class="chips" role="group" aria-label="${isGames ? 'Filtrar por modo de juego' : 'Filtrar por tipo'}"><button class="chip" type="button" data-kind="" aria-pressed="true">${isGames ? 'Todos' : 'Todo'}<span class="n">${all.length}</span></button>${kinds.map((k) =>
+        `<button class="chip" type="button" data-kind="${esc(k)}" aria-pressed="false">${esc(k)}<span class="n">${all.filter((i) => facet(i) === k).length}</span></button>`).join('')}</div>`
     : '<span></span>';
   return `<div class="toolbar rv">${chips}${all.length > 1 ? `<label class="sort">Ordenar<select id="sort"><option value="new">Más recientes</option><option value="az">A–Z</option></select></label>` : ''}</div>`;
 }
 function drawGrid() {
   const grid = $('#grid'); if (!grid) return;
   const hasSubs = subfolders(here).length > 0;
-  let list = itemsUnder(here).filter((i) => !state.kind || i.kind === state.kind);
+  let list = itemsUnder(here).filter((i) => !state.kind || facet(i) === state.kind);
   if (state.sort === 'az') list = [...list].sort(byName);
   grid.innerHTML = list.length
     ? list.map((i) => plate(i, { where: hasSubs })).join('')
