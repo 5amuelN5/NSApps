@@ -219,34 +219,19 @@ export function createBingo(ctx) {
     }
   }
 
-  /* cartón horizontal colgado de una cadena, pegado a la cámara para que siempre quede a la izquierda */
+  /* cartón horizontal flotando en el aire, pegado a la cámara para que siempre quede a la izquierda */
   const card = makeCard();
   card.tex.anisotropy = renderer.capabilities.getMaxAnisotropy(); card.tex.generateMipmaps = true; card.tex.minFilter = THREE.LinearMipmapLinearFilter;
-  const CW = .17, CH = .118, HANG = .5;
+  const CW = .17, CH = .118;
   // el cartón se pinta en una pasada aparte, después del post (sin desenfoque, grano ni aberración): siempre nítido
   const overlay = new THREE.Scene(), ocam = new THREE.PerspectiveCamera(30, 1, .02, 5); overlay.add(ocam);
   overlay.environment = scene.environment; overlay.add(new THREE.HemisphereLight(0xffe6c8, 0x000000, .08));
   const holder = new THREE.Group(); ocam.add(holder);
-  const pivot = new THREE.Group(); pivot.position.y = CH / 2 + HANG; holder.add(pivot);   // punto de cuelgue, fuera de plano
-  const hang = new THREE.Group(); hang.position.y = -(CH / 2 + HANG); pivot.add(hang);
+  const float = new THREE.Group(); holder.add(float);   // el cartón flota: sube, baja y se ladea muy despacio
   {
     const paperBack = new THREE.MeshStandardMaterial({ color: 0xe8e1d2, roughness: .9 }), edge = new THREE.MeshStandardMaterial({ color: 0xd9d0bf, roughness: .9 });
     const paper = new THREE.Mesh(new THREE.BoxGeometry(CW, CH, .0012), [edge, edge, edge, edge, new THREE.MeshStandardMaterial({ map: card.tex, roughness: .85, envMapIntensity: .05 }), paperBack]);
-    hang.add(paper); card.mesh = paper;
-    // dos ojales de latón en las esquinas de arriba y una cadena en cada uno
-    const eyeY = CH / 2 - .0085;
-    const linkGeo = new THREE.TorusGeometry(.0034, .0009, 8, 20); linkGeo.scale(1, 1.55, 1);
-    const pitch = .0088, n = Math.ceil((HANG + .02) / pitch), mtx = new THREE.Matrix4(), qq = new THREE.Quaternion(), one = V(1, 1, 1);
-    const links = new THREE.InstancedMesh(linkGeo, M.brass, n);
-    [0].forEach((x, k) => {
-      [1, -1].forEach(sd => { const o = new THREE.Mesh(new THREE.TorusGeometry(.0042, .0011, 10, 28), M.brass); o.position.set(x, eyeY, sd * .0008); hang.add(o); });
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(.0062, .001, 10, 32), M.brass); ring.rotation.y = Math.PI / 2; ring.position.set(x, eyeY + .0035, 0); hang.add(ring);
-      for (let i = 0; i < n; i++) {
-        qq.setFromAxisAngle(V(0, 1, 0), i % 2 ? Math.PI / 2 : 0);
-        mtx.compose(V(x, eyeY + .0098 + i * pitch, 0), qq, one); links.setMatrixAt(k * n + i, mtx);
-      }
-    });
-    hang.add(links);
+    float.add(paper); card.mesh = paper;
   }
   // luz de la lámpara que cae sobre el cartón (solo alcanza unos centímetros)
   const cardLight = new THREE.PointLight(0xffd2a0, .7, .7, 2); cardLight.position.set(.07, .16, .2); holder.add(cardLight);
@@ -265,7 +250,7 @@ export function createBingo(ctx) {
     portrait = aspect < 1;
     const fov = portrait ? 46 : 32, tn = Math.tan(fov * Math.PI / 360);
     if (portrait) {
-      // en vertical: cartón más estrecho a la izquierda, para que la cadena baje por el lado y no cruce el bombo
+      // en vertical: cartón más estrecho, abajo a la izquierda, sin tapar el bombo
       const d = .42, hw = d * tn * aspect, hh = d * tn, sc = Math.min(.7, (hw * 2 * .56) / CW);
       cardRest.s = sc; cardRest.p.set(-hw + CW * sc / 2 + hw * .1, -hh + CH * sc * .6 + hh * .07, -d); cardRest.r.set(0, .1, 0);
       shots.wide.p.set(-.13, 1.5, 1.86); shots.wide.l.set(-.12, .9, -.02);
@@ -347,10 +332,11 @@ export function createBingo(ctx) {
       dust.rotation.y = t * .02;
       holder.position.copy(cardRest.p);
       holder.rotation.copy(cardRest.r); holder.scale.setScalar(cardRest.s); cardLight.intensity = .3 * cardRest.s * cardRest.s;
-      // balanceo suave de péndulo desde el punto de cuelgue
-      pivot.rotation.z = Math.sin(t * 1.7) * .022 * (.75 + .25 * Math.sin(t * .23));
-      pivot.rotation.x = Math.sin(t * 1.3 + 1) * .008;
-      hang.rotation.y = Math.sin(t * .5) * .06;
+      // flotando: sube y baja unos milímetros y se ladea muy despacio
+      float.position.y = Math.sin(t * .9) * .0035 + Math.sin(t * .37 + 1) * .0015;
+      float.rotation.z = Math.sin(t * .6 + .5) * .018;
+      float.rotation.x = Math.sin(t * .75 + 1) * .03;
+      float.rotation.y = Math.sin(t * .45) * .05;
       // la lámpara también se mece un poco desde el techo (la luz y las sombras la siguen)
       lamp.rotation.z = Math.sin(t * 1.1) * .007 * (.8 + .2 * Math.sin(t * .17));
       lamp.rotation.x = Math.sin(t * .83 + 2) * .004;
