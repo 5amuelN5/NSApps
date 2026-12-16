@@ -322,10 +322,10 @@ export async function createGaleria(ctx, walls) {
     const navs = document.body.classList.contains('pj-has-sub') ? 150 : 100;   // menús de abajo y, encima, «Desliza para seguir la visita»
     const y0 = TOP / H, y1 = ins.b > 0 ? clamp((H - ins.b) / H, y0 + .3, 1) : (H - navs) / H;
     // el cuadro va justo en el centro de la pantalla y tan grande como deje la ficha de la derecha (sin taparse)
-    // el cuadro, grande y centrado en el hueco que deja la ficha (a la derecha en el ordenador, abajo en el móvil)
-    const x1 = nw ? 1 : clamp((W - ins.r) / W, .5, 1);
-    const bh = top - bot, visH = Math.max(bh / ((y1 - y0) * .99), s.fw / (x1 * .94) / asp), visW = visH * asp;
-    const sx = (.5 - x1 / 2) * visW, camY = (bot + top) / 2 - (.5 - (y0 + y1) / 2) * visH;
+    // el cuadro, justo en el centro de la pantalla y tan grande como deje la ficha de la derecha sin taparlo
+    const half = nw ? .48 : clamp((W / 2 - ins.r - 14) / W, .18, .48);
+    const bh = top - bot, visH = Math.max(bh / ((y1 - y0) * .99), s.fw / (half * 2) / asp), visW = visH * asp;
+    const sx = 0, camY = (bot + top) / 2 - (.5 - (y0 + y1) / 2) * visH;
     let d = visH / 2 / tn, f = fov;
     if (d > w.maxD) { d = w.maxD; f = 2 * Math.atan(visH / 2 / d) * 180 / Math.PI; }
     const c = at(s.side, s.t, camY).addScaledVector(w.r, sx);

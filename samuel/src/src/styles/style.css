@@ -172,7 +172,7 @@ body[data-page="sobre-mi"] #gl, body[data-page="proyectos"] #gl { touch-action: 
 }
 /* con un cuadro delante, la ficha es más estrecha: el cuadro va en el centro y grande */
 /* en el ordenador, delante de un cuadro, la ficha va a la derecha y algo más estrecha: el cuadro, grande a su izquierda */
-@media (min-width: 761px) and (min-aspect-ratio: 1/1) { .pj-card[data-type="item"], .pj-card[data-type="mona"] { width: min(340px, 26vw); padding: 22px 22px 18px; } }
+@media (min-width: 761px) and (min-aspect-ratio: 1/1) { .pj-card[data-type="item"], .pj-card[data-type="mona"] { right: 20px; width: min(300px, 22vw); padding: 20px 20px 16px; } }
 .pj-card.in > * { animation: rise .6s .15s both; }
 .pj-card .kick { margin: 0 0 12px; font: 500 11px/1.4 "Oswald", sans-serif; letter-spacing: .2em; text-transform: uppercase; color: rgba(237, 230, 216, .6); }
 .pj-card .kick b { color: var(--c, #e07062); font-weight: 600; filter: brightness(1.35) saturate(.9); }
