@@ -1,11 +1,11 @@
 ---
 name: apuntes-html
-description: Crea una web de estudio en un solo archivo HTML (como las de Privacidad, Sostenibilidad o Metodologías Ágiles de apuntes.nunezsouto.com) a partir del material de una asignatura que suba el usuario (temario en PDF/PPTX/DOCX, exámenes, preguntas de ejemplo, ejercicios). Incluye temario con diapositivas, ideas clave y simuladores, cientos de preguntas tipo test con ayuda, simulacros cronometrados, casos prácticos resueltos con examen de casos, laboratorio interactivo, flashcards y glosario, con un color elegido al azar. Úsala cuando el usuario escriba /apuntes-html o pida «hazme un html de apuntes / una web de estudio / un preparador del examen» de una asignatura.
+description: Crea una web de estudio en un solo archivo HTML (como las de Privacidad, Sostenibilidad o Metodologías Ágiles de nunezsouto.com/campus) a partir del material de una asignatura que suba el usuario (temario en PDF/PPTX/DOCX, exámenes, preguntas de ejemplo, ejercicios). Incluye temario con diapositivas, ideas clave y simuladores, cientos de preguntas tipo test con ayuda, simulacros cronometrados, casos prácticos resueltos con examen de casos, laboratorio interactivo, flashcards y glosario, con un color elegido al azar. Úsala cuando el usuario escriba /apuntes-html o pida «hazme un html de apuntes / una web de estudio / un preparador del examen» de una asignatura.
 ---
 
 # apuntes-html
 
-Convierte el material de una asignatura en una web de estudio de un solo archivo `index.html`, con el mismo motor que las webs de apuntes.nunezsouto.com. Todo el texto va en **español de España**.
+Convierte el material de una asignatura en una web de estudio de un solo archivo `index.html`, con el mismo motor que las webs de nunezsouto.com/campus. Todo el texto va en **español de España**.
 
 `KIT` = la carpeta `kit/` junto a este SKILL.md. `REF` = la carpeta `reference/`.
 
@@ -114,12 +114,13 @@ Debe decir `SIN ERRORES` y `widgetsVacios: 0`. Mira las capturas de `CARPETA/.ca
 
 La web es el repositorio **5amuelN5/NSApps** (Worker «inicio» de Cloudflare; las instrucciones generales están en su README).
 
-1. Copia la web a `apuntes/<curso>/<cuatrimestre>/<slug>/index.html` (p. ej. `apuntes/4-empresa-y-tecnologia/1-cuatrimestre/<slug>/`).
+1. Copia la web a `campus/<slug>/revisar/index.html` (sin carpetas de curso: la URL es corta).
 2. Carátula: `node KIT/cover.js CARPETA/index.html REPO/covers/<slug>.jpg`.
-3. Añade la entrada en `ITEMS` de `assets/catalog.js`, junto a las otras de su cuatrimestre: `id`, `folder`, `url`, `name`, `kind:'Preparador del examen final'`, `date` (hoy), `cover`, `desc` (una frase con las cifras). Si la carpeta del cuatrimestre es nueva, añádela a `FOLDERS` y ejecuta `node tools/hub-pages.mjs`.
-4. Haz commit y push a `main`.
-5. Publica: `python3 KIT/deploy_nsapps.py REPO <ruta del index.html> assets/catalog.js covers/<slug>.jpg`. Intenta `wrangler deploy`; si la subida de estáticos está bloqueada (en las sesiones en la nube de Claude devuelve 401), sirve esos archivos desde el propio Worker y los apunta en `worker/bridge.json`. Haz commit de `worker/bridge.json`.
-6. Comprueba la URL final, `https://apuntes.nunezsouto.com/<curso>/<cuatrimestre>/<slug>/`, y la página del cuatrimestre.
+3. Añade la entrada en `ITEMS` de `assets/catalog.js`, junto a las otras de su cuatrimestre: `id` (el slug), `sec:'campus'`, `grupo` (curso y cuatrimestre, p. ej. `'4.º · 2.º cuatrimestre'`: la sección Campus agrupa por él), `name`, `kind:'Preparador del examen'`, `date` (hoy), `cover`, `desc` (una frase con las cifras) y, si quieres, `titular`, `entradilla`, `cuerpo` e `incluye` (la noticia de su página).
+4. Genera las páginas del diario: `node tools/diario.mjs` (crea `campus/<slug>/index.html`, la portada, la sección y el sitemap).
+5. Haz commit en una rama y abre una pull request; súbelo a `main` solo si el usuario lo dice.
+6. Publica (solo si hace falta sin esperar al despliegue automático): `python3 KIT/deploy_nsapps.py REPO campus/<slug>/revisar/index.html campus/<slug>/index.html assets/catalog.js covers/<slug>.jpg`. Intenta `wrangler deploy`; si la subida de estáticos está bloqueada (en las sesiones en la nube de Claude devuelve 401), sirve esos archivos desde el propio Worker y los apunta en `worker/bridge.json`. Haz commit de `worker/bridge.json`.
+7. Comprueba la página `https://nunezsouto.com/campus/<slug>/` y los apuntes en `https://nunezsouto.com/campus/<slug>/revisar/`.
 
 ## Reglas
 

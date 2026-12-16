@@ -1,5 +1,5 @@
 // Publicación de nunezsouto.com en Cloudflare Workers (Worker «inicio»).
-// worker/index.js reparte cada subdominio a su carpeta; el resto son archivos estáticos.
+// worker/index.js manda www a nunezsouto.com y muestra 404.html en lo que no existe; el resto son archivos estáticos.
 {
   "name": "inicio",
   "main": "worker/index.js",
@@ -12,11 +12,8 @@
     "not_found_handling": "none"
   },
   "routes": [
-    { "pattern": "www.nunezsouto.com", "custom_domain": true },
     { "pattern": "nunezsouto.com", "custom_domain": true },
-    { "pattern": "juegos.nunezsouto.com", "custom_domain": true },
-    { "pattern": "herramientas.nunezsouto.com", "custom_domain": true },
-    { "pattern": "apuntes.nunezsouto.com", "custom_domain": true }
+    { "pattern": "www.nunezsouto.com", "custom_domain": true }
   ],
   "workers_dev": false,
   "preview_urls": false,

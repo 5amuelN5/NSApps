@@ -3,20 +3,14 @@
 //   - si no se puede leer (sin red, vista previa…), se usa la copia que se guardó al compilar (CATALOGO, ver build.mjs).
 // La pared de Apuntes lleva un solo cuadro: una maqueta inventada de una web de apuntes (se dibuja en galeria.js).
 
-export const HUB = 'https://www.nunezsouto.com';
+export const HUB = 'https://nunezsouto.com';
 
-// las tres paredes, en el orden del recorrido: izquierda, fondo, derecha
+// las tres paredes, en el orden del recorrido: izquierda, fondo, derecha (sec = sección del diario)
 const WALLS = [
-  { id: 'juegos', side: 'left', roman: 'I', name: 'Juegos', col: '#F2A900', open: 'Jugar', all: 'Ver todos los juegos', one: 'juego', many: 'juegos' },
-  { id: 'apuntes', side: 'back', roman: 'II', name: 'Apuntes', col: '#127A5B', open: 'Abrir', all: 'Ver todos los apuntes', one: 'asignatura', many: 'asignaturas' },
-  { id: 'herramientas', side: 'right', roman: 'III', name: 'Herramientas', col: '#2E5BFF', open: 'Abrir', all: 'Ver todas las herramientas', one: 'herramienta', many: 'herramientas' },
+  { id: 'juegos', sec: 'ocio', side: 'left', roman: 'I', name: 'Juegos', col: '#F2A900', open: 'Jugar', all: 'Ver todos los juegos', one: 'juego', many: 'juegos' },
+  { id: 'apuntes', sec: 'campus', side: 'back', roman: 'II', name: 'Apuntes', col: '#127A5B', open: 'Abrir', all: 'Ver todos los apuntes', one: 'asignatura', many: 'asignaturas' },
+  { id: 'herramientas', sec: 'tecnologia', side: 'right', roman: 'III', name: 'Herramientas', col: '#2E5BFF', open: 'Abrir', all: 'Ver todas las herramientas', one: 'herramienta', many: 'herramientas' },
 ];
-
-/* /juegos/dominium/ → https://juegos.nunezsouto.com/dominium/ */
-function siteUrl(path) {
-  const [, section, ...rest] = path.split('/');
-  return `https://${section}.nunezsouto.com/${rest.join('/')}`;
-}
 
 function liveCatalog(ms = 3000) {
   return new Promise(res => {
@@ -30,12 +24,13 @@ function liveCatalog(ms = 3000) {
 
 export async function loadWalls() {
   const live = await liveCatalog();
-  const cat = live && Array.isArray(live.ITEMS) && Array.isArray(live.FOLDERS) ? live : CATALOGO;   // eslint-disable-line no-undef
+  const cat = live && Array.isArray(live.ITEMS) && Array.isArray(live.SECTIONS) ? live : CATALOGO;   // eslint-disable-line no-undef
   return WALLS.map(w => {
-    const folder = cat.FOLDERS.find(f => f.path === w.id) || {};
-    const items = cat.ITEMS.filter(it => it.folder === w.id || it.folder.startsWith(w.id + '/')).map(it => ({
-      id: it.id, name: it.name, kind: it.kind || '', desc: it.desc || '', url: siteUrl(it.url), cover: it.cover ? HUB + it.cover : null,
+    const sec = cat.SECTIONS.find(s => s.id === w.sec) || {};
+    const items = cat.ITEMS.filter(it => it.sec === w.sec).map(it => ({
+      // el botón abre directamente el juego, la herramienta o los apuntes: nunezsouto.com/<sec>/<id>/<jugar|usar|revisar>/
+      id: it.id, name: it.name, kind: it.kind || '', desc: it.desc || '', url: `${HUB}/${w.sec}/${it.id}/${sec.sub || ''}${sec.sub ? '/' : ''}`, cover: it.cover ? HUB + it.cover : null,
     }));
-    return { ...w, col: folder.color || w.col, desc: folder.desc || '', home: `https://${w.id}.nunezsouto.com/`, items };
+    return { ...w, desc: sec.desc || '', home: `${HUB}/${w.sec}/`, items };
   });
 }

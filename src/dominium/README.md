@@ -20,7 +20,7 @@ Para regenerar la web tras un cambio:
 
 ```bash
 SERVER_URL=https://dominium-gt9w.onrender.com npm run build
-rm -rf ../../dominium && cp -R dist ../../dominium
+rm -rf ../../ocio/dominium/jugar && cp -R dist ../../ocio/dominium/jugar
 ```
 
 ## Cómo funciona el online
