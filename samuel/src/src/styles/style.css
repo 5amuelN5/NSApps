@@ -32,13 +32,13 @@ body { font: 400 15px/1.5 "Geist", ui-sans-serif, system-ui, sans-serif; -webkit
   transition: opacity .6s; pointer-events: none; white-space: nowrap;
 }
 .hint.off { opacity: 0; }
-/* bienvenida del bingo: aparece al entrar y se va sola a los 5 s */
-.welcome { position: fixed; left: 50%; top: 50%; z-index: 5; width: min(600px, 88vw); padding: 40px 44px 36px; transform: translate(-50%, -46%); text-align: center;
-  background: rgba(10, 9, 8, .72); border: 1px solid rgba(237, 230, 216, .16); border-radius: 16px; backdrop-filter: blur(8px);
+/* bienvenida del bingo: solo texto, justo encima del cartón (left y top los pone el bingo); se va sola a los 5 s */
+.welcome { position: fixed; left: 50%; top: 45%; z-index: 5; width: min(440px, 90vw); transform: translate(-50%, calc(-100% + 8px)); text-align: center;
   opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .7s, transform .7s, visibility .7s; }
-.welcome.on { opacity: 1; visibility: visible; transform: translate(-50%, -50%); }
-.welcome .hello { margin: 0 0 16px; font: 600 clamp(34px, 5.4vw, 52px)/1 "Oswald", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #EDE6D8; }
-.welcome p { margin: 0; font: 400 clamp(15px, 1.6vw, 18px)/1.6 "Geist", sans-serif; color: rgba(237, 230, 216, .8); }
+.welcome.on { opacity: 1; visibility: visible; transform: translate(-50%, -100%); }
+.welcome .hello { margin: 0 0 10px; font: 600 clamp(30px, 3.6vw, 42px)/1 "Oswald", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #EDE6D8; }
+.welcome p { margin: 0; font: 400 15px/1.55 "Geist", sans-serif; color: rgba(237, 230, 216, .82); }
+.welcome .hello, .welcome p { text-shadow: 0 0 4px rgba(0, 0, 0, .9), 0 0 14px rgba(0, 0, 0, .85), 0 0 28px rgba(0, 0, 0, .7); }
 
 .ball {
   position: fixed; left: 50%; top: 62vh; transform: translate(-50%, 12px); text-align: center; white-space: nowrap;   /* left y top los pone el bingo: debajo de la bola */

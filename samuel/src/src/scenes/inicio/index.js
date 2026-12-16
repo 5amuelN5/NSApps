@@ -1,6 +1,6 @@
 // Inicio: une la escena del bingo con su interfaz HTML (cartón accesible y bola que sale).
 // Al salir la bola, la sala se prepara mientras se mira y se entra sola a los 2 s.
-// Al llegar desde la entrada sale una bienvenida que se va sola a los 10 s (no al volver de una sala).
+// Al llegar desde la entrada sale, encima del cartón, una bienvenida que se va sola a los 5 s (no al volver de una sala).
 // El «Selecciona a dónde quieres ir» va impreso bajo el cartón 3D y el aviso de la bola sale justo debajo de la bola.
 import { createBingo, SECTIONS } from './bingo.js';
 
@@ -23,6 +23,10 @@ export function create(ctx) {
       autoGo = setTimeout(() => { if (current !== s) return; if (s.href) location.href = s.href; else ctx.go(s.id); }, 2000);
     },
     onReset() { clearTimeout(autoGo); current = null; cap.classList.remove('on'); lock(false); },
+    onCard(x, top, w) {   // la bienvenida, centrada sobre el cartón y sin salirse de la pantalla
+      const hw = hello.offsetWidth / 2 || 0, l = Math.min(Math.max(x, hw + 12), innerWidth - hw - 12);
+      hello.style.left = Math.round(l) + 'px'; hello.style.top = Math.round(top - 18) + 'px';
+    },
     onBallPos(x, y) {   // debajo de la bola, sin salirse de la pantalla
       const w = cap.offsetWidth || 0, l = Math.min(Math.max(x, w / 2 + 10), innerWidth - w / 2 - 10);
       cap.style.left = Math.round(l) + 'px'; cap.style.top = Math.round(y + 18) + 'px';
@@ -43,8 +47,8 @@ export function create(ctx) {
   addEventListener('pageshow', e => { if (e.persisted) { room.back(); const f = document.getElementById('fade'); if (f) f.classList.remove('on'); } });
   room.key = e => { if (e.key === 'Escape') room.back(); };
   room.leave = () => { room.back(); hello.classList.remove('on'); clearTimeout(helloT); };
-  // bienvenida: solo la primera vez que se entra en el bingo (al llegar desde la entrada), y se va sola a los 10 s
-  room.enter = () => { if (welcomed) return; welcomed = true; hello.classList.add('on'); clearTimeout(helloT); helloT = setTimeout(() => hello.classList.remove('on'), 10450); };
+  // bienvenida: solo la primera vez que se entra en el bingo (al llegar desde la entrada), y se va sola a los 5 s
+  room.enter = () => { if (welcomed) return; welcomed = true; hello.classList.add('on'); clearTimeout(helloT); helloT = setTimeout(() => hello.classList.remove('on'), 5450); };
   const ownPick = ui.onPick; ui.onPick = s => { hello.classList.remove('on'); ownPick(s); };
   return room;
 }
