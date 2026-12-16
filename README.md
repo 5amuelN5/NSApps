@@ -30,6 +30,10 @@ Para añadir algo:
 2. Añade una entrada en `ITEMS` de `assets/catalog.js` con su `folder` y su `url` (la ruta con la carpeta de la sección delante, por ejemplo `/juegos/<nombre>/`).
 3. Si creas una carpeta nueva, añádela a `FOLDERS` y ejecuta `node tools/hub-pages.mjs` para generar su página.
 
+## Webs de apuntes (skill `apuntes-html`)
+
+Los preparadores de examen de `apuntes/` se generan con la skill [`.claude/skills/apuntes-html`](.claude/skills/apuntes-html/SKILL.md): a partir del temario, exámenes y ejercicios de una asignatura crea un `index.html` con temario, tests, simulacros, laboratorio y glosario, con un color al azar. Su `kit/deploy_nsapps.py` publica el Worker «inicio»; si la subida de estáticos está bloqueada (sesiones en la nube), sirve los archivos nuevos desde el propio Worker y los apunta en `worker/bridge.json` hasta el siguiente `wrangler deploy` normal.
+
 ## Juegos
 
 | Juego | Jugar | Código |
