@@ -348,8 +348,10 @@ export function createBingo(ctx) {
   /* estado */
   let phase = 'idle', tPhase = 0, sel = -1, hov = -1, outPath = null, presented = 0;
   const ui = ctx.ui;
+  // salir del bingo hacia la entrada: sin bola, con un fundido a negro
+  function leaveTo(url) { const f = document.getElementById('fade'); if (f) f.classList.add('on'); setTimeout(() => { location.href = url; }, 480); }
   function pick(i) {
-    if (i === HOME) { location.href = HOME_URL; return; }
+    if (i === HOME) { leaveTo(HOME_URL); return; }
     if (phase !== 'idle' && phase !== 'shown') return;
     if (phase === 'shown') reset();
     sel = i; card.stamp(i); ui.onPick(SECTIONS[i]);
@@ -452,8 +454,8 @@ export function createBingo(ctx) {
 function makeCard() {
   const W = 1400, H = 976;
   const COLS = SECTIONS.length <= 3 ? SECTIONS.length : 2, rows = Math.ceil(SECTIONS.length / COLS), tall = COLS === 3;   // con tres: número encima del nombre
-  const G = { x: 90, y: 306, w: W - 180, h: 548 }, cw = G.w / COLS, chh = G.h / rows;
-  const FOOT = { y0: G.y + G.h + 10, y1: H - 58, w: 600 };   // zona del pie que lleva a la entrada
+  const G = { x: 90, y: 306, w: W - 180, h: 420 }, cw = G.w / COLS, chh = G.h / rows;
+  const BTN = { x: G.x, y: G.y + G.h + 34, w: G.w, h: 126 };   // botón rectangular bajo las casillas: vuelve a la entrada
   const tex = canvasTex(W, H);
   const noise = makeNoise(3), R = rng(8);
   const paper = document.createElement('canvas'); paper.width = W; paper.height = H;
@@ -493,12 +495,12 @@ function makeCard() {
     });
     g.strokeStyle = INK; g.lineWidth = 3; g.strokeRect(G.x, G.y, G.w, G.h);
     g.beginPath(); for (let c = 1; c < COLS; c++) { g.moveTo(G.x + c * cw, G.y); g.lineTo(G.x + c * cw, G.y + G.h); } for (let r = 1; r < rows; r++) { g.moveTo(G.x, G.y + r * chh); g.lineTo(G.x + G.w, G.y + r * chh); } g.stroke();
-    // pie del cartón: volver a la entrada de la web
-    const home = hov === HOME; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 48px ${PRINT}`; if ('letterSpacing' in g) g.letterSpacing = '7px';
-    const label = '←  VOLVER AL INICIO', lw = g.measureText(label).width;
-    if (home) { g.fillStyle = 'rgba(180,56,44,.15)'; g.fillRect(W / 2 - lw / 2 - 30, FOOT.y0, lw + 60, FOOT.y1 - FOOT.y0); }
-    g.fillStyle = home ? RED : '#6d665b'; g.fillText(label, W / 2 + 3, (FOOT.y0 + FOOT.y1) / 2 + 2); if ('letterSpacing' in g) g.letterSpacing = '0px';
-    FOOT.w = lw + 60;
+    // botón «Volver al inicio», rectangular, bajo las dos casillas
+    const home = hov === HOME;
+    g.fillStyle = home ? 'rgba(180,56,44,.15)' : 'rgba(34,32,28,.04)'; g.fillRect(BTN.x, BTN.y, BTN.w, BTN.h);
+    g.strokeStyle = home ? RED : INK; g.lineWidth = 3; g.strokeRect(BTN.x, BTN.y, BTN.w, BTN.h);
+    g.fillStyle = home ? RED : INK; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 58px ${PRINT}`; if ('letterSpacing' in g) g.letterSpacing = '8px';
+    g.fillText('←  VOLVER AL INICIO', W / 2 + 4, BTN.y + BTN.h / 2 + 4); if ('letterSpacing' in g) g.letterSpacing = '0px';
     tex.needsUpdate = true;
   }
   function dauber(g, x, y, k) {
@@ -516,7 +518,7 @@ function makeCard() {
     tex,
     rowAt(uv) {
       const x = uv.x * W - G.x, y = (1 - uv.y) * H - G.y, py = (1 - uv.y) * H;
-      if (py >= FOOT.y0 && py <= FOOT.y1 && Math.abs(uv.x * W - W / 2) < FOOT.w / 2) return HOME;
+      if (py >= BTN.y && py <= BTN.y + BTN.h && uv.x * W >= BTN.x && uv.x * W <= BTN.x + BTN.w) return HOME;
       if (x < 0 || y < 0 || x > G.w || y > G.h) return -1;
       const i = Math.floor(y / chh) * COLS + Math.floor(x / cw); return i < SECTIONS.length ? i : -1;
     },

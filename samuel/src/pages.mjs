@@ -386,14 +386,11 @@ p{margin:0 0 1.8mm}
 ul{margin:0;padding:0;list-style:none}
 .certs li{position:relative;padding-left:3.4mm;margin-bottom:1.3mm;font-size:8.4pt}
 .certs li::before{content:'';position:absolute;left:0;top:1.6mm;width:1.4mm;height:1.4mm;border-radius:50%;background:#1f3a5f}
-.quals{display:flex;flex-wrap:wrap;gap:1.6mm}
-.quals li{padding:1.1mm 2.6mm;border-radius:3mm;background:#101216;color:#EDE6D8;font-size:8.3pt;font-weight:500}
+.quals{margin:0;color:#33373f}
 .sk{margin-bottom:3mm}
-.sk h3{display:flex;align-items:center;gap:1.6mm;margin:0 0 1.4mm;font:600 8.8pt/1.25 "Geist",sans-serif}
-.sk h3 i{flex:none;width:2.2mm;height:2.2mm;border-radius:.6mm;background:var(--c)}
-.sk ul{display:flex;flex-direction:column;gap:.9mm}
-.sk li{display:flex;justify-content:space-between;align-items:baseline;gap:2mm;padding:.75mm 1.8mm;border-radius:1mm;background:#fff;border-left:1.4pt solid var(--c);font-size:7.9pt;font-weight:500;line-height:1.25}
-.sk li span{flex:none;color:#7a7f8c;font-size:6.8pt;font-weight:400}
+.sk h3{margin:0 0 1mm;font:600 8.9pt/1.25 "Geist",sans-serif}
+.sk li{display:flex;justify-content:space-between;align-items:baseline;gap:2mm;padding:.45mm 0;font-size:8.2pt;line-height:1.3}
+.sk li span{flex:none;color:#7a7f8c;font-size:7.2pt}
 </style></head><body><div class="page">
 <header><img src="__FOTO__" alt=""><div><h1>${esc(PERSON.name)}</h1><p class="place">${esc(PERSON.place)}</p><p class="web">samuel.nunezsouto.com</p></div></header>
 <div class="main">
@@ -403,7 +400,7 @@ ${ABOUT.paras.map(p => `<p>${esc(p)}</p>`).join('')}
 <h2>Experiencia</h2>
 ${JOBS.map(j => `<div class="job"><div class="top"><h3>${esc(j.org)}</h3><span class="when">${esc(dates(j))}</span></div><p class="role">${esc(j.role)}</p><p>${esc(withBadge(j))}</p><p class="tags">${j.tags.map(esc).join(' · ')}</p></div>`).join('')}
 <h2>Cualidades</h2>
-<ul class="quals">${QUALITIES.map(q => `<li>${esc(q)}</li>`).join('')}</ul>
+<p class="quals">${QUALITIES.map(esc).join(' · ')}.</p>
 </div>
 <aside class="side">
 <h2>Formación</h2>
@@ -412,7 +409,7 @@ ${STUDY.courses.map(c => `<div class="ed"><h3>${esc(c.t)}${c.live ? ' (en curso)
 <h2>Certificaciones</h2>
 <ul class="certs">${STUDY.certs.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
 <h2>Aptitudes</h2>
-<div class="skills">${SKILLS.map((g, i) => `<div class="sk" style="--c:${SK_COL[i % 3]}"><h3><i></i>${esc(g.g)}</h3><ul>${g.items.map(([a, b]) => `<li>${esc(a)}<span>${esc(b)}</span></li>`).join('')}</ul></div>`).join('')}</div>
+<div class="skills">${SKILLS.map(g => `<div class="sk"><h3>${esc(g.g)}</h3><ul>${g.items.map(([a, b]) => `<li>${esc(a)}<span>${esc(b)}</span></li>`).join('')}</ul></div>`).join('')}</div>
 </aside>
 </div></body></html>`;
 
