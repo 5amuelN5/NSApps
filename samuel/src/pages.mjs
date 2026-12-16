@@ -37,7 +37,15 @@ const head = ({ title, desc, path, theme }) => `<!DOCTYPE html>
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${SITE}${path}">
-<meta property="og:image" content="${SITE}/og.jpg">
+<meta property="og:image" content="${SITE}/og.jpg?v=sn2">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Samuel Núñez Souto, con su monograma SN">
+<meta property="og:site_name" content="Samuel Núñez Souto">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${SITE}/og.jpg?v=sn2">
 ${FONTS}`;
 
 /* ---------- textos comunes ---------- */
@@ -334,7 +342,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
 
   <section id="proyectos" aria-labelledby="h-pro">
     ${shead(4, 'pro', 'Proyectos', `Lo que he construido. Todo funciona en el navegador y está publicado en <a href="${HUB}/">nunezsouto.com</a>.`)}
-    ${SECS.map(s => `<div class="pgroup rv" style="--c:${s.color}"><h3>${SALA[s.id] || s.name} <small>${s.items.length} ${s.items.length === 1 ? s.uno : s.sala}</small></h3><div class="pcards">${s.items.map(i => `<a class="pcard" href="${HUB}/${s.id}/${i.id}/"><img src="${HUB}${i.cover}" alt="" loading="lazy" width="1200" height="750"><div><b>${esc(i.name)}</b><span>${esc(i.desc)}</span><em>${esc(i.kind)}</em></div></a>`).join('')}</div></div>`).join('\n    ')}
+    ${SECS.map(s => `<div class="pgroup rv" style="--c:${s.color}"><h3>${SALA[s.id] || s.name} <small>${s.items.length} ${s.items.length === 1 ? s.uno : s.sala}</small></h3><div class="pcards">${s.items.map(i => `<a class="pcard" href="${HUB}/${s.id}/${i.id}/"><img src="${HUB}${i.cover.replace(/\.jpg(\?.*)?$/, '.webp$1')}" alt="" loading="lazy" width="960" height="600"><div><b>${esc(i.name)}</b><span>${esc(i.desc)}</span><em>${esc(i.kind)}</em></div></a>`).join('')}</div></div>`).join('\n    ')}
   </section>
 </main>
 <footer><div class="wrap"><span>© ${new Date().getFullYear()} ${esc(PERSON.name)}</span><span><a href="/">Entrada</a> · <a href="/creativa/">Versión creativa</a> · <a href="/${PDF}" download>CV en PDF</a> · <a href="${HUB}/">nunezsouto.com</a></span></div></footer>

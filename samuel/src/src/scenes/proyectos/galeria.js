@@ -18,11 +18,11 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const CH = 2.7;                  // techo bajo: los cuadros se ven grandes y cerca
 const RW = 5.2;                  // ancho de la sala (pared del fondo)
 const GAP = 1.45;                // distancia entre cuadros
-const FY = 1.42;                 // centro de los cuadros
+const FY = 1.52;                 // centro de los cuadros
 const IW = 1, IH = .75;          // portada 4:3
 const MAT = .08, RAIL = .035;    // paspartú y moldura
 const MW = .64, MH = .64 * 763 / 512;   // la Mona Lisa (vertical, con su proporción)
-const SIGN_Y = 2.36;             // rótulo de sala
+const SIGN_Y = 2.46;             // rótulo de sala
 
 const SANS = '"Geist", ui-sans-serif, system-ui, sans-serif', HAND = '"Oswald", "Arial Narrow", sans-serif';
 const spaced = (g, px) => { if ('letterSpacing' in g) g.letterSpacing = px + 'px'; };
@@ -318,9 +318,9 @@ export async function createGaleria(ctx, walls) {
   function fit(s, bot, top, out) {
     const asp = W / H, w = WALL[s.side], nw = narrow(), fov = nw ? 46 : 34, tn = Math.tan(fov / 2 * Math.PI / 180);
     const navs = document.body.classList.contains('pj-has-sub') ? 120 : 72;
-    const y0 = TOP / H, y1 = nw ? clamp((H - ins.b) / H, y0 + .3, 1) : (H - navs) / H;
+    const y0 = TOP / H, y1 = ins.b > 0 ? clamp((H - ins.b) / H, y0 + .3, 1) : (H - navs) / H;
     // el cuadro va justo en el centro de la pantalla y tan grande como deje la ficha de la derecha (sin taparse)
-    const half = nw ? .495 : clamp((W / 2 - ins.r - 22) / W, .2, .495);
+    const half = nw ? .495 : .44;
     const bh = top - bot, visH = Math.max(bh / ((y1 - y0) * .99), s.fw / (half * 2) / asp), visW = visH * asp;
     const sx = 0, camY = (bot + top) / 2 - (.5 - (y0 + y1) / 2) * visH;
     let d = visH / 2 / tn, f = fov;
@@ -331,7 +331,7 @@ export async function createGaleria(ctx, walls) {
     return cut;
   }
   function facing(s, out) {
-    const bot = FY - s.oh / 2 - .15, top = FY + s.oh / 2 + .17;   // la cartela abajo y la lamparita arriba
+    const bot = FY - s.oh / 2 - .15, top = FY + s.oh / 2 + .1;   // la cartela abajo y la lamparita (casi entera) arriba
     if (fit(s, bot, top, out)) fit(s, bot, SIGN.t, out);
     return out;
   }

@@ -30,7 +30,7 @@ export async function loadWalls() {
     const sec = cat.SECTIONS.find(s => s.id === w.sec) || {};
     const items = cat.ITEMS.filter(it => it.sec === w.sec).map(it => ({
       // el botón abre directamente el juego o la herramienta: nunezsouto.com/<sec>/<id>/<jugar|usar>/
-      id: it.id, name: it.name, kind: it.kind || '', desc: it.desc || '', url: `${HUB}/${w.sec}/${it.id}/${sec.sub || ''}${sec.sub ? '/' : ''}`, cover: it.cover ? HUB + it.cover : null,
+      id: it.id, name: it.name, kind: it.kind || '', desc: it.desc || '', url: `${HUB}/${w.sec}/${it.id}/${sec.sub || ''}${sec.sub ? '/' : ''}`, cover: it.cover ? HUB + it.cover.replace(/\.jpg(\?.*)?$/, '.webp$1') : null,   // WebP: pesa un tercio
     }));
     return { ...w, desc: sec.desc || '', home: `${HUB}/${w.sec}/`, items };
   });

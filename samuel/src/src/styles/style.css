@@ -171,7 +171,21 @@ body[data-page="sobre-mi"] #gl, body[data-page="proyectos"] #gl { touch-action: 
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
 /* con un cuadro delante, la ficha es más estrecha: el cuadro va en el centro y grande */
-@media (min-width: 761px) and (min-aspect-ratio: 1/1) { .pj-card[data-type="item"], .pj-card[data-type="mona"] { width: min(330px, 25vw); padding: 22px 22px 18px; } }
+/* en el ordenador, delante de un cuadro, la ficha es una franja baja bajo el cuadro: así el cuadro va en el centro y grande */
+@media (min-width: 761px) and (min-aspect-ratio: 1/1) {
+  .pj-card[data-type="item"], .pj-card[data-type="mona"] {
+    left: 50%; right: auto; top: auto; bottom: 92px; transform: translateX(-50%); width: min(880px, 74vw); padding: 14px 22px;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 26px; align-items: center;
+  }
+  body.pj-has-sub .pj-card[data-type="item"] { bottom: 140px; }
+  .pj-card[data-type="item"] > *, .pj-card[data-type="mona"] > * { grid-column: 1; }
+  .pj-card[data-type="item"] .pj-actions { grid-column: 2; grid-row: 1 / span 3; flex-wrap: nowrap; }
+  .pj-card[data-type="item"] .kick, .pj-card[data-type="mona"] .kick { margin-bottom: 4px; }
+  .pj-card[data-type="item"] h2, .pj-card[data-type="mona"] h2 { font-size: 24px; margin-bottom: 4px; }
+  .pj-card[data-type="item"] p, .pj-card[data-type="mona"] p { margin: 0; font-size: 13.5px; line-height: 1.45; }
+  .pj-card[data-type="mona"] p + p { margin-top: 2px; }
+  body[data-page="proyectos"]:has(.pj-card[data-type="item"]) .secs-hint, body[data-page="proyectos"]:has(.pj-card[data-type="mona"]) .secs-hint { display: none; }
+}
 .pj-card.in > * { animation: rise .6s .15s both; }
 .pj-card .kick { margin: 0 0 12px; font: 500 11px/1.4 "Oswald", sans-serif; letter-spacing: .2em; text-transform: uppercase; color: rgba(237, 230, 216, .6); }
 .pj-card .kick b { color: var(--c, #e07062); font-weight: 600; filter: brightness(1.35) saturate(.9); }
