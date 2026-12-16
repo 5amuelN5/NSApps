@@ -170,6 +170,8 @@ body[data-page="sobre-mi"] #gl, body[data-page="proyectos"] #gl { touch-action: 
   background: rgba(12, 12, 14, .8); border: 1px solid rgba(237, 230, 216, .12); border-radius: 18px;
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
+/* con un cuadro delante, la ficha es más estrecha: el cuadro va en el centro y grande */
+@media (min-width: 761px) and (min-aspect-ratio: 1/1) { .pj-card[data-type="item"], .pj-card[data-type="mona"] { width: min(330px, 25vw); padding: 22px 22px 18px; } }
 .pj-card.in > * { animation: rise .6s .15s both; }
 .pj-card .kick { margin: 0 0 12px; font: 500 11px/1.4 "Oswald", sans-serif; letter-spacing: .2em; text-transform: uppercase; color: rgba(237, 230, 216, .6); }
 .pj-card .kick b { color: var(--c, #e07062); font-weight: 600; filter: brightness(1.35) saturate(.9); }

@@ -21,7 +21,7 @@ const GAP = 1.45;                // distancia entre cuadros
 const FY = 1.42;                 // centro de los cuadros
 const IW = 1, IH = .75;          // portada 4:3
 const MAT = .08, RAIL = .035;    // paspartú y moldura
-const MW = .72, MH = .72 * 763 / 512;   // la Mona Lisa (vertical, con su proporción)
+const MW = .64, MH = .64 * 763 / 512;   // la Mona Lisa (vertical, con su proporción)
 const SIGN_Y = 2.36;             // rótulo de sala
 
 const SANS = '"Geist", ui-sans-serif, system-ui, sans-serif', HAND = '"Oswald", "Arial Narrow", sans-serif';
@@ -229,11 +229,11 @@ export async function createGaleria(ctx, walls) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(ow - RAIL * 2, oh - RAIL * 2), M.mat); m.position.z = .021; m.receiveShadow = true; g.add(m);
     cans.push([at(side, t, CH - .1, .9), side, t]);
     // lamparita de cuadro: brazo de latón y una pantalla alargada que se ilumina por debajo
-    const lw = Math.min(.62, ow * .55), ly = oh / 2 + .07;
+    const lw = Math.min(.62, ow * .55), ly = oh / 2 + .05;
     box(.07, .05, .012, M.brass, 0, ly, .006, g);
-    [-1, 1].forEach(sx => { const arm = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, .16, 8), M.brass); arm.rotation.x = Math.PI / 2 - .5; arm.position.set(sx * .025, ly + .035, .07); g.add(arm); });
-    const shade = new THREE.Mesh(new THREE.CylinderGeometry(.028, .028, lw, 24), M.brass); shade.rotation.z = Math.PI / 2; shade.position.set(0, ly + .075, .14); g.add(shade);
-    const glow = new THREE.Mesh(new THREE.PlaneGeometry(lw * .96, .022), M.glow); glow.rotation.x = Math.PI / 2; glow.position.set(0, ly + .046, .14); g.add(glow);
+    [-1, 1].forEach(sx => { const arm = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, .16, 8), M.brass); arm.rotation.x = Math.PI / 2 - .5; arm.position.set(sx * .025, ly + .03, .07); g.add(arm); });
+    const shade = new THREE.Mesh(new THREE.CylinderGeometry(.028, .028, lw, 24), M.brass); shade.rotation.z = Math.PI / 2; shade.position.set(0, ly + .062, .14); g.add(shade);
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(lw * .96, .022), M.glow); glow.rotation.x = Math.PI / 2; glow.position.set(0, ly + .033, .14); g.add(glow);
     return g;
   }
   function print(side, t, y, w, h, map) {   // imagen colgada: fuera del grupo que se une, para el ratón y el brillo
@@ -318,9 +318,11 @@ export async function createGaleria(ctx, walls) {
   function fit(s, bot, top, out) {
     const asp = W / H, w = WALL[s.side], nw = narrow(), fov = nw ? 46 : 34, tn = Math.tan(fov / 2 * Math.PI / 180);
     const navs = document.body.classList.contains('pj-has-sub') ? 120 : 72;
-    const x1 = nw ? 1 : clamp((W - ins.r) / W, .45, 1), y0 = TOP / H, y1 = nw ? clamp((H - ins.b) / H, y0 + .3, 1) : (H - navs) / H;
-    const bh = top - bot, visH = Math.max(bh / ((y1 - y0) * .98), s.fw / (x1 * (nw ? .99 : .93)) / asp), visW = visH * asp;
-    const sx = (.5 - x1 / 2) * visW, camY = (bot + top) / 2 - (.5 - (y0 + y1) / 2) * visH;
+    const y0 = TOP / H, y1 = nw ? clamp((H - ins.b) / H, y0 + .3, 1) : (H - navs) / H;
+    // el cuadro va justo en el centro de la pantalla y tan grande como deje la ficha de la derecha (sin taparse)
+    const half = nw ? .495 : clamp((W / 2 - ins.r - 22) / W, .2, .495);
+    const bh = top - bot, visH = Math.max(bh / ((y1 - y0) * .99), s.fw / (half * 2) / asp), visW = visH * asp;
+    const sx = 0, camY = (bot + top) / 2 - (.5 - (y0 + y1) / 2) * visH;
     let d = visH / 2 / tn, f = fov;
     if (d > w.maxD) { d = w.maxD; f = 2 * Math.atan(visH / 2 / d) * 180 / Math.PI; }
     const c = at(s.side, s.t, camY).addScaledVector(w.r, sx);
