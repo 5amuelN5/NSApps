@@ -32,6 +32,7 @@ const head = ({ title, desc, path, theme }) => `<!DOCTYPE html>
 <link rel="canonical" href="${SITE}${path}">
 <link rel="icon" type="image/svg+xml" href="/logo.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <meta property="og:type" content="profile">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
