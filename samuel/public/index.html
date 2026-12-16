@@ -24,8 +24,8 @@ html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:40
 body{min-height:100svh;display:grid;place-items:center;padding:clamp(28px,6vh,64px) 20px;background:radial-gradient(ellipse 70% 55% at 50% 0%,rgba(255,226,170,.10),transparent 70%),var(--bg)}
 main{position:relative;z-index:1;width:min(640px,100%);text-align:center;animation:in .8s ease both}
 /* fondo: un gráfico de forex que avanza despacio, muy difuminado para que no distraiga */
-#fx{position:fixed;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);z-index:0;pointer-events:none;filter:blur(9px);opacity:.26}
-body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 60% 70% at 50% 50%,rgba(0,0,0,.55),transparent 75%)}
+#fx{position:fixed;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);z-index:0;pointer-events:none;filter:blur(3.5px);opacity:.3}
+body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 50% 62% at 50% 50%,rgba(0,0,0,.72),transparent 80%)}
 @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .foto{width:clamp(112px,26vw,148px);height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:50% 18%;display:block;margin:0 auto 22px;border:1px solid var(--line);box-shadow:0 0 0 8px rgba(237,230,216,.04)}
 .kick{margin:0 0 10px;font:500 12px/1.3 "Oswald",sans-serif;letter-spacing:.26em;text-transform:uppercase;color:var(--ink3)}
@@ -48,9 +48,9 @@ footer a{color:var(--ink2)}
 </style>
 </head>
 <body>
-<canvas id="fx" aria-hidden="true"></canvas>
+<canvas id="fx" data-fx aria-hidden="true"></canvas>
 <main>
-  <img class="foto" src="/foto.webp?v=mxqguzw4" alt="Foto de Samuel Núñez Souto" width="480" height="480">
+  <img class="foto" src="/foto.webp?v=mxqgyryj" alt="Foto de Samuel Núñez Souto" width="480" height="480">
   <p class="kick">Estudiante de Empresa y Tecnología en CUNEF</p>
   <h1>Bienvenido a mi página personal</h1>
   <p class="lead">Soy Samuel Núñez Souto. Aquí encontrarás información sobre mí y sobre los proyectos que he construido.</p>
@@ -65,8 +65,8 @@ footer a{color:var(--ink2)}
 </main>
 <script>
 /* gráfico de velas de forex inventado que se desplaza a la izquierda; con «reducir movimiento» se queda quieto */
-(() => {
-  const c = document.getElementById('fx'), x = c.getContext('2d');
+document.querySelectorAll('canvas[data-fx]').forEach(c => {
+  const x = c.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const W = 14, candles = []; let price = 1.0850, w = 0, h = 0, off = 0, last = 0;
   function next() {
@@ -105,7 +105,7 @@ footer a{color:var(--ink2)}
   }
   size(); addEventListener('resize', () => { size(); draw(); });
   still ? draw() : requestAnimationFrame(loop);
-})();
+});
 </script>
 </body>
 </html>
