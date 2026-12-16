@@ -130,7 +130,6 @@ h1{margin:0;font:600 clamp(32px,6.4vw,52px)/1.08 "Oswald",sans-serif;letter-spac
 <canvas id="fx" data-fx aria-hidden="true"></canvas>
 <main>
   <img class="foto" src="/foto.webp?v=${V}" alt="Foto de Samuel Núñez Souto" width="480" height="480">
-  <p class="kick">${esc(ROLE)}</p>
   <h1>Bienvenido a mi página personal</h1>
   <p class="lead">${[`Soy ${PERSON.name}. Me mueve el punto en el que se cruzan`, 'el negocio y la tecnología: entender cómo funciona una empresa', 'y construir las herramientas que la hacen avanzar.', 'Aquí encontrarás mi trayectoria, lo aprendido', 'y los proyectos que he creado.'].map(l => `<span>${esc(l)}</span>`).join(' ')}</p>
   <p class="choose" id="elige">¿Cómo quieres verla?</p>
