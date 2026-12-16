@@ -79,6 +79,8 @@ export async function create(ctx) {
     insets();
   }
   room.onSection = sync; sync(0);
+  // la ficha se desvanece mientras la cámara viaja y reaparece (con su entrada suave) cuando se queda quieta
+  room.onMove = m => { card.classList.toggle('moving', m); if (!m) { card.classList.remove('in'); void card.offsetWidth; card.classList.add('in'); } };
   // en el ordenador, la ficha de cada cuadro va pegada a su marco (a la derecha, con 40 px de hueco) y sigue a la cámara
   room.onFrame = (x, y) => {
     const t = card.dataset.type;

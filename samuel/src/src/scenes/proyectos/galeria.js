@@ -303,7 +303,7 @@ export async function createGaleria(ctx, walls) {
   /* ---------- cámara ---------- */
   let W = 1, H = 1, cur = 0, ins = { r: 0, b: 0 };
   const pose = { p: V(), l: V(), fov: 50 }, from = { p: V(), l: V(), fov: 50 }, to = { p: V(), l: V(), fov: 50 };
-  let k = 1, dur = 1.4;
+  let k = 1, dur = 1.4, camMoving = false;
   const copy = (a, b) => { a.p.copy(b.p); a.l.copy(b.l); a.fov = b.fov; return a; };
   const narrow = () => W < 760 || W / H < 1;
   const TOP = 60;   // barra de arriba (nombre y «volver»)
@@ -381,6 +381,7 @@ export async function createGaleria(ctx, walls) {
     },
     resize(w, h) { W = w; H = h; shotFor(cur, to); if (k >= 1) copy(pose, to); },
     update(dt) {
+      if ((k < 1) !== camMoving) { camMoving = k < 1; if (api.onMove) api.onMove(camMoving); }   // avisa al empezar y al acabar cada viaje
       if (k < 1) {
         k = Math.min(1, k + dt / dur); const e = ease(k);
         pose.p.lerpVectors(from.p, to.p, e); pose.l.lerpVectors(from.l, to.l, e); pose.fov = from.fov + (to.fov - from.fov) * e;
