@@ -79,17 +79,29 @@ function stoneFloor(w, l) {
   });
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(w / 2.4, l / 2.4); return t;
 }
-/* casetones de la bóveda: cuadros hundidos con sus molduras en luz y sombra */
+/* casetones de la bóveda: hundidos en tres escalones, con filete dorado y una roseta de ocho pétalos */
 function coffers(l) {
-  const t = canvasTex(512, 512, (g, W, H) => {
-    g.fillStyle = '#ede7db'; g.fillRect(0, 0, W, H);
-    const p = 40, x0 = p, y0 = p, x1 = W - p, y1 = H - p;
-    const bev = (x, y, w, h, light, dark) => { g.fillStyle = light; g.fillRect(x, y, w, 14); g.fillRect(x, y, 14, h); g.fillStyle = dark; g.fillRect(x, y + h - 14, w, 14); g.fillRect(x + w - 14, y, 14, h); };
-    g.fillStyle = '#d9d1c2'; g.fillRect(x0, y0, x1 - x0, y1 - y0); bev(x0, y0, x1 - x0, y1 - y0, '#c7bdab', '#f6f1e7');
-    g.fillStyle = '#e4dccd'; g.fillRect(x0 + 60, y0 + 60, x1 - x0 - 120, y1 - y0 - 120); bev(x0 + 60, y0 + 60, x1 - x0 - 120, y1 - y0 - 120, '#cfc5b3', '#f4eee3');
-    g.fillStyle = '#d6cdbd'; g.beginPath(); g.arc(W / 2, H / 2, 26, 0, 7); g.fill();   // roseta
+  const t = canvasTex(1024, 1024, (g, W, H) => {
+    g.fillStyle = '#efe9de'; g.fillRect(0, 0, W, H);
+    const step = (m, top, bot, fill) => {   // un escalón: luz arriba e izquierda, sombra abajo y derecha
+      const x = m, y = m, w = W - m * 2, h = H - m * 2, b = 22;
+      g.fillStyle = fill; g.fillRect(x, y, w, h);
+      g.fillStyle = top; g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y); g.lineTo(x + w - b, y + b); g.lineTo(x + b, y + b); g.lineTo(x + b, y + h - b); g.lineTo(x, y + h); g.fill();
+      g.fillStyle = bot; g.beginPath(); g.moveTo(x + w, y + h); g.lineTo(x, y + h); g.lineTo(x + b, y + h - b); g.lineTo(x + w - b, y + h - b); g.lineTo(x + w - b, y + b); g.lineTo(x + w, y); g.fill();
+    };
+    step(70, '#f8f4ec', '#c9bfad', '#e6dfd2');
+    step(150, '#f5f0e6', '#c2b7a3', '#dfd7c8');
+    step(230, '#f1ebe0', '#b9ad98', '#d8cfbe');
+    // fondo del casetón: un poco más oscuro hacia los bordes
+    const gr = g.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, 300); gr.addColorStop(0, '#e2dacb'); gr.addColorStop(1, '#cbc0ad'); g.fillStyle = gr; g.fillRect(252, 252, W - 504, H - 504);
+    g.strokeStyle = '#b8954d'; g.lineWidth = 6; g.strokeRect(150, 150, W - 300, H - 300);   // filete dorado
+    // roseta
+    g.save(); g.translate(W / 2, H / 2);
+    for (let i = 0; i < 8; i++) { g.rotate(Math.PI / 4); const pg = g.createLinearGradient(0, 0, 0, -120); pg.addColorStop(0, '#a98440'); pg.addColorStop(1, '#e3c784'); g.fillStyle = pg; g.beginPath(); g.ellipse(0, -62, 26, 60, 0, 0, Math.PI * 2); g.fill(); }
+    g.fillStyle = '#8f6d33'; g.beginPath(); g.arc(0, 0, 30, 0, 7); g.fill(); g.fillStyle = '#e8cf91'; g.beginPath(); g.arc(-6, -6, 12, 0, 7); g.fill();
+    g.restore();
   });
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(14, l / .9); return t;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(12, l / 1.05); t.anisotropy = 8; return t;
 }
 /* lucernario: cristal claro con su retícula */
 function skylight(l) {
@@ -100,28 +112,35 @@ function skylight(l) {
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, l / .8); return t;
 }
 
-/* planta en maceta: tallos que salen del centro y hojas alargadas que se abren y caen un poco */
-function plant(x, z, sc, seed, a0 = 0, a1 = Math.PI * 2) {   // a0…a1: hacia dónde se abren las hojas (lejos de las paredes)
-  let k = seed * 9301 + 49297; const rnd = () => ((k = (k * 9301 + 49297) % 233280) / 233280);
-  const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(sc);
-  const pot = new THREE.MeshStandardMaterial({ color: 0x2e2b27, roughness: .45, envMapIntensity: .6 });
-  const soil = new THREE.MeshStandardMaterial({ color: 0x2a2018, roughness: 1 });
-  const stem = new THREE.MeshStandardMaterial({ color: 0x4f6b35, roughness: .8 });
-  const leafM = [0x3f7a3a, 0x4d8c41, 0x356b33].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: .6, side: THREE.DoubleSide, envMapIntensity: .3 }));
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(.19, .14, .42, 32), pot); body.position.y = .21; body.castShadow = body.receiveShadow = true; g.add(body);
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(.19, .012, 8, 40), pot); rim.rotation.x = Math.PI / 2; rim.position.y = .42; g.add(rim);
-  const top = new THREE.Mesh(new THREE.CircleGeometry(.18, 32), soil); top.rotation.x = -Math.PI / 2; top.position.y = .405; g.add(top);
-  // hoja: forma de lanza
-  const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(.1, .17, 0, .4); sh.quadraticCurveTo(-.1, .17, 0, 0);
-  const leafG = new THREE.ShapeGeometry(sh, 10);
-  for (let i = 0; i < 30; i++) {
-    const a = a0 + (a1 - a0) * rnd(), tilt = .15 + rnd() * .7, len = .3 + rnd() * .4;
-    const st = new THREE.Group(); st.position.y = .4; st.rotation.y = a; g.add(st);
-    const piv = new THREE.Group(); piv.rotation.z = -tilt; st.add(piv);
-    const s = new THREE.Mesh(new THREE.CylinderGeometry(.005, .007, len, 5), stem); s.position.y = len / 2; piv.add(s);
-    const leaf = new THREE.Mesh(leafG, leafM[i % 3]); leaf.position.y = len - .02; leaf.rotation.set(-.2 - rnd() * .5, 0, -tilt * .6 - rnd() * .4); leaf.scale.setScalar(.7 + rnd() * .35); leaf.castShadow = true; piv.add(leaf);
+/* escultura sobre peana de mármol */
+function sculpture(kind, x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  const marble = new THREE.MeshStandardMaterial({ map: marbleTex(), roughness: .28, envMapIntensity: .6 });
+  const ph = kind === 'bird' ? .86 : 1.02;   // alto de la peana
+  const add = (geo, m, y) => { const o = new THREE.Mesh(geo, m); o.position.y = y; o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+  add(new THREE.BoxGeometry(.5, .06, .5), marble, .03);
+  add(new THREE.BoxGeometry(.4, ph - .12, .4), marble, .06 + (ph - .12) / 2);
+  add(new THREE.BoxGeometry(.48, .06, .48), marble, ph - .03);
+  if (kind === 'bird') {
+    // como «Pájaro en el espacio»: una pluma de bronce pulido, alta y estrecha
+    const prof = [[0, 0], [.045, 0], [.05, .02], [.022, .05], [.018, .1], [.028, .22], [.05, .45], [.062, .62], [.058, .74], [.04, .88], [.018, .98], [0, 1.03]].map(([r, y]) => new THREE.Vector2(r, y));
+    const bronze = new THREE.MeshStandardMaterial({ color: 0xc8a062, metalness: 1, roughness: .18, envMapIntensity: 1.5 });
+    const b = add(new THREE.LatheGeometry(prof, 48), bronze, ph); b.rotation.z = .1; b.scale.set(1, 1, .72);
+  } else {
+    const k = add(new THREE.TorusKnotGeometry(.16, .05, 220, 28, 2, 3), new THREE.MeshStandardMaterial({ color: 0xf3efe8, roughness: .32, envMapIntensity: .7 }), ph + .23);
+    k.rotation.set(.4, .6, 0);
   }
   return g;
+}
+let _marble = null;
+function marbleTex() {
+  if (_marble) return _marble;
+  _marble = canvasTex(512, 512, (g, W, H) => {
+    g.fillStyle = '#ece8e0'; g.fillRect(0, 0, W, H);
+    let k = 11; const r = () => ((k = (k * 9301 + 49297) % 233280) / 233280);
+    for (let q = 0; q < 9; q++) { g.strokeStyle = `rgba(110,104,96,${.08 + r() * .14})`; g.lineWidth = .6 + r() * 2.2; g.beginPath(); let x = r() * W, y = 0; g.moveTo(x, y); while (y < H) { x += (r() - .5) * 60; y += 18 + r() * 30; g.lineTo(x, y); } g.stroke(); }
+  });
+  return _marble;
 }
 
 export async function createGaleria(ctx, walls) {
@@ -178,22 +197,37 @@ export async function createGaleria(ctx, walls) {
     }
     // bóveda de cañón con casetones, sobre la cornisa, y el tímpano del fondo
     const VR = RW / 2, VY = CH + .22;
-    const vault = new THREE.Mesh(new THREE.CylinderGeometry(VR, VR, L, 72, 1, true, Math.PI / 2, Math.PI), M.vault);
-    vault.rotation.x = Math.PI / 2; vault.position.set(0, VY, zc); room.add(vault);
-    const lun = new THREE.Mesh(new THREE.CircleGeometry(VR, 64, 0, Math.PI), M.cornice); lun.position.set(0, VY, .001); room.add(lun);
+    const vault = new THREE.Mesh(new THREE.CylinderGeometry(VR, VR, L - VR, 72, 1, true, Math.PI / 2, Math.PI), M.vault);
+    vault.rotation.x = Math.PI / 2; vault.position.set(0, VY, (VR + L) / 2); room.add(vault);
+    // sobre la pared del fondo el techo no acaba en vertical: se curva hacia quien mira (bóveda de rincón, como una buhardilla)
+    {
+      const NX = 64, NZ = 40, pos = [], uv = [], idx = [];
+      for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++) {
+        const x = -VR + 2 * VR * i / NX, z = VR * j / NZ, y = VY + Math.min(Math.sqrt(Math.max(0, VR * VR - x * x)), Math.sqrt(Math.max(0, VR * VR - (VR - z) * (VR - z))));
+        pos.push(x, y, z); uv.push((Math.asin(clamp(x / VR, -1, 1)) + Math.PI / 2) / Math.PI, VR * Math.acos(clamp((VR - z) / VR, -1, 1)) / L);   // a lo largo, medido sobre la curva
+      }
+      for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const a = j * (NX + 1) + i, b = a + NX + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+      const endM = M.vault.clone(); endM.side = THREE.DoubleSide; room.add(new THREE.Mesh(g, endM));
+      // nervios en las aristas donde se encuentran las dos bóvedas
+      [-1, 1].forEach(sx => {
+        const pts = []; for (let k = 0; k <= 32; k++) { const z = VR * k / 32, x = sx * (VR - z) * .995; pts.push(V(x, VY + Math.sqrt(Math.max(0, VR * VR - x * x)) - .01, z)); }
+        room.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, .04, 8), M.cornice));
+      });
+    }
     const lunW = new THREE.Mesh(new THREE.PlaneGeometry(RW, VY - CH), M.cornice); lunW.position.set(0, CH + (VY - CH) / 2, .002); room.add(lunW);
     // arcos fajones que cortan la bóveda cada pocos metros
-    for (let z = 1.6; z < L - .5; z += 2.2) { const a = new THREE.Mesh(new THREE.TorusGeometry(VR - .02, .05, 10, 64, Math.PI), M.cornice); a.position.set(0, VY, z); room.add(a); }
+    for (let z = VR; z < L - .5; z += 2.2) { const a = new THREE.Mesh(new THREE.TorusGeometry(VR - .02, .05, 10, 64, Math.PI), M.cornice); a.position.set(0, VY, z); room.add(a); }
     // lucernario a lo largo de la clave
-    const sky = new THREE.Mesh(new THREE.PlaneGeometry(1.1, L), new THREE.MeshBasicMaterial({ map: skylight(L), color: new THREE.Color(1.6, 1.6, 1.6) }));
-    sky.rotation.x = Math.PI / 2; sky.position.set(0, VY + VR - .04, zc); room.add(sky);
+    const sky = new THREE.Mesh(new THREE.PlaneGeometry(1.1, L - VR - .3), new THREE.MeshBasicMaterial({ map: skylight(L - VR), color: new THREE.Color(1.6, 1.6, 1.6) }));
+    sky.rotation.x = Math.PI / 2; sky.position.set(0, VY + VR - .04, (VR + .3 + L) / 2); room.add(sky);
     // banco en el centro
     const bz = D * .58;
     box(.42, .05, 1.6, M.bench, 0, .44, bz, room);
     for (const s of [-1, 1]) { box(.36, .42, .04, M.steel, 0, .21, bz + s * .68, room); box(.36, .02, .04, M.steel, 0, .01, bz + s * .68, room); }
   }
-  // dos plantas en las esquinas del fondo
-  scene.add(plant(-RW / 2 + .5, .5, 1, 3, -Math.PI / 2 - .15, .15), plant(RW / 2 - .5, .5, .92, 8, -Math.PI - .15, -Math.PI / 2 + .15));
+  // dos esculturas sobre peana en las esquinas del fondo: un «pájaro» de bronce pulido y un nudo de mármol
+  scene.add(sculpture('bird', -RW / 2 + .62, .62), sculpture('knot', RW / 2 - .62, .62));
 
   /* ---------- cuadros, cartelas y rótulos ---------- */
   const prints = [];   // materiales de las imágenes, con su brillo actual
@@ -266,7 +300,7 @@ export async function createGaleria(ctx, walls) {
   scene.add(spot, spot.target);
   scene.add(new THREE.HemisphereLight(0xeef1f6, 0x3a3530, 1.05));
   // la luz del lucernario cae a lo largo de la galería
-  { const l = rectLight(0xf4f6fa, 3.2, 1.1, L); l.position.set(0, VY_TOP() - .06, zc); l.up.set(0, 0, 1); l.lookAt(0, 0, zc + .001); scene.add(l); }
+  { const l = rectLight(0xf4f6fa, 3.4, 1.1, L - RW / 2); l.position.set(0, VY_TOP() - .06, (RW / 2 + L) / 2); l.up.set(0, 0, 1); l.lookAt(0, 0, zc + .001); scene.add(l); }
 
   mergeStatic(room);
 

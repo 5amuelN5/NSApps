@@ -33,6 +33,7 @@ export function create(ctx) {
     list.appendChild(b);
   });
 
+  { const b = document.createElement('button'); b.type = 'button'; b.textContent = '← Volver al inicio'; b.addEventListener('focus', () => room.hover(99)); b.addEventListener('blur', () => room.hover(-1)); b.addEventListener('click', () => { location.href = '/'; }); list.appendChild(b); }
   // al volver atrás desde nunezsouto.com, el cartón vuelve a estar listo
   addEventListener('pageshow', e => { if (e.persisted) room.back(); });
   room.key = e => { if (e.key === 'Escape') room.back(); };

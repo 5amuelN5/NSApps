@@ -7,6 +7,8 @@ import { mergeStatic } from '../../core/merge.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
+export const HOME_URL = '/';
+const HOME = 99;   // índice especial: el pie del cartón   // el pie del cartón vuelve a la entrada de samuel.nunezsouto.com
 export const SECTIONS = [
   { id: 'sobre-mi', name: 'Sobre mí', n: 1, c: '#B4382C' },
   { id: 'proyectos', name: 'Proyectos', n: 2, c: '#2C4F86' },
@@ -347,6 +349,7 @@ export function createBingo(ctx) {
   let phase = 'idle', tPhase = 0, sel = -1, hov = -1, outPath = null, presented = 0;
   const ui = ctx.ui;
   function pick(i) {
+    if (i === HOME) { location.href = HOME_URL; return; }
     if (phase !== 'idle' && phase !== 'shown') return;
     if (phase === 'shown') reset();
     sel = i; card.stamp(i); ui.onPick(SECTIONS[i]);
@@ -450,6 +453,7 @@ function makeCard() {
   const W = 1400, H = 976;
   const COLS = SECTIONS.length <= 3 ? SECTIONS.length : 2, rows = Math.ceil(SECTIONS.length / COLS), tall = COLS === 3;   // con tres: número encima del nombre
   const G = { x: 90, y: 306, w: W - 180, h: 548 }, cw = G.w / COLS, chh = G.h / rows;
+  const FOOT = { y0: G.y + G.h + 10, y1: H - 58, w: 600 };   // zona del pie que lleva a la entrada
   const tex = canvasTex(W, H);
   const noise = makeNoise(3), R = rng(8);
   const paper = document.createElement('canvas'); paper.width = W; paper.height = H;
@@ -489,8 +493,12 @@ function makeCard() {
     });
     g.strokeStyle = INK; g.lineWidth = 3; g.strokeRect(G.x, G.y, G.w, G.h);
     g.beginPath(); for (let c = 1; c < COLS; c++) { g.moveTo(G.x + c * cw, G.y); g.lineTo(G.x + c * cw, G.y + G.h); } for (let r = 1; r < rows; r++) { g.moveTo(G.x, G.y + r * chh); g.lineTo(G.x + G.w, G.y + r * chh); } g.stroke();
-    g.fillStyle = '#6d665b'; g.font = `400 34px ${PRINT}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-    g.fillText('SORTEO PERMANENTE · VÁLIDO PARA TODAS LAS SALAS', W / 2, H - 70);
+    // pie del cartón: volver a la entrada de la web
+    const home = hov === HOME; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 48px ${PRINT}`; if ('letterSpacing' in g) g.letterSpacing = '7px';
+    const label = '←  VOLVER AL INICIO', lw = g.measureText(label).width;
+    if (home) { g.fillStyle = 'rgba(180,56,44,.15)'; g.fillRect(W / 2 - lw / 2 - 30, FOOT.y0, lw + 60, FOOT.y1 - FOOT.y0); }
+    g.fillStyle = home ? RED : '#6d665b'; g.fillText(label, W / 2 + 3, (FOOT.y0 + FOOT.y1) / 2 + 2); if ('letterSpacing' in g) g.letterSpacing = '0px';
+    FOOT.w = lw + 60;
     tex.needsUpdate = true;
   }
   function dauber(g, x, y, k) {
@@ -507,7 +515,8 @@ function makeCard() {
   return {
     tex,
     rowAt(uv) {
-      const x = uv.x * W - G.x, y = (1 - uv.y) * H - G.y;
+      const x = uv.x * W - G.x, y = (1 - uv.y) * H - G.y, py = (1 - uv.y) * H;
+      if (py >= FOOT.y0 && py <= FOOT.y1 && Math.abs(uv.x * W - W / 2) < FOOT.w / 2) return HOME;
       if (x < 0 || y < 0 || x > G.w || y > G.h) return -1;
       const i = Math.floor(y / chh) * COLS + Math.floor(x / cw); return i < SECTIONS.length ? i : -1;
     },

@@ -9,7 +9,7 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
-import { PERSON, ABOUT, JOBS, SKILLS, STUDY, monthName } from './src/scenes/sobre-mi/cv.js';
+import { PERSON, ABOUT, JOBS, SKILLS, STUDY, QUALITIES, monthName } from './src/scenes/sobre-mi/cv.js';
 
 const OUT = '../public', SITE = 'https://samuel.nunezsouto.com', HUB = 'https://nunezsouto.com';
 const PDF = 'cv-samuel-nunez-souto.pdf';
@@ -192,7 +192,9 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 .hero img{width:clamp(124px,17vw,180px);height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:50% 18%;border:2px solid rgba(237,230,216,.25);box-shadow:0 0 0 10px rgba(237,230,216,.04)}
 .hero .k{margin:0 0 8px;font:500 12.5px/1.3 "Oswald",sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#d8b874}
 .hero h1{margin:0;font:600 clamp(38px,6vw,64px)/1 "Oswald",sans-serif;letter-spacing:.01em;text-transform:uppercase}
-.hero .t{margin:14px 0 0;max-width:38em;font:400 clamp(17px,2vw,20px)/1.5 "Source Serif 4",Georgia,serif;color:rgba(237,230,216,.82)}
+.hero .t span{display:block}
+@media (min-width:1000px){.hero .t span{white-space:nowrap}}
+.hero .t{margin:16px 0 0;font:400 clamp(17px,2vw,20px)/1.5 "Source Serif 4",Georgia,serif;color:rgba(237,230,216,.82)}
 .hero .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(237,230,216,.14);margin:0;padding:0}
 .stats div{padding:18px 18px 22px 0}
@@ -242,6 +244,10 @@ h3{margin:0;font:600 18px/1.3 "Geist",sans-serif}
 .certs li{display:flex;gap:10px;align-items:flex-start}
 .certs svg{flex:none;margin-top:4px;color:#fff;background:var(--acc);border-radius:50%;padding:2px;width:20px;height:20px}
 /* aptitudes */
+.quals{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;margin:0 0 18px;padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.quals h3{margin:0;font:600 13px/1 "Oswald",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#7d5d24}
+.quals ul{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.quals li{padding:8px 14px;border-radius:999px;background:var(--dark);color:var(--cream);font-size:14.5px;font-weight:500}
 .skills{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .skills .box{position:relative;overflow:hidden}
 .skills .box::before{content:'';position:absolute;inset:0 0 auto;height:4px;background:var(--c)}
@@ -288,9 +294,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
     <div class="in">
       <img src="/foto.webp?v=${V}" alt="Foto de Samuel Núñez Souto" width="480" height="480">
       <div>
-        <p class="k">${esc(ROLE)}</p>
         <h1>${esc(PERSON.name)}</h1>
-        <p class="t">${esc(ABOUT.thesis)} ${esc(ABOUT.intro)}</p>
+        <p class="t"><span>Me apasiona el punto exacto en el que se cruzan el negocio y la tecnología.</span> <span>Construyo un perfil que une operaciones, datos y decisiones estratégicas.</span></p>
         <div class="acts"><a class="btn light" href="/${PDF}" download>${ICON.dl} Descargar CV</a><a class="btn line" href="/creativa/">Ver la versión creativa</a></div>
       </div>
     </div>
@@ -322,6 +327,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
 
   <section id="aptitudes" aria-labelledby="h-apt">
     ${shead(3, 'apt', 'Aptitudes', 'Qué sé hacer y dónde lo he aprendido.')}
+    <div class="quals rv"><h3>Cualidades</h3><ul>${QUALITIES.map(q => `<li>${esc(q)}</li>`).join('')}</ul></div>
     <div class="skills rv">${SKILLS.map((g, i) => `<div class="box" style="--c:${SK_COL[i % 3]}"><div class="gh"><span class="gi">${SK_ICON[i % 3]}</span><div><h3>${esc(g.g)}</h3><small>${g.items.length} aptitudes</small></div></div><ul>${g.items.map(([a, b]) => `<li>${esc(a)}<span>${esc(b)}</span></li>`).join('')}</ul></div>`).join('')}</div>
   </section>
 
@@ -380,6 +386,8 @@ p{margin:0 0 1.8mm}
 ul{margin:0;padding:0;list-style:none}
 .certs li{position:relative;padding-left:3.4mm;margin-bottom:1.3mm;font-size:8.4pt}
 .certs li::before{content:'';position:absolute;left:0;top:1.6mm;width:1.4mm;height:1.4mm;border-radius:50%;background:#1f3a5f}
+.quals{display:flex;flex-wrap:wrap;gap:1.6mm}
+.quals li{padding:1.1mm 2.6mm;border-radius:3mm;background:#101216;color:#EDE6D8;font-size:8.3pt;font-weight:500}
 .sk{margin-bottom:3mm}
 .sk h3{display:flex;align-items:center;gap:1.6mm;margin:0 0 1.4mm;font:600 8.8pt/1.25 "Geist",sans-serif}
 .sk h3 i{flex:none;width:2.2mm;height:2.2mm;border-radius:.6mm;background:var(--c)}
@@ -394,7 +402,8 @@ ul{margin:0;padding:0;list-style:none}
 ${ABOUT.paras.map(p => `<p>${esc(p)}</p>`).join('')}
 <h2>Experiencia</h2>
 ${JOBS.map(j => `<div class="job"><div class="top"><h3>${esc(j.org)}</h3><span class="when">${esc(dates(j))}</span></div><p class="role">${esc(j.role)}</p><p>${esc(withBadge(j))}</p><p class="tags">${j.tags.map(esc).join(' · ')}</p></div>`).join('')}
-
+<h2>Cualidades</h2>
+<ul class="quals">${QUALITIES.map(q => `<li>${esc(q)}</li>`).join('')}</ul>
 </div>
 <aside class="side">
 <h2>Formación</h2>
