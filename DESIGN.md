@@ -85,7 +85,8 @@ Las acciones usan `--ink` y no hay un color primario aparte. Todo el texto cumpl
     - la fuente.
   - El texto largo de las fichas está en `assets/facts-detail.js` y se carga solo al abrir la primera ficha.
 - **Índice de secciones**: filas con el nombre en serif. Al pasar el ratón, el color de la sección rellena la fila y una vista previa de las carátulas sigue al cursor. En pantallas táctiles las carátulas van dentro de la fila.
-- **Tarjeta**: carátula 4:3, título en serif, descripción y acción (Jugar, Abrir o Estudiar). Al pasar el ratón, un foco de luz sigue al cursor. La más reciente sale a doble ancho.
+- **Tarjeta** (carril «Lo último» de la portada): carátula 4:3, título en serif, descripción y acción (Jugar, Abrir o Estudiar). Al pasar el ratón, un foco de luz sigue al cursor.
+- **Lámina** (rejilla de cada sección): todas del mismo tamaño, sin ninguna destacada; 3 columnas en escritorio, 2 en tableta y 1 en móvil, y las filas igualadas a la más alta. Sin caja: una regla fina arriba con el tipo (punto de color) a la izquierda y «Nuevo · fecha» a la derecha. Debajo, la carátula enmarcada en un paspartú `--sunken`, el título en serif (2 líneas como máximo), la descripción (3 líneas) y, al pie, la acción, una línea y un círculo con la flecha. Al pasar el ratón: la regla se rellena con el color de la sección de izquierda a derecha, el paspartú toma su tinte, la carátula recupera la saturación y el círculo se rellena y gira la flecha 45°.
 - **Carril «Lo último»**: imán al desplazar, flechas, arrastre y teclado.
 - **Botones**: principal (`--ink` sobre `--bg`), secundario (borde `--line-2`) y discreto. El foco se ve con un contorno de 2px en `--ink`.
 

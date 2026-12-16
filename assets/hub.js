@@ -115,10 +115,10 @@ function backdrop(key, { tint = false } = {}) {
     ${p ? `<p class="credit">Foto: ${p.by ? `<a href="${esc(p.page)}" rel="noopener">${esc(p.by)}</a> en ` : ''}<a href="https://unsplash.com/" rel="noopener">Unsplash</a></p>` : ''}`;
 }
 
-function card(i, { big = false, where = false } = {}) {
+function card(i, { where = false } = {}) {
   const top = topOf(i.folder);
   const place = where ? trail(i.folder).slice(1).map((x) => x.name).join(' / ') : '';
-  return `<a class="card${big ? ' big' : ''} rv" href="${href(i.url)}" ${tone(i.folder)}>
+  return `<a class="card rv" href="${href(i.url)}" ${tone(i.folder)}>
     ${isNew(i.date) ? '<span class="badge-new">Nuevo</span>' : ''}
     <span class="card-media"><img src="${i.cover}" alt="" width="960" height="720" loading="lazy" decoding="async"></span>
     <span class="card-body">
@@ -128,6 +128,21 @@ function card(i, { big = false, where = false } = {}) {
       <span class="card-desc">${esc(i.desc)}</span>
       <span class="card-go">${VERB[top] || 'Abrir'} ${ICON.arrow}</span>
     </span>
+  </a>`;
+}
+
+/* lámina: ficha de las secciones, todas iguales */
+function plate(i, { where = false } = {}) {
+  const top = topOf(i.folder);
+  const place = where ? trail(i.folder).slice(1).map((x) => x.name).join(' / ') : '';
+  return `<a class="plate rv" href="${href(i.url)}" ${tone(i.folder)}>
+    <span class="plate-rule" aria-hidden="true"></span>
+    <span class="plate-meta"><span class="plate-kind"><span class="dot"></span>${esc(i.kind)}</span><span class="plate-date">${isNew(i.date) ? '<b>Nuevo</b> · ' : ''}<time datetime="${i.date}">${fmtDate(i.date)}</time></span></span>
+    <span class="plate-mat"><img src="${i.cover}" alt="" width="960" height="720" loading="lazy" decoding="async"></span>
+    <span class="plate-title">${esc(i.name)}</span>
+    ${place ? `<span class="plate-where">${esc(place)}</span>` : ''}
+    <span class="plate-desc">${esc(i.desc)}</span>
+    <span class="plate-go"><span>${VERB[top] || 'Abrir'}</span><span class="plate-line" aria-hidden="true"></span><span class="plate-arrow">${ICON.arrow}</span></span>
   </a>`;
 }
 
@@ -306,7 +321,7 @@ function sectionView(p) {
   ${subs.length ? '' : `<section class="block container" aria-labelledby="h-items">
     <div class="h-sec rv"><h2 id="h-items">${esc(allOf(p))}</h2></div>
     ${all.length ? toolbar(all) : ''}
-    <div class="grid" id="grid"></div>
+    <div class="plates" id="grid"></div>
   </section>`}`;
 }
 function toolbar(all) {
@@ -322,12 +337,10 @@ function drawGrid() {
   const hasSubs = subfolders(here).length > 0;
   let list = itemsUnder(here).filter((i) => !state.kind || i.kind === state.kind);
   if (state.sort === 'az') list = [...list].sort(byName);
-  const feature = state.sort === 'new' && !state.kind && list.length >= 3;
   grid.innerHTML = list.length
-    ? list.map((i, n) => card(i, { big: feature && n === 0, where: hasSubs })).join('')
+    ? list.map((i) => plate(i, { where: hasSubs })).join('')
     : `<div class="empty"><b>Aún no hay nada aquí</b>${esc(theOf(here))} que se suban a esta carpeta aparecerán en esta página.</div>`;
   reveal(grid);
-  spotlight(grid);
 }
 function bindToolbar() {
   $$('.chip').forEach((b) => b.addEventListener('click', () => {
