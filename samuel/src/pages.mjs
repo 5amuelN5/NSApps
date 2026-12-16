@@ -9,7 +9,7 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
-import { PERSON, ABOUT, JOBS, SKILLS, STUDY, monthName } from './src/scenes/sobre-mi/cv.js';
+import { PERSON, ABOUT, JOBS, SKILLS, STUDY, QUALITIES, monthName } from './src/scenes/sobre-mi/cv.js';
 
 const OUT = '../public', SITE = 'https://samuel.nunezsouto.com', HUB = 'https://nunezsouto.com';
 const PDF = 'cv-samuel-nunez-souto.pdf';
@@ -32,11 +32,20 @@ const head = ({ title, desc, path, theme }) => `<!DOCTYPE html>
 <link rel="canonical" href="${SITE}${path}">
 <link rel="icon" type="image/svg+xml" href="/logo.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <meta property="og:type" content="profile">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${SITE}${path}">
-<meta property="og:image" content="${SITE}/og.jpg">
+<meta property="og:image" content="${SITE}/og.jpg?v=sn2">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Samuel Núñez Souto, con su monograma SN">
+<meta property="og:site_name" content="Samuel Núñez Souto">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${SITE}/og.jpg?v=sn2">
 ${FONTS}`;
 
 /* ---------- textos comunes ---------- */
@@ -145,11 +154,19 @@ h1{margin:0;font:600 clamp(32px,6.4vw,52px)/1.08 "Oswald",sans-serif;letter-spac
 `;
 
 /* ---------- 2. la versión formal ---------- */
-const SECS = CAT.SECTIONS.map(s => ({ ...s, items: CAT.ITEMS.filter(i => i.sec === s.id) })).filter(s => s.items.length);
+// en la web personal solo van juegos y herramientas (los apuntes están en nunezsouto.com/campus/)
+const SECS = CAT.SECTIONS.filter(s => s.id !== 'campus').map(s => ({ ...s, items: CAT.ITEMS.filter(i => i.sec === s.id) })).filter(s => s.items.length);
 const SALA = { ocio: 'Juegos', tecnologia: 'Herramientas', campus: 'Apuntes' };
 const nav = [['sobre-mi', 'Sobre mí'], ['experiencia', 'Experiencia'], ['formacion', 'Formación'], ['aptitudes', 'Aptitudes'], ['proyectos', 'Proyectos']];
 
 const nums = ['01', '02', '03', '04', '05'];
+// aptitudes: un color sobrio y un icono por grupo (negocio, tecnología, finanzas)
+const SK_COL = ['#9a7431', '#2f6f95', '#3f7d4a'];
+const SK_ICON = [
+  '<path d="M4 20V10m6 10V4m6 16v-7m6 7H2" />',
+  '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16" />',
+  '<path d="M3 17l6-6 4 4 8-8M15 7h6v6" />',
+].map(d => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`);
 const shead = (i, id, title, sub) => `<header class="shead"><span class="num" aria-hidden="true">${nums[i]}</span><div><h2 id="h-${id}">${title}</h2><p class="sub">${sub}</p></div></header>`;
 const ring = pct => { const r = 34, L = 2 * Math.PI * r; return `<svg class="ring" viewBox="0 0 84 84" role="img" aria-label="${pct} % del grado completado"><circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--acc2)" stroke-width="8"/><circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--acc)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(L * pct / 100).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle">${pct}%</text></svg>`; };
 const CHECK = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -167,7 +184,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 /* barra superior */
 .bar{position:sticky;top:0;z-index:20;background:rgba(16,18,22,.9);backdrop-filter:blur(10px);border-bottom:1px solid rgba(237,230,216,.12);color:var(--cream)}
 .bar .wrap{display:flex;align-items:center;gap:20px;min-height:64px}
-.bar .me{font:600 17px/1 "Oswald",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--cream);text-decoration:none;white-space:nowrap}
+.bar .me img{width:30px;height:30px;border-radius:8px}
+.bar .me{display:inline-flex;align-items:center;gap:12px;font:600 17px/1 "Oswald",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--cream);text-decoration:none;white-space:nowrap}
 .bar nav{display:flex;gap:2px;margin-left:auto}
 .bar nav a{padding:10px 12px;border-radius:8px;color:rgba(237,230,216,.78);text-decoration:none;font-size:14.5px;font-weight:500}
 .bar nav a:hover{background:rgba(237,230,216,.08);color:var(--cream)}
@@ -183,7 +201,9 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 .hero img{width:clamp(124px,17vw,180px);height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:50% 18%;border:2px solid rgba(237,230,216,.25);box-shadow:0 0 0 10px rgba(237,230,216,.04)}
 .hero .k{margin:0 0 8px;font:500 12.5px/1.3 "Oswald",sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#d8b874}
 .hero h1{margin:0;font:600 clamp(38px,6vw,64px)/1 "Oswald",sans-serif;letter-spacing:.01em;text-transform:uppercase}
-.hero .t{margin:14px 0 0;max-width:38em;font:400 clamp(17px,2vw,20px)/1.5 "Source Serif 4",Georgia,serif;color:rgba(237,230,216,.82)}
+.hero .t span{display:block}
+@media (min-width:1000px){.hero .t span{white-space:nowrap}}
+.hero .t{margin:16px 0 0;font:400 clamp(17px,2vw,20px)/1.5 "Source Serif 4",Georgia,serif;color:rgba(237,230,216,.82)}
 .hero .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(237,230,216,.14);margin:0;padding:0}
 .stats div{padding:18px 18px 22px 0}
@@ -233,11 +253,19 @@ h3{margin:0;font:600 18px/1.3 "Geist",sans-serif}
 .certs li{display:flex;gap:10px;align-items:flex-start}
 .certs svg{flex:none;margin-top:4px;color:#fff;background:var(--acc);border-radius:50%;padding:2px;width:20px;height:20px}
 /* aptitudes */
+.quals{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;margin:0 0 18px;padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.quals h3{margin:0;font:600 13px/1 "Oswald",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#7d5d24}
+.quals ul{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.quals li{padding:8px 14px;border-radius:999px;background:var(--dark);color:var(--cream);font-size:14.5px;font-weight:500}
 .skills{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.skills .box{border-top:4px solid var(--c)}
-.skills ul{list-style:none;margin:12px 0 0;padding:0}
-.skills li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
-.skills li span{color:var(--ink3);font-size:13.5px;text-align:right}
+.skills .box{position:relative;overflow:hidden}
+.skills .box::before{content:'';position:absolute;inset:0 0 auto;height:4px;background:var(--c)}
+.skills .gh{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.skills .gi{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff)}
+.skills .gh small{display:block;color:var(--ink3);font-size:13px;font-weight:500}
+.skills ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.skills li{display:inline-flex;flex-direction:column;gap:1px;padding:8px 12px;border-radius:10px;background:#f6f4ef;border:1px solid var(--line);font-size:14.5px;font-weight:500;line-height:1.25}
+.skills li span{color:var(--ink3);font-size:12px;font-weight:400}
 /* proyectos */
 .pgroup+.pgroup{margin-top:36px}
 .pgroup h3{display:flex;align-items:center;gap:10px;margin-bottom:14px;font:600 20px/1.2 "Oswald",sans-serif;letter-spacing:.06em;text-transform:uppercase}
@@ -265,7 +293,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
 <body>
 <a class="skip" href="#contenido">Saltar al contenido</a>
 <header class="bar"><div class="wrap">
-  <a class="me" href="/">Samuel Núñez Souto</a>
+  <a class="me" href="/"><img src="/logo.svg" alt="" width="30" height="30">Samuel Núñez Souto</a>
   <nav aria-label="Secciones">${nav.map(([id, n]) => `<a href="#${id}">${n}</a>`).join('')}</nav>
   <a class="btn light" href="/${PDF}" download aria-label="Descargar CV en PDF">${ICON.dl}<span>Descargar CV</span></a>
 </div></header>
@@ -275,9 +303,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
     <div class="in">
       <img src="/foto.webp?v=${V}" alt="Foto de Samuel Núñez Souto" width="480" height="480">
       <div>
-        <p class="k">${esc(ROLE)}</p>
         <h1>${esc(PERSON.name)}</h1>
-        <p class="t">${esc(ABOUT.thesis)} ${esc(ABOUT.intro)}</p>
+        <p class="t"><span>Me apasiona el punto exacto en el que se cruzan el negocio y la tecnología.</span> <span>Construyo un perfil que une operaciones, datos y decisiones estratégicas.</span></p>
         <div class="acts"><a class="btn light" href="/${PDF}" download>${ICON.dl} Descargar CV</a><a class="btn line" href="/creativa/">Ver la versión creativa</a></div>
       </div>
     </div>
@@ -309,12 +336,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
 
   <section id="aptitudes" aria-labelledby="h-apt">
     ${shead(3, 'apt', 'Aptitudes', 'Qué sé hacer y dónde lo he aprendido.')}
-    <div class="skills rv">${SKILLS.map(g => `<div class="box" style="--c:${g.col}"><h3>${esc(g.g)}</h3><ul>${g.items.map(([a, b]) => `<li>${esc(a)}<span>${esc(b)}</span></li>`).join('')}</ul></div>`).join('')}</div>
+    <div class="quals rv"><h3>Cualidades</h3><ul>${QUALITIES.map(q => `<li>${esc(q)}</li>`).join('')}</ul></div>
+    <div class="skills rv">${SKILLS.map((g, i) => `<div class="box" style="--c:${SK_COL[i % 3]}"><div class="gh"><span class="gi">${SK_ICON[i % 3]}</span><div><h3>${esc(g.g)}</h3><small>${g.items.length} aptitudes</small></div></div><ul>${g.items.map(([a, b]) => `<li>${esc(a)}<span>${esc(b)}</span></li>`).join('')}</ul></div>`).join('')}</div>
   </section>
 
   <section id="proyectos" aria-labelledby="h-pro">
     ${shead(4, 'pro', 'Proyectos', `Lo que he construido. Todo funciona en el navegador y está publicado en <a href="${HUB}/">nunezsouto.com</a>.`)}
-    ${SECS.map(s => `<div class="pgroup rv" style="--c:${s.color}"><h3>${SALA[s.id] || s.name} <small>${s.items.length} ${s.items.length === 1 ? s.uno : s.sala}</small></h3><div class="pcards">${s.items.map(i => `<a class="pcard" href="${HUB}/${s.id}/${i.id}/"><img src="${HUB}${i.cover}" alt="" loading="lazy" width="1200" height="750"><div><b>${esc(i.name)}</b><span>${esc(i.desc)}</span><em>${esc(i.kind)}</em></div></a>`).join('')}</div></div>`).join('\n    ')}
+    ${SECS.map(s => `<div class="pgroup rv" style="--c:${s.color}"><h3>${SALA[s.id] || s.name} <small>${s.items.length} ${s.items.length === 1 ? s.uno : s.sala}</small></h3><div class="pcards">${s.items.map(i => `<a class="pcard" href="${HUB}/${s.id}/${i.id}/"><img src="${HUB}${i.cover.replace(/\.jpg(\?.*)?$/, '.webp$1')}" alt="" loading="lazy" width="960" height="600"><div><b>${esc(i.name)}</b><span>${esc(i.desc)}</span><em>${esc(i.kind)}</em></div></a>`).join('')}</div></div>`).join('\n    ')}
   </section>
 </main>
 <footer><div class="wrap"><span>© ${new Date().getFullYear()} ${esc(PERSON.name)}</span><span><a href="/">Entrada</a> · <a href="/creativa/">Versión creativa</a> · <a href="/${PDF}" download>CV en PDF</a> · <a href="${HUB}/">nunezsouto.com</a></span></div></footer>
@@ -352,7 +380,7 @@ h2{margin:0 0 2.6mm;padding-bottom:1.2mm;font:700 9pt/1.2 "Geist",sans-serif;let
 h2:not(:first-child){margin-top:5.5mm}
 p{margin:0 0 1.8mm}
 .thesis{font-size:10.4pt;font-weight:500;line-height:1.45;color:#16181d}
-.job{margin-bottom:4mm}
+.job{margin-bottom:5.2mm}
 .job .top{display:flex;justify-content:space-between;gap:4mm;align-items:baseline}
 .job h3{margin:0;font:700 10.2pt/1.3 "Geist",sans-serif}
 .job .when{color:#8a6a2c;font-size:8pt;font-weight:600;white-space:nowrap}
@@ -367,10 +395,11 @@ p{margin:0 0 1.8mm}
 ul{margin:0;padding:0;list-style:none}
 .certs li{position:relative;padding-left:3.4mm;margin-bottom:1.3mm;font-size:8.4pt}
 .certs li::before{content:'';position:absolute;left:0;top:1.6mm;width:1.4mm;height:1.4mm;border-radius:50%;background:#1f3a5f}
-.sk{margin-bottom:2.2mm}
-.sk h3{margin-bottom:.8mm}
-.sk li{display:flex;justify-content:space-between;gap:2mm;padding:.6mm 0;border-top:.4pt solid #dedbd2;font-size:8.2pt}
-.sk li span{color:#6b7080;font-size:7.6pt;text-align:right}
+.quals{margin:0;color:#33373f}
+.sk{margin-bottom:3mm}
+.sk h3{margin:0 0 1mm;font:600 8.9pt/1.25 "Geist",sans-serif}
+.sk li{display:flex;justify-content:space-between;align-items:baseline;gap:2mm;padding:.45mm 0;font-size:8.2pt;line-height:1.3}
+.sk li span{flex:none;color:#7a7f8c;font-size:7.2pt}
 </style></head><body><div class="page">
 <header><img src="__FOTO__" alt=""><div><h1>${esc(PERSON.name)}</h1><p class="place">${esc(PERSON.place)}</p><p class="web">samuel.nunezsouto.com</p></div></header>
 <div class="main">
@@ -379,6 +408,8 @@ ul{margin:0;padding:0;list-style:none}
 ${ABOUT.paras.map(p => `<p>${esc(p)}</p>`).join('')}
 <h2>Experiencia</h2>
 ${JOBS.map(j => `<div class="job"><div class="top"><h3>${esc(j.org)}</h3><span class="when">${esc(dates(j))}</span></div><p class="role">${esc(j.role)}</p><p>${esc(withBadge(j))}</p><p class="tags">${j.tags.map(esc).join(' · ')}</p></div>`).join('')}
+<h2>Cualidades</h2>
+<p class="quals">${QUALITIES.map(esc).join(' · ')}.</p>
 </div>
 <aside class="side">
 <h2>Formación</h2>
@@ -387,7 +418,7 @@ ${STUDY.courses.map(c => `<div class="ed"><h3>${esc(c.t)}${c.live ? ' (en curso)
 <h2>Certificaciones</h2>
 <ul class="certs">${STUDY.certs.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
 <h2>Aptitudes</h2>
-${SKILLS.map(g => `<div class="sk"><h3>${esc(g.g)}</h3><ul>${g.items.map(([a, b]) => `<li>${esc(a)}<span>${esc(b)}</span></li>`).join('')}</ul></div>`).join('')}
+<div class="skills">${SKILLS.map(g => `<div class="sk"><h3>${esc(g.g)}</h3><ul>${g.items.map(([a, b]) => `<li>${esc(a)}<span>${esc(b)}</span></li>`).join('')}</ul></div>`).join('')}</div>
 </aside>
 </div></body></html>`;
 

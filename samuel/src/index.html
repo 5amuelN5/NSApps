@@ -8,12 +8,21 @@
 <meta name="description" content="Samuel Núñez Souto: estudiante de Empresa y Tecnología en CUNEF, CTO de Doyfi, en prácticas en Azenea y en el equipo de ZARA desde 2022. Su CV y sus proyectos.">
 <link rel="icon" type="image/svg+xml" href="/logo.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://samuel.nunezsouto.com/creativa/">
 <meta property="og:type" content="profile">
 <meta property="og:title" content="Samuel Núñez Souto">
 <meta property="og:description" content="Empresa y Tecnología en CUNEF · CTO de Doyfi · Azenea · ZARA.">
 <meta property="og:url" content="https://samuel.nunezsouto.com/creativa/">
-<meta property="og:image" content="https://samuel.nunezsouto.com/og.jpg">
+<meta property="og:image" content="https://samuel.nunezsouto.com/og.jpg?v=sn2">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Samuel Núñez Souto, con su monograma SN">
+<meta property="og:site_name" content="Samuel Núñez Souto">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://samuel.nunezsouto.com/og.jpg?v=sn2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Geist:wght@400;500;600&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -25,7 +34,7 @@
 <div class="fade on" id="fade" aria-hidden="true"></div>
 
 <header class="top">
-  <a class="brand" href="#/" data-go="inicio">Samuel Núñez Souto</a>
+  <a class="brand" href="#/" data-go="inicio"><img src="/logo.svg" alt="" width="26" height="26">Samuel Núñez Souto</a>
 </header>
 
 <!-- Inicio: el bingo -->
@@ -34,11 +43,9 @@
     <p>Cartón de bingo: elige una sala</p>
     <div id="salas"></div>
   </nav>
-  <a class="pill back-home" href="/">← Volver a la entrada</a>
-  <div class="hint intro" id="hint">
+  <div class="welcome" id="welcome" aria-live="polite">
     <p class="hello">Bienvenido</p>
-    <p class="who">Estudiante de Empresa y Tecnología en CUNEF</p>
-    <p>Mi web personal. Marca una casilla del cartón para ver mi CV, lo que he construido o el hub de nunezsouto.com.</p>
+    <p>Esta es mi web en su forma creativa. Marca una casilla del cartón: Sobre mí para ver mi CV, o Proyectos para recorrer lo que he construido.</p>
   </div>
   <section class="ball" id="ball" aria-live="polite">
     <p class="kick">Ha salido la bola <b id="ball-n">1</b></p>
@@ -55,7 +62,7 @@
   <div class="cv-read" id="cv-read"></div>
 </div>
 
-<!-- Proyectos: sala de museo con tres paredes (juegos, apuntes y herramientas) -->
+<!-- Proyectos: sala de museo con tres paredes (juegos, la Mona Lisa y herramientas) -->
 <div data-ui="proyectos" hidden>
   <a class="pill back-home" href="#/" data-go="inicio">← Volver al bingo</a>
   <article class="pj-card" id="pj-card" aria-live="polite"></article>

@@ -39,6 +39,9 @@ export const SKILLS = [
   { g: 'Finanzas', col: '#a9df8e', items: [['Análisis bursátil', 'IEB'], ['Gestión de carteras', 'IEB · eToro'], ['Finanzas corporativas', 'HTL'], ['Criptoactivos', 'HTL · en curso'], ['Mercados', 'eToro']] },
 ];
 
+// cualidades personales (la forma clásica y el CV en PDF las muestran junto a las aptitudes)
+export const QUALITIES = ['Creatividad', 'Capacidad de trabajo y constancia', 'Vocación de servicio al cliente', 'Aprendizaje rápido', 'Curiosidad y ganas de aprender'];
+
 export const STUDY = {
   degree: { t: 'Grado en Empresa y Tecnología', s: 'CUNEF Universidad', d: 'sep 2024 – jun 2027', pct: 81 },
   courses: [

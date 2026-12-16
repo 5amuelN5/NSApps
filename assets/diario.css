@@ -271,3 +271,5 @@ main{animation:fade .35s ease}
 .ctabar .n{font:700 16px/1.2 var(--hl);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ctabar .b{font:800 13px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.ctabar,.burger,.burger::before,.burger::after{transition:none}}
+
+picture{display:contents}

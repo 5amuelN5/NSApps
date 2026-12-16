@@ -1,6 +1,7 @@
-// Proyectos: una sala de museo de tres paredes y techo bajo.
-//   izquierda → Juegos (un cuadro por juego) · fondo → Apuntes (un cuadro con una maqueta inventada de una web de apuntes)
-//   derecha → Herramientas (un cuadro por herramienta). Sobre cada pared, su rótulo de sala.
+// Proyectos: una sala de museo de tres paredes, inspirada en las galerías del Prado: paredes azul grisáceo, cornisa clara,
+// bóveda de cañón con casetones y un lucernario a lo largo, marcos dorados y suelo de piedra clara.
+//   izquierda → Juegos (un cuadro por juego) · fondo → la Mona Lisa (porque esto es un museo)
+//   derecha → Herramientas (un cuadro por herramienta). Sobre cada pared, su rótulo de sala. En las esquinas del fondo, dos plantas.
 // Paradas del recorrido: entrada, cada pared y cada cuadro. La cámara va de una a otra; un foco sigue al cuadro elegido.
 // Los cuadros no son enlaces: tocarlos no hace nada. A cada proyecto se entra con los botones de su ficha.
 // Las portadas se ven con su color tal cual (sin luz que las queme): solo se atenúan un poco cuando no se miran.
@@ -9,6 +10,7 @@ import { canvasTex, ease, clamp, damp } from '../../core/util.js';
 import { concrete, plaster, wood, tiled, box, roomEnv } from '../../core/real.js';
 import { rectLight } from '../../core/arealight.js';
 import { mergeStatic } from '../../core/merge.js';
+import MONA from '../../assets/mona-lisa.webp';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -16,11 +18,11 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const CH = 2.7;                  // techo bajo: los cuadros se ven grandes y cerca
 const RW = 5.2;                  // ancho de la sala (pared del fondo)
 const GAP = 1.45;                // distancia entre cuadros
-const FY = 1.42;                 // centro de los cuadros
+const FY = 1.52;                 // centro de los cuadros
 const IW = 1, IH = .75;          // portada 4:3
 const MAT = .08, RAIL = .035;    // paspartú y moldura
-const AW = 1.4, AH = 1.05;        // cuadro de Apuntes, más grande (4:3)
-const SIGN_Y = 2.36;             // rótulo de sala
+const MW = .64, MH = .64 * 763 / 512;   // la Mona Lisa (vertical, con su proporción)
+const SIGN_Y = 2.46;             // rótulo de sala
 
 const SANS = '"Geist", ui-sans-serif, system-ui, sans-serif', HAND = '"Oswald", "Arial Narrow", sans-serif';
 const spaced = (g, px) => { if ('letterSpacing' in g) g.letterSpacing = px + 'px'; };
@@ -34,65 +36,12 @@ function drawLabel(g, w, h, it, n, total) {
   g.fillStyle = '#5d574d'; fitFont(g, it.kind, w - 80, 30, 400, SANS); g.fillText(it.kind, 40, 150);
   g.textAlign = 'right'; g.fillStyle = '#9a9387'; g.font = `500 32px ${HAND}`; g.fillText(`${n}/${total}`, w - 36, 96);
 }
-function drawApuntesLabel(g, w, h, wall) {
+function drawMonaLabel(g, w, h) {
   g.fillStyle = '#efebe2'; g.fillRect(0, 0, w, h);
   g.textBaseline = 'alphabetic'; g.textAlign = 'left'; spaced(g, 2);
-  g.fillStyle = '#1c1a17'; g.font = `600 64px ${HAND}`; g.fillText('APUNTES', 44, 100); spaced(g, 0);
-  const n = wall.items.length;
-  g.textAlign = 'right'; g.fillStyle = '#9a9387'; g.font = `500 34px ${HAND}`; g.fillText(`${n} ${n === 1 ? wall.one : wall.many}`.toUpperCase(), w - 40, 100);
-  g.textAlign = 'left'; g.fillStyle = '#5d574d'; g.font = `400 30px ${SANS}`; g.fillText('Preparadores de examen de la carrera', 44, 160);
-}
-/* maqueta inventada de una web de apuntes (nada de lo que pone es real) */
-function drawMockup(g, w, h, col) {
-  const C = col, c2 = '#e9c46a', ink = '#e9efe9', mute = 'rgba(233,239,233,.55)', dim = 'rgba(233,239,233,.12)';
-  const rr = (x, y, ww, hh, r) => { g.beginPath(); g.roundRect(x, y, ww, hh, r); };
-  const txt = (t, x, y, f, c, a = 'left') => { g.font = f; g.fillStyle = c; g.textAlign = a; g.fillText(t, x, y); };
-  g.textBaseline = 'alphabetic'; spaced(g, 0);
-  g.fillStyle = '#0e1412'; g.fillRect(0, 0, w, h);
-  const glow = g.createRadialGradient(w * .78, h * .3, 10, w * .78, h * .3, w * .55); glow.addColorStop(0, C + '55'); glow.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = glow; g.fillRect(0, 0, w, h);
-  // barra del navegador
-  g.fillStyle = '#181f1d'; g.fillRect(0, 0, w, 64);
-  ['#ec6a5e', '#f4bf4f', '#61c554'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(40 + i * 30, 32, 9, 0, 7); g.fill(); });
-  g.fillStyle = '#0f1513'; rr(w / 2 - 300, 16, 600, 34, 17); g.fill(); txt('apuntes · preparador del examen', w / 2, 40, `400 19px ${SANS}`, mute, 'center');
-  // cabecera de la web
-  g.fillStyle = C; rr(56, 96, 52, 52, 12); g.fill(); txt('A', 82, 134, `700 30px ${HAND}`, '#fff', 'center');
-  txt('Apuntes', 124, 133, `600 30px ${SANS}`, ink);
-  const tabs = ['Temario', 'Test', 'Simulacros', 'Laboratorio', 'Glosario']; let tx = 640;
-  tabs.forEach((t, i) => { g.font = `500 21px ${SANS}`; const tw = g.measureText(t).width; if (i === 1) { g.fillStyle = C + '33'; rr(tx - 16, 104, tw + 32, 40, 20); g.fill(); } txt(t, tx, 131, `500 21px ${SANS}`, i === 1 ? ink : mute); tx += tw + 44; });
-  g.fillStyle = dim; g.fillRect(56, 176, w - 112, 2);
-  // portada: título, texto, botones y cifras
-  txt('ASIGNATURA DE EJEMPLO · TEMA 3 DE 8', 60, 246, `600 20px ${SANS}`, C);
-  txt('Prepara el examen', 56, 330, `700 74px ${SANS}`, ink);
-  const grad = g.createLinearGradient(56, 0, 760, 0); grad.addColorStop(0, '#5fd3a6'); grad.addColorStop(1, c2);
-  txt('sin perderte nada', 56, 410, `700 74px ${SANS}`, grad);
-  txt('Temario resumido, preguntas tipo test con ayuda,', 60, 470, `400 25px ${SANS}`, mute);
-  txt('simulacros cronometrados y un glosario para repasar.', 60, 506, `400 25px ${SANS}`, mute);
-  g.fillStyle = C; rr(60, 548, 250, 62, 31); g.fill(); txt('Empezar el test', 185, 587, `600 22px ${SANS}`, '#fff', 'center');
-  g.strokeStyle = 'rgba(233,239,233,.3)'; g.lineWidth = 2; rr(330, 548, 270, 62, 31); g.stroke(); txt('Hacer un simulacro', 465, 587, `500 22px ${SANS}`, ink, 'center');
-  [['312', 'preguntas'], ['6', 'simulacros'], ['84', 'conceptos'], ['8', 'temas']].forEach(([n, l], i) => { txt(n, 62 + i * 170, 690, `700 44px ${SANS}`, ink); txt(l, 62 + i * 170, 722, `400 20px ${SANS}`, mute); });
-  // progreso del temario
-  const cx = 1280, cy = 380, R = 150;
-  g.lineWidth = 26; g.lineCap = 'round'; g.strokeStyle = dim; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.stroke();
-  g.strokeStyle = C; g.beginPath(); g.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * .72); g.stroke(); g.lineCap = 'butt';
-  txt('72 %', cx, cy + 18, `700 64px ${SANS}`, ink, 'center'); txt('del temario repasado', cx, cy + 60, `400 20px ${SANS}`, mute, 'center');
-  // pregunta tipo test
-  g.fillStyle = '#151d1a'; rr(56, 780, 940, 370, 22); g.fill(); g.strokeStyle = dim; g.lineWidth = 2; g.stroke();
-  txt('PREGUNTA 14 DE 40', 90, 830, `600 18px ${SANS}`, C); g.fillStyle = dim; rr(820, 806, 140, 36, 18); g.fill(); txt('⏱ 12:40', 890, 831, `500 19px ${SANS}`, ink, 'center');
-  txt('¿Qué opción describe mejor el concepto del tema?', 90, 880, `600 27px ${SANS}`, ink);
-  ['Una definición que se parece, pero no es', 'La respuesta correcta, con su explicación', 'Un detalle del tema anterior', 'Ninguna de las anteriores'].forEach((o, i) => {
-    const y = 912 + i * 56, ok = i === 1;
-    g.fillStyle = ok ? C + '40' : 'rgba(233,239,233,.04)'; rr(90, y, 870, 44, 10); g.fill();
-    if (ok) { g.strokeStyle = C; g.lineWidth = 2; g.stroke(); }
-    txt('ABCD'[i], 116, y + 30, `700 20px ${SANS}`, ok ? '#7fe0b8' : mute); txt(o, 150, y + 30, `400 21px ${SANS}`, ok ? ink : mute);
-    if (ok) txt('✓', 930, y + 30, `700 22px ${SANS}`, '#7fe0b8', 'center');
-  });
-  // resultados por tema
-  g.fillStyle = '#151d1a'; rr(1030, 780, 514, 370, 22); g.fill(); g.strokeStyle = dim; g.lineWidth = 2; g.stroke();
-  txt('Aciertos por tema', 1064, 830, `600 22px ${SANS}`, ink);
-  [.82, .64, .91, .48, .73, .58, .86, .35].forEach((v, i) => {
-    const bx = 1068 + i * 56, bh = 230 * v; g.fillStyle = v > .6 ? C : c2; rr(bx, 1110 - bh, 34, bh, 6); g.fill();
-    txt(String(i + 1), bx + 17, 1136, `400 17px ${SANS}`, mute, 'center');
-  });
+  g.fillStyle = '#1c1a17'; g.font = `600 64px ${HAND}`; g.fillText('MONA LISA', 44, 100); spaced(g, 0);
+  g.textAlign = 'right'; g.fillStyle = '#9a9387'; g.font = `500 34px ${HAND}`; g.fillText('C. 1503–1519', w - 40, 100);
+  g.textAlign = 'left'; g.fillStyle = '#5d574d'; g.font = `400 30px ${SANS}`; g.fillText('Leonardo da Vinci · Óleo sobre tabla (reproducción)', 44, 160);
 }
 function drawSign(g, w, h, wall) {
   g.clearRect(0, 0, w, h);
@@ -111,10 +60,73 @@ function drawMissing(g, w, h, it, col) {
 async function loadImages(renderer, walls) {
   const fonts = document.fonts ? Promise.all(['600 60px Oswald', '500 40px Oswald', '400 30px Geist', '500 30px Geist'].map(f => document.fonts.load(f).catch(() => 0))) : 0;
   const loader = new THREE.TextureLoader(), A = renderer.capabilities.getMaxAnisotropy();
-  const get = url => url ? Promise.race([loader.loadAsync(url).then(t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = A; return t; }, () => null), new Promise(r => setTimeout(() => r(null), 6000))]) : null;
+  const load = url => loader.loadAsync(url).then(t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = A; return t; });
+  // si la carátula en WebP no está, se prueba con el JPG de siempre
+  const get = url => url ? Promise.race([load(url).catch(() => /\.webp/.test(url) ? load(url.replace(/\.webp/, '.jpg')) : null).catch(() => null), new Promise(r => setTimeout(() => r(null), 6000))]) : null;
   const covers = Promise.all(walls.map(w => w.side === 'back' ? [] : Promise.all(w.items.map(i => get(i.cover)))));
-  const [, c] = await Promise.all([Promise.race([fonts, new Promise(r => setTimeout(r, 3000))]), covers]);
-  return { covers: c };
+  const [, c, mona] = await Promise.all([Promise.race([fonts, new Promise(r => setTimeout(r, 3000))]), covers, get(MONA)]);
+  return { covers: c, mona };
+}
+
+/* suelo de losas de piedra clara, con vetas suaves y juntas finas */
+function stoneFloor(w, l) {
+  const t = canvasTex(1024, 1024, (g, W, H) => {
+    let k = 7; const r = () => ((k = (k * 9301 + 49297) % 233280) / 233280), n = 4;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const v = 214 + r() * 18 | 0; g.fillStyle = `rgb(${v},${v - 3},${v - 9})`; g.fillRect(i * W / n, j * H / n, W / n, H / n);
+      g.strokeStyle = 'rgba(120,112,100,.18)'; g.lineWidth = 2;
+      for (let q = 0; q < 3; q++) { g.beginPath(); let x = i * W / n + r() * W / n, y = j * H / n; g.moveTo(x, y); for (let s = 0; s < 6; s++) { x += (r() - .5) * 70; y += H / n / 6; g.lineTo(x, y); } g.stroke(); }
+    }
+    g.strokeStyle = 'rgba(70,64,56,.55)'; g.lineWidth = 3; for (let i = 0; i <= n; i++) { g.beginPath(); g.moveTo(i * W / n, 0); g.lineTo(i * W / n, H); g.stroke(); g.beginPath(); g.moveTo(0, i * H / n); g.lineTo(W, i * H / n); g.stroke(); }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(w / 2.4, l / 2.4); return t;
+}
+/* casetones de la bóveda: hundidos en tres escalones, con filete dorado (nv: cuántos caben a lo largo) */
+function coffers(nv) {
+  const t = canvasTex(1024, 1024, (g, W, H) => {
+    g.fillStyle = '#efe9de'; g.fillRect(0, 0, W, H);
+    const step = (m, top, bot, fill) => {   // un escalón: luz arriba e izquierda, sombra abajo y derecha
+      const x = m, y = m, w = W - m * 2, h = H - m * 2, b = 22;
+      g.fillStyle = fill; g.fillRect(x, y, w, h);
+      g.fillStyle = top; g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y); g.lineTo(x + w - b, y + b); g.lineTo(x + b, y + b); g.lineTo(x + b, y + h - b); g.lineTo(x, y + h); g.fill();
+      g.fillStyle = bot; g.beginPath(); g.moveTo(x + w, y + h); g.lineTo(x, y + h); g.lineTo(x + b, y + h - b); g.lineTo(x + w - b, y + h - b); g.lineTo(x + w - b, y + b); g.lineTo(x + w, y); g.fill();
+    };
+    step(70, '#f8f4ec', '#c9bfad', '#e6dfd2');
+    step(150, '#f5f0e6', '#c2b7a3', '#dfd7c8');
+    step(230, '#f1ebe0', '#b9ad98', '#d8cfbe');
+    // fondo del casetón: un poco más oscuro hacia los bordes
+    const gr = g.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, 300); gr.addColorStop(0, '#e2dacb'); gr.addColorStop(1, '#cbc0ad'); g.fillStyle = gr; g.fillRect(252, 252, W - 504, H - 504);
+    g.strokeStyle = '#b8954d'; g.lineWidth = 6; g.strokeRect(150, 150, W - 300, H - 300);   // filete dorado
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(12, nv); t.anisotropy = 8; return t;
+}
+/* lucernario: cristal claro con su retícula */
+function skylight(l) {
+  const t = canvasTex(256, 256, (g, W, H) => {
+    const gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, '#dfe7ef'); gr.addColorStop(.5, '#ffffff'); gr.addColorStop(1, '#dfe7ef'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#9aa3ad'; g.lineWidth = 6; g.strokeRect(0, 0, W, H); g.lineWidth = 3; [1, 2, 3].forEach(i => { g.beginPath(); g.moveTo(i * W / 4, 0); g.lineTo(i * W / 4, H); g.stroke(); });
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, l / .8); return t;
+}
+
+/* escultura sobre peana de mármol */
+function sculpture(kind, x, z, base) {   // base: material de la peana (el mismo nogal que el banco)
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  const ph = kind === 'bird' ? .86 : 1.02;   // alto de la peana
+  const add = (geo, m, y) => { const o = new THREE.Mesh(geo, m); o.position.y = y; o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+  add(new THREE.BoxGeometry(.5, .06, .5), base, .03);
+  add(new THREE.BoxGeometry(.4, ph - .12, .4), base, .06 + (ph - .12) / 2);
+  add(new THREE.BoxGeometry(.48, .06, .48), base, ph - .03);
+  if (kind === 'bird') {
+    // como «Pájaro en el espacio»: una pluma de bronce pulido, alta y estrecha
+    const prof = [[0, 0], [.045, 0], [.05, .02], [.022, .05], [.018, .1], [.028, .22], [.05, .45], [.062, .62], [.058, .74], [.04, .88], [.018, .98], [0, 1.03]].map(([r, y]) => new THREE.Vector2(r, y));
+    const bronze = new THREE.MeshStandardMaterial({ color: 0xc8a062, metalness: 1, roughness: .18, envMapIntensity: 1.5 });
+    const b = add(new THREE.LatheGeometry(prof, 48), bronze, ph); b.rotation.z = .1; b.scale.set(1, 1, .72);
+  } else {
+    const k = add(new THREE.TorusKnotGeometry(.16, .05, 220, 28, 2, 3), new THREE.MeshStandardMaterial({ color: 0xf3efe8, roughness: .32, envMapIntensity: .7 }), ph + .23);
+    k.rotation.set(.4, .6, 0);
+  }
+  return g;
 }
 
 export async function createGaleria(ctx, walls) {
@@ -133,20 +145,27 @@ export async function createGaleria(ctx, walls) {
     back: { c: V(0, 0, 0), n: V(0, 0, 1), ry: 0, r: V(1, 0, 0), maxD: D - .3 },
     right: { c: V(RW / 2, 0, D / 2), n: V(-1, 0, 0), ry: -Math.PI / 2, r: V(0, 0, 1), maxD: RW - .45 },
   };
+  const VY_TOP = () => CH + .22 + RW / 2;
   const at = (side, t, y, off = 0) => WALL[side].c.clone().addScaledVector(WALL[side].r, t).setY(y).addScaledVector(WALL[side].n, off);
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x07080a);
-  scene.environment = roomEnv(renderer); scene.environmentIntensity = .12;
+  scene.environment = roomEnv(renderer); scene.environmentIntensity = .38;
   const camera = new THREE.PerspectiveCamera(50, 1, .03, 40);
 
   /* ---------- materiales ---------- */
   const L = D + EXT, zc = L / 2;
+  // la bóveda va por tramos iguales: dos casetones por tramo y un arco en cada junta (los arcos nunca cortan un casetón)
+  const NV = Math.max(2, Math.round((L - RW / 2) / 2.2) * 2), BAY = (L - RW / 2) / NV * 2;
   const M = {
-    floor: new THREE.MeshStandardMaterial({ ...tiled(concrete(.62), 2.5, 4), roughness: .4, envMapIntensity: .5 }),
-    wall: new THREE.MeshStandardMaterial({ ...tiled(plaster('#57534d', 6), 3, 1.5), roughness: .95, envMapIntensity: .1 }),
-    ceiling: new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 1 }),
-    frame: new THREE.MeshStandardMaterial({ color: 0x121212, roughness: .55, envMapIntensity: .6 }),
+    floor: new THREE.MeshStandardMaterial({ map: stoneFloor(RW, L), roughness: .32, envMapIntensity: .7 }),
+    wall: new THREE.MeshStandardMaterial({ ...tiled(plaster('#5b6c84', 6), 3, 1.5), roughness: .95, envMapIntensity: .15 }),
+    cornice: new THREE.MeshStandardMaterial({ color: 0xece6da, roughness: .8, envMapIntensity: .3 }),
+    vault: new THREE.MeshStandardMaterial({ map: coffers(NV), roughness: .9, envMapIntensity: .3, side: THREE.BackSide }),
+    skirt: new THREE.MeshStandardMaterial({ color: 0xd9d3c7, roughness: .4, envMapIntensity: .5 }),
+    frame: new THREE.MeshStandardMaterial({ color: 0xc19a4b, metalness: .85, roughness: .32, envMapIntensity: 1 }),
+    brass: new THREE.MeshStandardMaterial({ color: 0xb89155, metalness: 1, roughness: .28, envMapIntensity: 1.2 }),
+    glow: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 2.1, 1.6), side: THREE.DoubleSide }),
     mat: new THREE.MeshStandardMaterial({ color: 0xdcd7cc, roughness: .92, envMapIntensity: .1 }),
     track: new THREE.MeshStandardMaterial({ color: 0x0d0d0e, roughness: .5, metalness: .4, envMapIntensity: .5 }),
     bench: new THREE.MeshStandardMaterial({ ...tiled(wood('walnut'), 1, .5), roughness: .5, envMapIntensity: .4 }),
@@ -158,22 +177,47 @@ export async function createGaleria(ctx, walls) {
   const room = new THREE.Group(); scene.add(room);
   {
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(RW, L), M.floor); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, zc); floor.receiveShadow = true; room.add(floor);
-    const ceil = new THREE.Mesh(new THREE.PlaneGeometry(RW, L), M.ceiling); ceil.rotation.x = Math.PI / 2; ceil.position.set(0, CH, zc); room.add(ceil);
     for (const side of ['left', 'back', 'right']) {
       const w = WALL[side], len = side === 'back' ? RW : L;
       const m = new THREE.Mesh(new THREE.PlaneGeometry(len, CH), M.wall); m.rotation.y = w.ry; m.receiveShadow = true;
       m.position.copy(side === 'back' ? w.c : V(w.c.x, 0, zc)).setY(CH / 2); room.add(m);
-      const sk = box(len, .09, .014, M.frame, 0, 0, 0, room); sk.rotation.y = w.ry; sk.position.copy(m.position).setY(.045).addScaledVector(w.n, .007);   // zócalo
+      const sk = box(len, .14, .02, M.skirt, 0, 0, 0, room); sk.rotation.y = w.ry; sk.position.copy(m.position).setY(.07).addScaledVector(w.n, .01);   // zócalo de piedra
+      // cornisa clara en lo alto: tres molduras escalonadas
+      [[.1, .03, CH + .05], [.06, .07, CH + .13], [.05, .12, CH + .19]].forEach(([h, d, y]) => { const c = box(len, h, d, M.cornice, 0, 0, 0, room); c.rotation.y = w.ry; c.position.copy(m.position).setY(y).addScaledVector(w.n, d / 2); });
     }
-    // carril perimetral en el techo, a 0,9 m de las paredes
-    const o = .9;
-    box(.05, .035, D - o, M.track, -RW / 2 + o, CH - .02, (D + o) / 2, room); box(.05, .035, D - o, M.track, RW / 2 - o, CH - .02, (D + o) / 2, room);
-    box(RW - o * 2, .035, .05, M.track, 0, CH - .02, o, room);
+    // bóveda de cañón con casetones, sobre la cornisa, y el tímpano del fondo
+    const VR = RW / 2, VY = CH + .22;
+    const vault = new THREE.Mesh(new THREE.CylinderGeometry(VR, VR, L - VR, 72, 1, true, Math.PI / 2, Math.PI), M.vault);
+    vault.rotation.x = Math.PI / 2; vault.position.set(0, VY, (VR + L) / 2); room.add(vault);
+    // sobre la pared del fondo el techo no acaba en vertical: se curva hacia quien mira (bóveda de rincón, como una buhardilla)
+    {
+      const NX = 64, NZ = 40, pos = [], uv = [], idx = [];
+      for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++) {
+        const x = -VR + 2 * VR * i / NX, z = VR * j / NZ, y = VY + Math.min(Math.sqrt(Math.max(0, VR * VR - x * x)), Math.sqrt(Math.max(0, VR * VR - (VR - z) * (VR - z))));
+        pos.push(x, y, z); uv.push((Math.asin(clamp(x / VR, -1, 1)) + Math.PI / 2) / Math.PI, VR * Math.acos(clamp((VR - z) / VR, -1, 1)) / (L - VR));   // a lo largo, medido sobre la curva
+      }
+      for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const a = j * (NX + 1) + i, b = a + NX + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+      const endM = M.vault.clone(); endM.side = THREE.DoubleSide; room.add(new THREE.Mesh(g, endM));
+      // nervios en las aristas donde se encuentran las dos bóvedas
+      [-1, 1].forEach(sx => {
+        const pts = []; for (let k = 0; k <= 32; k++) { const z = VR * k / 32, x = sx * (VR - z) * .995; pts.push(V(x, VY + Math.sqrt(Math.max(0, VR * VR - x * x)) - .01, z)); }
+        room.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, .04, 8), M.cornice));
+      });
+    }
+    const lunW = new THREE.Mesh(new THREE.PlaneGeometry(RW, VY - CH), M.cornice); lunW.position.set(0, CH + (VY - CH) / 2, .002); room.add(lunW);
+    // arcos fajones que cortan la bóveda cada pocos metros
+    for (let z = VR; z < L - .3; z += BAY) { const a = new THREE.Mesh(new THREE.TorusGeometry(VR - .02, .05, 10, 64, Math.PI), M.cornice); a.position.set(0, VY, z); room.add(a); }
+    // lucernario a lo largo de la clave
+    const sky = new THREE.Mesh(new THREE.PlaneGeometry(1.1, L - VR - .3), new THREE.MeshBasicMaterial({ map: skylight(L - VR), color: new THREE.Color(1.6, 1.6, 1.6) }));
+    sky.rotation.x = Math.PI / 2; sky.position.set(0, VY + VR - .04, (VR + .3 + L) / 2); room.add(sky);
     // banco en el centro
     const bz = D * .58;
     box(.42, .05, 1.6, M.bench, 0, .44, bz, room);
     for (const s of [-1, 1]) { box(.36, .42, .04, M.steel, 0, .21, bz + s * .68, room); box(.36, .02, .04, M.steel, 0, .01, bz + s * .68, room); }
   }
+  // dos esculturas sobre peana en las esquinas del fondo: un «pájaro» de bronce pulido y un nudo de mármol
+  scene.add(sculpture('bird', -RW / 2 + .62, .62, M.bench), sculpture('knot', RW / 2 - .62, .62, M.bench));
 
   /* ---------- cuadros, cartelas y rótulos ---------- */
   const prints = [];   // materiales de las imágenes, con su brillo actual
@@ -186,6 +230,12 @@ export async function createGaleria(ctx, walls) {
     box(RAIL, oh - RAIL * 2, .045, M.frame, ow / 2 - RAIL / 2, 0, .0225, g); box(RAIL, oh - RAIL * 2, .045, M.frame, -ow / 2 + RAIL / 2, 0, .0225, g);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(ow - RAIL * 2, oh - RAIL * 2), M.mat); m.position.z = .021; m.receiveShadow = true; g.add(m);
     cans.push([at(side, t, CH - .1, .9), side, t]);
+    // lamparita de cuadro: brazo de latón y una pantalla alargada que se ilumina por debajo
+    const lw = Math.min(.62, ow * .55), ly = oh / 2 + .05;
+    box(.07, .05, .012, M.brass, 0, ly, .006, g);
+    [-1, 1].forEach(sx => { const arm = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, .16, 8), M.brass); arm.rotation.x = Math.PI / 2 - .5; arm.position.set(sx * .025, ly + .03, .07); g.add(arm); });
+    const shade = new THREE.Mesh(new THREE.CylinderGeometry(.028, .028, lw, 24), M.brass); shade.rotation.z = Math.PI / 2; shade.position.set(0, ly + .062, .14); g.add(shade);
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(lw * .96, .022), M.glow); glow.rotation.x = Math.PI / 2; glow.position.set(0, ly + .033, .14); g.add(glow);
     return g;
   }
   function print(side, t, y, w, h, map) {   // imagen colgada: fuera del grupo que se une, para el ratón y el brillo
@@ -209,12 +259,12 @@ export async function createGaleria(ctx, walls) {
       m.position.copy(at(side, 0, SIGN_Y, .003)); m.rotation.y = WALL[side].ry; scene.add(m);
     }
     if (side === 'back') {
-      // un solo cuadro con la maqueta de una web de apuntes
-      const ow = AW + MAT * 2 + RAIL * 2, oh = AH + MAT * 2 + RAIL * 2;
+      // la Mona Lisa, sola en su pared
+      const ow = MW + MAT * 2 + RAIL * 2, oh = MH + MAT * 2 + RAIL * 2;
       const g = frame(side, 0, ow, oh);
-      const s = { type: 'apuntes', wall: wi, side, t: 0, fw: ow + .04, oh: oh + .06 };
-      const { p } = print(side, 0, 0, AW, AH, tex(1600, 1200, (c, w, h) => drawMockup(c, w, h, wall.col))); s.prints = [p];
-      label(g, ow, oh, .42, .12, 1100, 300, (c, w, h) => drawApuntesLabel(c, w, h, wall));
+      const s = { type: 'mona', wall: wi, side, t: 0, fw: ow + .3, oh: oh + .06 };
+      const { p } = print(side, 0, 0, MW, MH, imgs.mona || tex(512, 763, (c, w, h) => drawMissing(c, w, h, { name: 'Mona Lisa' }, wall.col))); s.prints = [p];
+      label(g, ow, oh, .42, .12, 1100, 300, (c, w, h) => drawMonaLabel(c, w, h));
       stops.push(s);
       return;
     }
@@ -224,7 +274,7 @@ export async function createGaleria(ctx, walls) {
     wall.items.forEach((it, i) => {
       const g = frame(side, ts[i], OW, OH);
       const map = imgs.covers[wi][i] || tex(960, 720, (c, w, h) => drawMissing(c, w, h, it, wall.col));
-      const s = { type: 'item', wall: wi, item: i, side, t: ts[i], fw: OW + .08, oh: OH };
+      const s = { type: 'item', wall: wi, item: i, side, t: ts[i], fw: OW + .02, oh: OH };
       const { p } = print(side, ts[i], 0, IW, IH, map); s.prints = [p];
       if (wallStop) wallStop.prints.push(p);
       label(g, OW, OH, .32, .1, 768, 240, (c, w, h) => drawLabel(c, w, h, it, i + 1, n));
@@ -232,27 +282,21 @@ export async function createGaleria(ctx, walls) {
     });
   });
   if (document.fonts) document.fonts.ready.then(() => redraw.forEach(([t, draw]) => { const c = t.userData.c; draw(t.userData.g, c.width, c.height); t.needsUpdate = true; }));
-  // un proyector del carril sobre cada cuadro, apuntando a él
-  cans.forEach(([p, side, t]) => {
-    const aimAt = at(side, t, FY), dir = aimAt.clone().sub(p).normalize();
-    const can = new THREE.Mesh(new THREE.CylinderGeometry(.035, .045, .14, 20), M.track); can.position.copy(p);
-    can.quaternion.setFromUnitVectors(V(0, -1, 0), dir); room.add(can);
-    const lens = new THREE.Mesh(new THREE.CircleGeometry(.036, 20), M.lens); lens.position.copy(p).addScaledVector(dir, .071); lens.lookAt(aimAt); scene.add(lens);
-  });
-
   /* ---------- luces ---------- */
   // un bañador cálido por pared (con un toque de su color), un foco que sigue al cuadro elegido y un relleno suave
   const wash = walls.map(wall => {
     const w = WALL[wall.side], len = wall.side === 'back' ? RW - .6 : D - .8;
     const col = new THREE.Color(0xffe8d0).lerp(new THREE.Color(wall.col), .12);
-    const l = rectLight(col, 2.2, len, .2); l.position.copy(w.c).setY(CH - .03).addScaledVector(w.n, .75); l.lookAt(w.c.clone().setY(FY - .25)); scene.add(l);
+    const l = rectLight(col, 3, len, .2); l.position.copy(w.c).setY(CH - .03).addScaledVector(w.n, .75); l.lookAt(w.c.clone().setY(FY - .25)); scene.add(l);
     return l;
   });
   const spot = new THREE.SpotLight(0xfff2e2, 0, 0, .42, .6, 2);
   spot.castShadow = true; spot.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048); spot.shadow.bias = -.0003; spot.shadow.normalBias = .004;
   spot.shadow.camera.near = .3; spot.shadow.camera.far = 5;
   scene.add(spot, spot.target);
-  scene.add(new THREE.HemisphereLight(0xd8dde6, 0x1d1a16, .22));
+  scene.add(new THREE.HemisphereLight(0xeef1f6, 0x3a3530, 1.05));
+  // la luz del lucernario cae a lo largo de la galería
+  { const l = rectLight(0xf4f6fa, 3.4, 1.1, L - RW / 2); l.position.set(0, VY_TOP() - .06, (RW / 2 + L) / 2); l.up.set(0, 0, 1); l.lookAt(0, 0, zc + .001); scene.add(l); }
 
   mergeStatic(room);
 
@@ -275,10 +319,13 @@ export async function createGaleria(ctx, walls) {
   const SIGN = { b: SIGN_Y - .16, t: SIGN_Y + .17, w: .85 };
   function fit(s, bot, top, out) {
     const asp = W / H, w = WALL[s.side], nw = narrow(), fov = nw ? 46 : 34, tn = Math.tan(fov / 2 * Math.PI / 180);
-    const navs = document.body.classList.contains('pj-has-sub') ? 120 : 72;
-    const x1 = nw ? 1 : clamp((W - ins.r) / W, .45, 1), y0 = TOP / H, y1 = nw ? clamp((H - ins.b) / H, y0 + .3, 1) : (H - navs) / H;
-    const bh = top - bot, visH = Math.max(bh / ((y1 - y0) * .92), s.fw / (x1 * (nw ? .96 : .82)) / asp), visW = visH * asp;
-    const sx = (.5 - x1 / 2) * visW, camY = (bot + top) / 2 - (.5 - (y0 + y1) / 2) * visH;
+    const navs = document.body.classList.contains('pj-has-sub') ? 150 : 100;   // menús de abajo y, encima, «Desliza para seguir la visita»
+    const y0 = TOP / H, y1 = ins.b > 0 ? clamp((H - ins.b) / H, y0 + .3, 1) : (H - navs) / H;
+    // el cuadro va justo en el centro de la pantalla y tan grande como deje la ficha de la derecha (sin taparse)
+    // el cuadro, justo en el centro de la pantalla y tan grande como deje la ficha de la derecha sin taparlo
+    const half = nw ? .48 : clamp((W / 2 - ins.r - 14) / W, .18, .48);
+    const bh = top - bot, visH = Math.max(bh / ((y1 - y0) * .99), s.fw / (half * 2) / asp), visW = visH * asp;
+    const sx = 0, camY = (bot + top) / 2 - (.5 - (y0 + y1) / 2) * visH;
     let d = visH / 2 / tn, f = fov;
     if (d > w.maxD) { d = w.maxD; f = 2 * Math.atan(visH / 2 / d) * 180 / Math.PI; }
     const c = at(s.side, s.t, camY).addScaledVector(w.r, sx);
@@ -287,8 +334,8 @@ export async function createGaleria(ctx, walls) {
     return cut;
   }
   function facing(s, out) {
-    const bot = FY - s.oh / 2 - .2, top = FY + s.oh / 2 + .03;
-    if (s.type === 'apuntes' || fit(s, bot, top, out)) fit(s, bot, SIGN.t, out);
+    const bot = FY - s.oh / 2 - .15, top = FY + s.oh / 2 + .1;   // la cartela abajo y la lamparita (casi entera) arriba
+    if (fit(s, bot, top, out)) fit(s, bot, SIGN.t, out);
     return out;
   }
   function shotFor(i, out) {
@@ -323,7 +370,7 @@ export async function createGaleria(ctx, walls) {
   const spotAt = V(0, FY, 0), spotFrom = V(0, CH - .1, 1.1); let moving = 3;
   const api = {
     scene, camera, stops, parent, firstOf,
-    look: { exposure: 1.06, bloom: .04, thr: [1.6, .8], vig: .24, grain: .008, lift: 1, tint: [1, 1, 1], ao: [0, 0], aoMix: 0, dof: [0, 2, 0], edge: 0, fx: [0, 0], soft: 0, sharp: .35 },
+    look: { exposure: 1.18, bloom: .04, thr: [1.6, .8], vig: .24, grain: .008, lift: 1, tint: [1, 1, 1], ao: [0, 0], aoMix: 0, dof: [0, 2, 0], edge: 0, fx: [0, 0], soft: 0, sharp: .35 },
     staticShadows: true,
     shadowsDirty: f => moving > 0 && f % 2 === 0,   // el foco se desplaza: sombras cada 2 fotogramas mientras se mueve
     get section() { return cur; }, get count() { return stops.length; }, go: i => go(i), step, onSection: null,
@@ -343,8 +390,8 @@ export async function createGaleria(ctx, walls) {
       // imágenes a su color real las que se miran y algo atenuadas las demás (nunca por encima de 1: no se queman)
       const lit = new Set(s.prints || []);
       prints.forEach(p => { p.k = damp(p.k, s.type === 'entry' || lit.has(p) ? 1 : .72, 4, dt); p.mat.color.setScalar(p.k); });
-      wash.forEach((l, i) => { l.intensity = damp(l.intensity, focusWall < 0 ? 2.2 : i === focusWall ? 2.8 : 1.1, 3, dt); });
-      const on = s.type === 'item' || s.type === 'apuntes';
+      wash.forEach((l, i) => { l.intensity = damp(l.intensity, focusWall < 0 ? 3.2 : i === focusWall ? 3.8 : 2.4, 3, dt); });
+      const on = s.type === 'item' || s.type === 'mona';
       if (on) { spotAt.copy(at(s.side, s.t, FY)); spotFrom.copy(at(s.side, s.t, CH - .1, 1.1)); }
       const before = spot.position.clone(), a = 1 - Math.exp(-3.5 * dt);
       spot.position.lerp(spotFrom, a); spot.target.position.lerp(spotAt, a); spot.target.updateMatrixWorld();
@@ -362,6 +409,7 @@ export async function createGaleria(ctx, walls) {
       if (Math.abs(wheelAcc) > 40) { step(Math.sign(wheelAcc)); wheelAcc = 0; consumed = true; }
     },
     pointer(type, e) {
+      if (type === 'cancel') { down = null; return; }
       if (type === 'down') { down = { x: e.clientX, y: e.clientY }; return; }
       if (type === 'up' && down) {
         const dx = e.clientX - down.x, dy = e.clientY - down.y; down = null;

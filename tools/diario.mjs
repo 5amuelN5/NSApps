@@ -61,6 +61,9 @@ function head({ title, desc, path, image = '/icons/og.png', type = 'website' }) 
 <link rel="stylesheet" href="/assets/diario.css?v=${V}">
 </head>`;
 }
+// carátula en WebP (más ligera) con el JPG de siempre de reserva; las redes sociales siguen usando el JPG
+const webp = src => src.replace(/\.jpg(\?.*)?$/, '.webp$1');
+const pic = (src, attrs) => `<picture><source type="image/webp" srcset="${webp(src)}"><img src="${src}" ${attrs}></picture>`;
 const NAV = [['', 'Portada'], ['ocio', 'Ocio'], ['tecnologia', 'Tecnología'], ['campus', 'Campus'], ['redaccion', 'La redacción']];
 function page({ title, desc, path, image, here = '', body, scripts = '' }) {
   const items = NAV.map(([k, n]) => `<a class="s" href="/${k ? k + '/' : ''}"${k === here ? ' aria-current="page"' : ''} style="--c:var(--${k || 'ink'})">${n}</a>`).join('');
@@ -84,7 +87,7 @@ ${scripts}<script src="/assets/diario.js?v=${V}"></script>
 }
 const kick = i => `${SEC[i.sec].name} · ${esc(i.kind)}${i.modo ? ' · ' + i.modo : ''}`;
 const card = i => `<a class="card" href="${i.page}" style="--c:var(--${i.sec})"${i.modo ? ` data-modo="${i.modo}"` : ''}>
-  <img src="${i.cover}" alt="" loading="lazy" width="960" height="600">
+  ${pic(i.cover, 'alt="" loading="lazy" width="960" height="600"')}
   <p class="kick">${kick(i)}</p><h3>${esc(i.titular)}</h3><p class="deck">${esc(i.entradilla)}</p>
   <p class="meta">Por ${esc(i.firma)} · ${corto(i.date)}</p><span class="go">Ver ${esc(i.name)} →</span></a>`;
 const howTo = i => i?.pasos ? `<h3 class="kick" style="--c:var(--${i.sec});font-size:13px">Cómo funciona ${esc(i.name)}</h3><ol class="steps row">${i.pasos.map(p => `<li>${esc(p)}</li>`).join('')}</ol>` : '';
@@ -108,7 +111,7 @@ const DESC = 'El diario de los Núñez Souto: juegos, herramientas y apuntes que
 <h1 class="sr">Núñez Souto Journal: portada</h1>
 <section class="lead" aria-label="Noticia principal">
   <a class="txt" href="${lead.page}" style="--c:var(--${lead.sec})"><p class="kick">${SEC[lead.sec].name} · Lo último</p><h2>${esc(lead.titular)}</h2><p class="deck">${esc(lead.entradilla)}</p><p class="meta">Por ${esc(lead.firma)} · ${corto(lead.date)}</p><span class="go">Ver ${esc(lead.name)} →</span></a>
-  <figure><a href="${lead.page}" tabindex="-1" aria-hidden="true"><img src="${lead.cover}" alt="" width="1200" height="750"></a><figcaption>${esc(lead.name)}, en ${SEC[lead.sec].name}</figcaption></figure>
+  <figure><a href="${lead.page}" tabindex="-1" aria-hidden="true">${pic(lead.cover, 'alt="" width="1200" height="750" fetchpriority="high"')}</a><figcaption>${esc(lead.name)}, en ${SEC[lead.sec].name}</figcaption></figure>
   <div class="rail">${redac()}<p class="lema">Dos hermanos, una web.</p></div>
   <div class="factrow" id="factrow">${factBox(FACTS[0])}</div>
 </section>
@@ -150,7 +153,7 @@ for (const i of IT) {
 <article class="proj" style="--c:var(--${i.sec})">
   <header class="phead"><p class="kick">${kick(i)}</p><h1 class="h2">${esc(i.name)}</h1><p class="dlead">${esc(i.entradilla)}</p></header>
   <div class="pbody">
-    <figure class="pfig"><img src="${i.cover}" alt="Captura de ${esc(i.name)}" width="1200" height="750"></figure>
+    <figure class="pfig">${pic(i.cover, `alt="Captura de ${esc(i.name)}" width="1200" height="750"`)}</figure>
     <div class="ptext">${(i.cuerpo || [i.desc]).map(p => `<p>${esc(p)}</p>`).join('')}
       ${i.pasos ? `<h2 class="kick" style="margin-top:1.4em">Cómo funciona</h2><ol class="steps">${i.pasos.map(p => `<li>${esc(p)}</li>`).join('')}</ol>` : ''}
       ${incluye ? `<h2 class="kick" style="margin-top:1.4em">Qué incluye</h2><ul class="inc">${incluye.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>
