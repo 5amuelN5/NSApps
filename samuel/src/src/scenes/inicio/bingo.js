@@ -422,6 +422,13 @@ export function createBingo(ctx) {
       float.rotation.z = Math.sin(t * .6 + .5) * .018;
       float.rotation.x = Math.sin(t * .75 + 1) * .03;
       float.rotation.y = Math.sin(t * .45) * .05;
+      // dónde queda el cartón en pantalla (la bienvenida se coloca justo encima)
+      if (ui.onCard) {
+        holder.updateMatrixWorld(true);
+        const a = V(-CW / 2, CH / 2, 0), b = V(CW / 2, CH / 2, 0);
+        card.mesh.localToWorld(a).project(ocam); card.mesh.localToWorld(b).project(ocam);
+        ui.onCard((a.x + b.x) / 4 * innerWidth + innerWidth / 2, (1 - Math.max(a.y, b.y)) / 2 * innerHeight, Math.abs(b.x - a.x) / 2 * innerWidth);
+      }
       // el texto de debajo del cartón se apaga mientras sale la bola
       card.hintMesh.material.opacity = damp(card.hintMesh.material.opacity, phase === 'idle' ? 1 : 0, 5, dt);
       // la lámpara también se mece un poco desde el techo (la luz y las sombras la siguen)
