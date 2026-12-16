@@ -1,10 +1,11 @@
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #000; color: #EDE6D8; overflow: hidden; }
 body { font: 400 15px/1.5 "Geist", ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; }
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 
-.top { position: fixed; top: 0; left: 0; right: 0; padding: 22px 28px; display: flex; pointer-events: none; }
-.brand { font: 500 13px/1 "Oswald", sans-serif; letter-spacing: .22em; text-transform: uppercase; color: rgba(237, 230, 216, .62); text-decoration: none; pointer-events: auto; }
+.top { position: fixed; top: 0; left: 0; right: 0; height: 64px; padding: 0 28px; display: flex; align-items: center; pointer-events: none; }
+.brand img { width: 26px; height: 26px; border-radius: 7px; flex: none; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font: 500 13px/1 "Oswald", sans-serif; letter-spacing: .22em; text-transform: uppercase; color: rgba(237, 230, 216, .62); text-decoration: none; pointer-events: auto; }
 .brand:hover, .brand:focus-visible { color: #EDE6D8; outline: none; }
 
 /* fundido entre páginas */
@@ -23,7 +24,7 @@ body { font: 400 15px/1.5 "Geist", ui-sans-serif, system-ui, sans-serif; -webkit
 .pill.solid:hover, .pill.solid:focus-visible { background: #fff; }
 
 /* volver al bingo (arriba a la derecha en las salas) */
-.back-home { position: fixed; right: 24px; top: 14px; }
+.back-home { position: fixed; right: 24px; top: 14px; height: 36px; display: inline-flex; align-items: center; box-sizing: border-box; padding-top: 0; padding-bottom: 0; }   /* centrado en la misma línea que el nombre (64 px) */
 
 .hint {
   position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); margin: 0;
@@ -31,10 +32,13 @@ body { font: 400 15px/1.5 "Geist", ui-sans-serif, system-ui, sans-serif; -webkit
   transition: opacity .6s; pointer-events: none; white-space: nowrap;
 }
 .hint.off { opacity: 0; }
-/* presentación de la web en la portada (se va al marcar una casilla) */
-.intro { bottom: 26px; width: min(520px, 90vw); white-space: normal; text-align: center; letter-spacing: 0; text-transform: none; }
-.intro p { margin: 0; font: 400 14.5px/1.5 "Geist", sans-serif; color: rgba(237, 230, 216, .72); }
-.intro .who { margin-bottom: 6px; font: 500 11.5px/1.3 "Oswald", sans-serif; letter-spacing: .22em; text-transform: uppercase; color: rgba(237, 230, 216, .5); }
+/* bienvenida del bingo: aparece al entrar y se va sola a los 5 s */
+.welcome { position: fixed; left: 50%; top: 50%; z-index: 5; width: min(440px, 86vw); padding: 26px 28px 24px; transform: translate(-50%, -46%); text-align: center;
+  background: rgba(10, 9, 8, .72); border: 1px solid rgba(237, 230, 216, .16); border-radius: 16px; backdrop-filter: blur(8px);
+  opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .7s, transform .7s, visibility .7s; }
+.welcome.on { opacity: 1; visibility: visible; transform: translate(-50%, -50%); }
+.welcome .hello { margin: 0 0 10px; font: 600 clamp(28px, 4.4vw, 38px)/1 "Oswald", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #EDE6D8; }
+.welcome p { margin: 0; font: 400 15px/1.55 "Geist", sans-serif; color: rgba(237, 230, 216, .8); }
 
 .ball {
   position: fixed; left: 50%; bottom: 7vh; transform: translate(-50%, 12px); text-align: center;
@@ -58,17 +62,14 @@ body { font: 400 15px/1.5 "Geist", ui-sans-serif, system-ui, sans-serif; -webkit
   background: #EDE6D8; color: #1b1a18; font: 500 12px/1 "Oswald", sans-serif; letter-spacing: .14em; text-transform: uppercase;
 }
 
-.nogl .hint, .nogl .sr { display: none; }
+.nogl .hint, .nogl .sr, .nogl .welcome { display: none; }
 .nogl-msg { position: fixed; inset: 0; display: grid; place-items: center; margin: 0; }
 
 @media (max-width: 760px) {
-  .top { padding: 16px 18px; }
-  .hint { bottom: auto; top: 44px; left: 18px; transform: none; }
-  .intro { top: 46px; left: 18px; right: 18px; width: auto; text-align: left; }
-  .intro p { font-size: 13.5px; }
+  .top { height: 52px; padding: 0 18px; }
   .ball { bottom: auto; top: 70px; width: 90vw; }   /* arriba, para no tapar el cartón de abajo */
 }
-@media (prefers-reduced-motion: reduce) { .ball, .ball.on, .hint { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ball, .ball.on, .hint, .welcome { transition: none; } }
 
 /* ---------- salas con secciones (sobre mí y proyectos): botones de abajo y pista ---------- */
 body[data-page="sobre-mi"] #gl, body[data-page="proyectos"] #gl { touch-action: none; }
@@ -148,7 +149,7 @@ body[data-page="sobre-mi"] #gl, body[data-page="proyectos"] #gl { touch-action: 
 .secs-hint:not(.icon) { letter-spacing: .18em; color: rgba(237, 230, 216, .5); }
 
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
-  .back-home { right: 12px; top: 10px; padding: 8px 12px; font-size: 10px; }
+  .back-home { right: 12px; top: 11px; height: 30px; padding: 0 12px; font-size: 10px; }
   .secs {
     left: 8px; right: 8px; bottom: calc(10px + env(safe-area-inset-bottom)); transform: none; justify-content: space-between;
     gap: 0; padding: 4px; overflow-x: auto; scrollbar-width: none;
@@ -169,6 +170,9 @@ body[data-page="sobre-mi"] #gl, body[data-page="proyectos"] #gl { touch-action: 
   background: rgba(12, 12, 14, .8); border: 1px solid rgba(237, 230, 216, .12); border-radius: 18px;
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
+/* con un cuadro delante, la ficha es más estrecha: el cuadro va en el centro y grande */
+/* en el ordenador, delante de un cuadro, la ficha va a la derecha y algo más estrecha: el cuadro, grande a su izquierda */
+@media (min-width: 761px) and (min-aspect-ratio: 1/1) { .pj-card[data-type="item"], .pj-card[data-type="mona"] { right: 20px; width: min(300px, 22vw); padding: 20px 20px 16px; } }
 .pj-card.in > * { animation: rise .6s .15s both; }
 .pj-card .kick { margin: 0 0 12px; font: 500 11px/1.4 "Oswald", sans-serif; letter-spacing: .2em; text-transform: uppercase; color: rgba(237, 230, 216, .6); }
 .pj-card .kick b { color: var(--c, #e07062); font-weight: 600; filter: brightness(1.35) saturate(.9); }
@@ -178,12 +182,11 @@ body[data-page="sobre-mi"] #gl, body[data-page="proyectos"] #gl { touch-action: 
 .pj-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .pj-sub { bottom: 76px; padding: 4px; }
 .pj-sub button { padding: 8px 13px; font-size: 10.5px; }
-body[data-page="proyectos"] .secs-hint { left: calc((100vw - min(400px, 36vw) - 56px) / 2); }
+body[data-page="proyectos"] .secs-hint { left: 50%; font-size: 10.5px; letter-spacing: .2em; padding: 4px 8px; }
 body.pj-has-sub[data-page="proyectos"] .secs-hint { bottom: 132px; }
 @media (min-width: 761px) and (min-aspect-ratio: 1/1) {
   .pj-card[data-type="entry"], .pj-card[data-type="wall"] { right: auto; left: 28px; top: auto; bottom: 92px; transform: none; width: min(360px, 32vw); }
   body.pj-has-sub .pj-card[data-type="wall"] { bottom: 140px; }
-  body[data-page="proyectos"]:has(.pj-card[data-type="entry"]) .secs-hint, body[data-page="proyectos"]:has(.pj-card[data-type="wall"]) .secs-hint { left: 50%; }
 }
 
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {

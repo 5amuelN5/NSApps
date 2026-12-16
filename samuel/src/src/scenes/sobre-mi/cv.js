@@ -27,7 +27,7 @@ export const ABOUT = {
 
 // fechas de inicio [año, mes 1-12] para calcular el tiempo en el puesto
 export const JOBS = [
-  { role: 'CTO', org: 'Doyfi', from: [2026, 5], text: 'Llevo la parte tecnológica del proyecto: el producto, las herramientas y cómo se construye.', tags: ['Dirección tecnológica', 'Producto', 'Startup'], col: '#7fb6ff' },
+  { role: 'CTO & Co-founder', org: 'Doyfi', from: [2026, 5], text: 'Llevo la parte tecnológica del proyecto: el producto, las herramientas y cómo se construye.', tags: ['Dirección tecnológica', 'Producto', 'Startup'], col: '#7fb6ff' },
   { role: 'Empleado en prácticas', org: 'Azenea', from: [2026, 4], text: 'Prácticas que compagino con el final del grado: mi primer paso en la empresa fuera de la tienda.', tags: ['Prácticas', 'Empresa', 'Procesos'], col: '#8fe0c0' },
   { role: 'Inversor particular', org: 'eToro · cartera propia', from: [2024, 1], text: 'Gestiono mi propia cartera desde 2024. Rentabilidades pasadas no garantizan rentabilidades futuras.', tags: ['Mercados', 'Gestión de carteras'], col: '#ffc46b', badge: '+67 % en 2 años' },
   { role: 'Dependiente de tienda', org: 'Inditex · ZARA, Madrid', from: [2022, 10], text: 'Atención al cliente, resolución de problemas y orientación a resultados en un entorno dinámico y muy competitivo.', tags: ['Atención al cliente', 'Resolución de problemas', 'Trabajo en equipo'], col: '#f2a0b4' },
@@ -38,6 +38,9 @@ export const SKILLS = [
   { g: 'Tecnología', col: '#94d3ea', items: [['Dirección tecnológica', 'Doyfi'], ['Cloud', 'AWS Academy'], ['Producto digital', 'Doyfi'], ['Empresa y Tecnología', 'CUNEF']] },
   { g: 'Finanzas', col: '#a9df8e', items: [['Análisis bursátil', 'IEB'], ['Gestión de carteras', 'IEB · eToro'], ['Finanzas corporativas', 'HTL'], ['Criptoactivos', 'HTL · en curso'], ['Mercados', 'eToro']] },
 ];
+
+// cualidades personales (la forma clásica y el CV en PDF las muestran junto a las aptitudes)
+export const QUALITIES = ['Creatividad', 'Capacidad de trabajo y constancia', 'Vocación de servicio al cliente', 'Aprendizaje rápido', 'Curiosidad y ganas de aprender'];
 
 export const STUDY = {
   degree: { t: 'Grado en Empresa y Tecnología', s: 'CUNEF Universidad', d: 'sep 2024 – jun 2027', pct: 81 },

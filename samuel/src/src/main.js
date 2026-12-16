@@ -91,11 +91,68 @@ if (renderer) {
 
   /* entrada de usuario → escena actual */
   const fwd = (type, e) => { if (room && room.pointer && !busy) room.pointer(type, e); };
-  canvas.addEventListener('pointerdown', e => fwd('down', e));
-  addEventListener('pointermove', e => fwd('move', e));
-  canvas.addEventListener('pointerup', e => fwd('up', e));
+
+  /* mirar alrededor y ampliar, un poco, en todas las salas:
+   *   ratón: arrastrar para girar la vista · rueda (en el bingo) o pellizco del trackpad / Ctrl + rueda para ampliar
+   *   móvil: dos dedos para ampliar y girar (en el bingo, también un dedo para girar) · doble toque o doble clic: vista inicial
+   * Es un desvío sobre la cámara de la sala: se aplica justo antes de dibujar y se quita después. */
+  const view = { yaw: 0, pitch: 0, zoom: 1, ty: 0, tp: 0, tz: 1 }, LIM = { yaw: .17, pitch: .09, zoom: 2 };
+  const resetView = () => { view.ty = view.tp = 0; view.tz = 1; };
+  const lookBy = (dx, dy) => { const k = .9 / (Math.min(W, H) * 1.6) / view.tz; view.ty = THREE.MathUtils.clamp(view.ty + dx * k, -LIM.yaw, LIM.yaw); view.tp = THREE.MathUtils.clamp(view.tp + dy * k, -LIM.pitch, LIM.pitch); };   // la escena sigue al dedo
+  const zoomBy = f => { view.tz = THREE.MathUtils.clamp(view.tz * f, 1, LIM.zoom); };
+  const pts = new Map(); let look = null, pinch = null, lastSec = null, lastTap = 0;
+  const oneFingerLooks = () => cur === 'inicio';   // en el museo y la oficina, deslizar un dedo cambia de sección
+  canvas.addEventListener('pointerdown', e => {
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2) {   // dos dedos: pellizco y giro; lo que hubiera empezado la sala se cancela
+      const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; look = null;
+      if (room && room.pointer) room.pointer('cancel', e); return;
+    }
+    if (e.pointerType === 'mouse' ? e.button === 0 : oneFingerLooks()) look = { x: e.clientX, y: e.clientY, moved: false };
+    const now = performance.now(); if (now - lastTap < 300) resetView(); lastTap = now;
+    fwd('down', e);
+  });
+  addEventListener('pointermove', e => {
+    if (pts.has(e.pointerId)) pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && pts.size >= 2) {
+      const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      if (pinch.d > 10) zoomBy(d / pinch.d); lookBy(mx - pinch.mx, my - pinch.my); pinch = { d, mx, my }; return;
+    }
+    if (look && !(room && room.zoomed)) {
+      const dx = e.clientX - look.x, dy = e.clientY - look.y;
+      if (!look.moved && Math.hypot(dx, dy) > 5) look.moved = true;
+      if (look.moved) { lookBy(dx, dy); look.x = e.clientX; look.y = e.clientY; if (e.pointerType === 'mouse') canvas.style.cursor = 'grabbing'; return; }
+    }
+    fwd('move', e);
+  });
+  const end = e => {
+    pts.delete(e.pointerId);
+    if (pinch) { if (pts.size < 2) pinch = null; return; }
+    const dragged = look && look.moved; look = null; canvas.style.cursor = '';
+    if (dragged) { if (room && room.pointer) room.pointer('cancel', e); return; }   // fue mirar alrededor: no es un toque ni un deslizamiento
+    if (e.type === 'pointerup') fwd('up', e);
+  };
+  canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
+  canvas.addEventListener('dblclick', resetView);
   addEventListener('keydown', e => { if (room && room.key && !busy) room.key(e); });
-  addEventListener('wheel', e => { if (room && room.wheel && !busy) room.wheel(e); }, { passive: true });
+  addEventListener('wheel', e => {
+    if (busy || !room) return;
+    if (e.ctrlKey || (cur === 'inicio' && e.target === canvas)) { e.preventDefault(); zoomBy(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0015))); return; }
+    if (room.wheel) room.wheel(e);
+  }, { passive: false });
+  const _q = new THREE.Quaternion(), _Y = new THREE.Vector3(0, 1, 0);
+  let saved = null;
+  function viewOn(dt) {
+    const sec = room.section === undefined ? cur : cur + room.section;
+    if (sec !== lastSec) { lastSec = sec; resetView(); }   // cada parada empieza con la vista recta
+    const f = 1 - Math.exp(-10 * dt);
+    view.yaw += (view.ty - view.yaw) * f; view.pitch += (view.tp - view.pitch) * f; view.zoom += (view.tz - view.zoom) * f;
+    const cam = room.camera; saved = null;
+    if (Math.abs(view.yaw) < 1e-4 && Math.abs(view.pitch) < 1e-4 && Math.abs(view.zoom - 1) < 1e-4) return;
+    saved = { q: cam.quaternion.clone(), fov: cam.fov };
+    cam.rotateOnWorldAxis(_Y, view.yaw); cam.rotateX(view.pitch); cam.fov = cam.fov / view.zoom; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+  }
+  function viewOff() { if (!saved) return; const cam = room.camera; cam.quaternion.copy(saved.q); cam.fov = saved.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); saved = null; }
 
   /* tamaño */
   function resize() {
@@ -137,7 +194,7 @@ if (renderer) {
     timer.update(ts); let raw = timer.getDelta(); raw = Number.isFinite(raw) ? Math.max(raw, 0) : 0;
     if (!room) return;
     const dt = Math.min(raw, .05); t += dt; frame++;
-    room.update(dt, t); renderFrame();
+    room.update(dt, t); viewOn(dt); renderFrame(); viewOff();
     adapt(Math.min(raw, .25));
   });
 
