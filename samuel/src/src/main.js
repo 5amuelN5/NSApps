@@ -93,7 +93,7 @@ if (renderer) {
   const fwd = (type, e) => { if (room && room.pointer && !busy) room.pointer(type, e); };
 
   /* mirar alrededor y ampliar, un poco, en todas las salas:
-   *   ratón: arrastrar para girar la vista · rueda (en el bingo) o pellizco del trackpad / Ctrl + rueda para ampliar
+   *   ratón: arrastrar para girar la vista · mantener el clic y girar la rueda (o, en el bingo, la rueda sola) para ampliar · trackpad: pellizcar
    *   móvil: dos dedos para ampliar y girar (en el bingo, también un dedo para girar) · doble toque o doble clic: vista inicial
    * Es un desvío sobre la cámara de la sala: se aplica justo antes de dibujar y se quita después. */
   const view = { yaw: 0, pitch: 0, zoom: 1, ty: 0, tp: 0, tz: 1 }, LIM = { yaw: .17, pitch: .09, zoom: 2 };
@@ -137,7 +137,8 @@ if (renderer) {
   addEventListener('keydown', e => { if (room && room.key && !busy) room.key(e); });
   addEventListener('wheel', e => {
     if (busy || !room) return;
-    if (e.ctrlKey || (cur === 'inicio' && e.target === canvas)) { e.preventDefault(); zoomBy(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0015))); return; }
+    // ampliar: pellizco del trackpad (llega como Ctrl + rueda), rueda con el clic del ratón pulsado o, en el bingo, la rueda sola
+    if (e.ctrlKey || (e.buttons & 1) || (cur === 'inicio' && e.target === canvas)) { e.preventDefault(); zoomBy(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0015))); return; }
     if (room.wheel) room.wheel(e);
   }, { passive: false });
   const _q = new THREE.Quaternion(), _Y = new THREE.Vector3(0, 1, 0);

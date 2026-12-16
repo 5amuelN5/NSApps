@@ -60,7 +60,8 @@ export async function create(ctx) {
   function insets() {
     const r = card.getBoundingClientRect(), s = stops[room.section];
     if (s.type !== 'item' && s.type !== 'mona') return room.setInsets({ r: 0, b: 0 });
-    room.setInsets(narrow.matches ? { r: 0, b: innerHeight - r.top + 8 } : { r: innerWidth - r.left + 16, b: 0 });   // abajo en el móvil, a la derecha en el ordenador
+    // abajo en el móvil; en el ordenador, al lado del cuadro: se reserva su ancho, el hueco (40 px) y el margen
+    room.setInsets(narrow.matches ? { r: 0, b: innerHeight - r.top + 8 } : { r: card.offsetWidth + 40 + 24, b: 0 });
   }
   addEventListener('resize', () => requestAnimationFrame(insets));
 
@@ -70,6 +71,7 @@ export async function create(ctx) {
     subNav(s);
     sub.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', +b.dataset.stop === i ? 'true' : 'false'));
     card.innerHTML = cardHTML(s, walls); card.dataset.type = s.type;
+    if (s.type !== 'item' && s.type !== 'mona') card.style.left = card.style.top = '';
     card.classList.remove('in'); void card.offsetWidth; card.classList.add('in');
     label.textContent = s.type === 'entry' ? 'Elige una sala abajo o desliza'
       : i === stops.length - 1 ? 'Final de la visita · Esc para volver' : 'Desliza para seguir la visita';
@@ -77,6 +79,13 @@ export async function create(ctx) {
     insets();
   }
   room.onSection = sync; sync(0);
+  // en el ordenador, la ficha de cada cuadro va pegada a su marco (a la derecha, con 40 px de hueco) y sigue a la cámara
+  room.onFrame = (x, y) => {
+    const t = card.dataset.type;
+    if (narrow.matches || (t !== 'item' && t !== 'mona')) { card.style.left = card.style.top = ''; return; }
+    const left = Math.min(x + 40, innerWidth - card.offsetWidth - 16);
+    card.style.left = Math.round(left) + 'px'; card.style.top = Math.round(y) + 'px';
+  };
 
   room.key = e => {
     const t = e.target, typing = t && /^(BUTTON|A|INPUT|TEXTAREA|SELECT)$/.test(t.tagName);
