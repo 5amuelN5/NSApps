@@ -145,7 +145,8 @@ h1{margin:0;font:600 clamp(32px,6.4vw,52px)/1.08 "Oswald",sans-serif;letter-spac
 `;
 
 /* ---------- 2. la versión formal ---------- */
-const SECS = CAT.SECTIONS.map(s => ({ ...s, items: CAT.ITEMS.filter(i => i.sec === s.id) })).filter(s => s.items.length);
+// en la web personal solo van juegos y herramientas (los apuntes están en nunezsouto.com/campus/)
+const SECS = CAT.SECTIONS.filter(s => s.id !== 'campus').map(s => ({ ...s, items: CAT.ITEMS.filter(i => i.sec === s.id) })).filter(s => s.items.length);
 const SALA = { ocio: 'Juegos', tecnologia: 'Herramientas', campus: 'Apuntes' };
 const nav = [['sobre-mi', 'Sobre mí'], ['experiencia', 'Experiencia'], ['formacion', 'Formación'], ['aptitudes', 'Aptitudes'], ['proyectos', 'Proyectos']];
 

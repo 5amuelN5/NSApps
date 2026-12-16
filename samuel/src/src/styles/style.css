@@ -31,11 +31,17 @@ body { font: 400 15px/1.5 "Geist", ui-sans-serif, system-ui, sans-serif; -webkit
   transition: opacity .6s; pointer-events: none; white-space: nowrap;
 }
 .hint.off { opacity: 0; }
-/* presentación de la web en la portada (se va al marcar una casilla) */
-.intro { bottom: 26px; width: min(520px, 90vw); white-space: normal; text-align: center; letter-spacing: 0; text-transform: none; }
-.intro p { margin: 0; font: 400 14.5px/1.5 "Geist", sans-serif; color: rgba(237, 230, 216, .72); }
-.intro .hello { margin-bottom: 8px; font: 600 clamp(26px, 4vw, 34px)/1 "Oswald", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #EDE6D8; }
-.intro .who { margin-bottom: 6px; font: 500 11.5px/1.3 "Oswald", sans-serif; letter-spacing: .22em; text-transform: uppercase; color: rgba(237, 230, 216, .5); }
+/* bienvenida del bingo: aparece al entrar y se va sola a los 5 s */
+.welcome { position: fixed; left: 50%; top: 50%; z-index: 5; width: min(440px, 86vw); padding: 26px 28px 24px; transform: translate(-50%, -46%); text-align: center;
+  background: rgba(10, 9, 8, .72); border: 1px solid rgba(237, 230, 216, .16); border-radius: 16px; backdrop-filter: blur(8px);
+  opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .7s, transform .7s, visibility .7s; }
+.welcome.on { opacity: 1; visibility: visible; transform: translate(-50%, -50%); }
+.welcome .hello { margin: 0 0 10px; font: 600 clamp(28px, 4.4vw, 38px)/1 "Oswald", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #EDE6D8; }
+.welcome p { margin: 0; font: 400 15px/1.55 "Geist", sans-serif; color: rgba(237, 230, 216, .8); }
+/* bajo el cartón, discreto */
+.pick-hint { position: fixed; left: 0; top: 0; margin: 0; pointer-events: none; text-align: center; transition: opacity .6s;
+  font: 500 10.5px/1.3 "Oswald", sans-serif; letter-spacing: .22em; text-transform: uppercase; color: rgba(237, 230, 216, .5); }
+.pick-hint.off { opacity: 0; }
 
 .ball {
   position: fixed; left: 50%; bottom: 7vh; transform: translate(-50%, 12px); text-align: center;
@@ -59,17 +65,14 @@ body { font: 400 15px/1.5 "Geist", ui-sans-serif, system-ui, sans-serif; -webkit
   background: #EDE6D8; color: #1b1a18; font: 500 12px/1 "Oswald", sans-serif; letter-spacing: .14em; text-transform: uppercase;
 }
 
-.nogl .hint, .nogl .sr { display: none; }
+.nogl .hint, .nogl .sr, .nogl .welcome { display: none; }
 .nogl-msg { position: fixed; inset: 0; display: grid; place-items: center; margin: 0; }
 
 @media (max-width: 760px) {
   .top { padding: 16px 18px; }
-  .hint { bottom: auto; top: 44px; left: 18px; transform: none; }
-  .intro { top: 46px; left: 18px; right: 18px; width: auto; text-align: left; }
-  .intro p { font-size: 13.5px; }
   .ball { bottom: auto; top: 70px; width: 90vw; }   /* arriba, para no tapar el cartón de abajo */
 }
-@media (prefers-reduced-motion: reduce) { .ball, .ball.on, .hint { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ball, .ball.on, .hint, .welcome, .pick-hint { transition: none; } }
 
 /* ---------- salas con secciones (sobre mí y proyectos): botones de abajo y pista ---------- */
 body[data-page="sobre-mi"] #gl, body[data-page="proyectos"] #gl { touch-action: none; }
@@ -203,4 +206,4 @@ body.pj-has-sub[data-page="proyectos"] .secs-hint { bottom: 132px; }
 }
 
 /* legibilidad sobre la escena: halo oscuro detrás de los textos que pueden quedar encima de la cadena o la lámpara */
-.brand, .hint, .ball .kick, .ball h1, .ball .soon, .secs-hint { text-shadow: 0 0 4px rgba(0, 0, 0, .9), 0 0 12px rgba(0, 0, 0, .8), 0 0 24px rgba(0, 0, 0, .6); }
+.brand, .hint, .pick-hint, .ball .kick, .ball h1, .ball .soon, .secs-hint { text-shadow: 0 0 4px rgba(0, 0, 0, .9), 0 0 12px rgba(0, 0, 0, .8), 0 0 24px rgba(0, 0, 0, .6); }

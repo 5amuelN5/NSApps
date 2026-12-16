@@ -10,7 +10,7 @@ function cardHTML(s, walls) {
   if (s.type === 'entry') return `
     <p class="kick">Proyectos</p>
     <h2>Tres salas</h2>
-    <p>Juegos a la izquierda, apuntes al fondo y herramientas a la derecha. Elige una sala con los botones de abajo.</p>`;
+    <p>Juegos a la izquierda, herramientas a la derecha y, al fondo, una pieza que no podía faltar. Elige una sala con los botones de abajo.</p>`;
   const w = walls[s.wall], kick = `<b>Sala ${w.roman}</b>`;
   if (s.type === 'wall') return `
     <p class="kick" style="--c:${w.col}">${kick} · ${count(w)}</p>
@@ -18,11 +18,11 @@ function cardHTML(s, walls) {
     ${w.desc ? `<p>${esc(w.desc)}</p>` : ''}
     <div class="pj-actions">${ext(w.home, w.all)}</div>
     ${w.items.length ? '<p class="where">Usa los botones de abajo para ver cada cuadro de cerca.</p>' : ''}`;
-  if (s.type === 'apuntes') return `
-    <p class="kick" style="--c:${w.col}">${kick} · ${count(w)}</p>
-    <h2>${esc(w.name)}</h2>
-    <p>Una web por asignatura para preparar los exámenes de la carrera: temario resumido, preguntas tipo test con ayuda, simulacros cronometrados y glosario.</p>
-    <div class="pj-actions">${ext(w.home, w.all, true)}</div>`;
+  if (s.type === 'mona') return `
+    <p class="kick" style="--c:${w.col}">${kick} · Leonardo da Vinci</p>
+    <h2>Mona Lisa</h2>
+    <p>Sí, es la Mona Lisa. No, no la he pintado yo.</p>
+    <p>Pero esto es un museo, y un museo sin Mona Lisa no termina de ser un museo. Aquí, además, no hay cola.</p>`;
   const it = w.items[s.item], n = w.items.length;
   return `
     <p class="kick" style="--c:${w.col}">${kick}${n > 1 ? ` · ${String(s.item + 1).padStart(2, '0')}/${String(n).padStart(2, '0')}` : ''}${it.kind ? ` · ${esc(it.kind)}` : ''}</p>
@@ -59,7 +59,7 @@ export async function create(ctx) {
   // cuánto tapa la ficha: a la derecha en pantallas anchas, abajo en las estrechas
   function insets() {
     const r = card.getBoundingClientRect(), s = stops[room.section];
-    if (s.type !== 'item' && s.type !== 'apuntes') return room.setInsets({ r: 0, b: 0 });
+    if (s.type !== 'item' && s.type !== 'mona') return room.setInsets({ r: 0, b: 0 });
     room.setInsets(narrow.matches ? { r: 0, b: innerHeight - r.top + 8 } : { r: innerWidth - r.left + 12, b: 0 });
   }
   addEventListener('resize', () => requestAnimationFrame(insets));

@@ -10,7 +10,6 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const SECTIONS = [
   { id: 'sobre-mi', name: 'Sobre mí', n: 1, c: '#B4382C' },
   { id: 'proyectos', name: 'Proyectos', n: 2, c: '#2C4F86' },
-  { id: 'hub', name: 'Hub', n: 3, c: '#2F6E5A', href: 'https://nunezsouto.com/' },   // sale de la web: lleva a nunezsouto.com
 ];
 
 /* medidas reales (metros) */
@@ -337,6 +336,13 @@ export function createBingo(ctx) {
       float.rotation.z = Math.sin(t * .6 + .5) * .018;
       float.rotation.x = Math.sin(t * .75 + 1) * .03;
       float.rotation.y = Math.sin(t * .45) * .05;
+      // dónde queda en pantalla el borde de abajo del cartón (para poner debajo «Selecciona a dónde quieres ir»)
+      if (ui.onCard) {
+        holder.updateMatrixWorld(true);
+        const a = V(-CW / 2, -CH / 2, 0), b = V(CW / 2, -CH / 2, 0);
+        card.mesh.localToWorld(a).project(ocam); card.mesh.localToWorld(b).project(ocam);
+        ui.onCard((a.x + b.x) / 4 * innerWidth + innerWidth / 2, (1 - Math.min(a.y, b.y)) / 2 * innerHeight, Math.abs(b.x - a.x) / 2 * innerWidth);
+      }
       // la lámpara también se mece un poco desde el techo (la luz y las sombras la siguen)
       lamp.rotation.z = Math.sin(t * 1.1) * .007 * (.8 + .2 * Math.sin(t * .17));
       lamp.rotation.x = Math.sin(t * .83 + 2) * .004;

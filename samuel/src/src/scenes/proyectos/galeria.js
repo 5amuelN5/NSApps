@@ -1,6 +1,6 @@
 // Proyectos: una sala de museo de tres paredes y techo bajo.
-//   izquierda → Juegos (un cuadro por juego) · fondo → Apuntes (un cuadro con una maqueta inventada de una web de apuntes)
-//   derecha → Herramientas (un cuadro por herramienta). Sobre cada pared, su rótulo de sala.
+//   izquierda → Juegos (un cuadro por juego) · fondo → la Mona Lisa (porque esto es un museo)
+//   derecha → Herramientas (un cuadro por herramienta). Sobre cada pared, su rótulo de sala. En las esquinas del fondo, dos plantas.
 // Paradas del recorrido: entrada, cada pared y cada cuadro. La cámara va de una a otra; un foco sigue al cuadro elegido.
 // Los cuadros no son enlaces: tocarlos no hace nada. A cada proyecto se entra con los botones de su ficha.
 // Las portadas se ven con su color tal cual (sin luz que las queme): solo se atenúan un poco cuando no se miran.
@@ -9,6 +9,7 @@ import { canvasTex, ease, clamp, damp } from '../../core/util.js';
 import { concrete, plaster, wood, tiled, box, roomEnv } from '../../core/real.js';
 import { rectLight } from '../../core/arealight.js';
 import { mergeStatic } from '../../core/merge.js';
+import MONA from '../../assets/mona-lisa.webp';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -19,7 +20,7 @@ const GAP = 1.45;                // distancia entre cuadros
 const FY = 1.42;                 // centro de los cuadros
 const IW = 1, IH = .75;          // portada 4:3
 const MAT = .08, RAIL = .035;    // paspartú y moldura
-const AW = 1.4, AH = 1.05;        // cuadro de Apuntes, más grande (4:3)
+const MW = .72, MH = .72 * 763 / 512;   // la Mona Lisa (vertical, con su proporción)
 const SIGN_Y = 2.36;             // rótulo de sala
 
 const SANS = '"Geist", ui-sans-serif, system-ui, sans-serif', HAND = '"Oswald", "Arial Narrow", sans-serif';
@@ -34,65 +35,12 @@ function drawLabel(g, w, h, it, n, total) {
   g.fillStyle = '#5d574d'; fitFont(g, it.kind, w - 80, 30, 400, SANS); g.fillText(it.kind, 40, 150);
   g.textAlign = 'right'; g.fillStyle = '#9a9387'; g.font = `500 32px ${HAND}`; g.fillText(`${n}/${total}`, w - 36, 96);
 }
-function drawApuntesLabel(g, w, h, wall) {
+function drawMonaLabel(g, w, h) {
   g.fillStyle = '#efebe2'; g.fillRect(0, 0, w, h);
   g.textBaseline = 'alphabetic'; g.textAlign = 'left'; spaced(g, 2);
-  g.fillStyle = '#1c1a17'; g.font = `600 64px ${HAND}`; g.fillText('APUNTES', 44, 100); spaced(g, 0);
-  const n = wall.items.length;
-  g.textAlign = 'right'; g.fillStyle = '#9a9387'; g.font = `500 34px ${HAND}`; g.fillText(`${n} ${n === 1 ? wall.one : wall.many}`.toUpperCase(), w - 40, 100);
-  g.textAlign = 'left'; g.fillStyle = '#5d574d'; g.font = `400 30px ${SANS}`; g.fillText('Preparadores de examen de la carrera', 44, 160);
-}
-/* maqueta inventada de una web de apuntes (nada de lo que pone es real) */
-function drawMockup(g, w, h, col) {
-  const C = col, c2 = '#e9c46a', ink = '#e9efe9', mute = 'rgba(233,239,233,.55)', dim = 'rgba(233,239,233,.12)';
-  const rr = (x, y, ww, hh, r) => { g.beginPath(); g.roundRect(x, y, ww, hh, r); };
-  const txt = (t, x, y, f, c, a = 'left') => { g.font = f; g.fillStyle = c; g.textAlign = a; g.fillText(t, x, y); };
-  g.textBaseline = 'alphabetic'; spaced(g, 0);
-  g.fillStyle = '#0e1412'; g.fillRect(0, 0, w, h);
-  const glow = g.createRadialGradient(w * .78, h * .3, 10, w * .78, h * .3, w * .55); glow.addColorStop(0, C + '55'); glow.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = glow; g.fillRect(0, 0, w, h);
-  // barra del navegador
-  g.fillStyle = '#181f1d'; g.fillRect(0, 0, w, 64);
-  ['#ec6a5e', '#f4bf4f', '#61c554'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(40 + i * 30, 32, 9, 0, 7); g.fill(); });
-  g.fillStyle = '#0f1513'; rr(w / 2 - 300, 16, 600, 34, 17); g.fill(); txt('apuntes · preparador del examen', w / 2, 40, `400 19px ${SANS}`, mute, 'center');
-  // cabecera de la web
-  g.fillStyle = C; rr(56, 96, 52, 52, 12); g.fill(); txt('A', 82, 134, `700 30px ${HAND}`, '#fff', 'center');
-  txt('Apuntes', 124, 133, `600 30px ${SANS}`, ink);
-  const tabs = ['Temario', 'Test', 'Simulacros', 'Laboratorio', 'Glosario']; let tx = 640;
-  tabs.forEach((t, i) => { g.font = `500 21px ${SANS}`; const tw = g.measureText(t).width; if (i === 1) { g.fillStyle = C + '33'; rr(tx - 16, 104, tw + 32, 40, 20); g.fill(); } txt(t, tx, 131, `500 21px ${SANS}`, i === 1 ? ink : mute); tx += tw + 44; });
-  g.fillStyle = dim; g.fillRect(56, 176, w - 112, 2);
-  // portada: título, texto, botones y cifras
-  txt('ASIGNATURA DE EJEMPLO · TEMA 3 DE 8', 60, 246, `600 20px ${SANS}`, C);
-  txt('Prepara el examen', 56, 330, `700 74px ${SANS}`, ink);
-  const grad = g.createLinearGradient(56, 0, 760, 0); grad.addColorStop(0, '#5fd3a6'); grad.addColorStop(1, c2);
-  txt('sin perderte nada', 56, 410, `700 74px ${SANS}`, grad);
-  txt('Temario resumido, preguntas tipo test con ayuda,', 60, 470, `400 25px ${SANS}`, mute);
-  txt('simulacros cronometrados y un glosario para repasar.', 60, 506, `400 25px ${SANS}`, mute);
-  g.fillStyle = C; rr(60, 548, 250, 62, 31); g.fill(); txt('Empezar el test', 185, 587, `600 22px ${SANS}`, '#fff', 'center');
-  g.strokeStyle = 'rgba(233,239,233,.3)'; g.lineWidth = 2; rr(330, 548, 270, 62, 31); g.stroke(); txt('Hacer un simulacro', 465, 587, `500 22px ${SANS}`, ink, 'center');
-  [['312', 'preguntas'], ['6', 'simulacros'], ['84', 'conceptos'], ['8', 'temas']].forEach(([n, l], i) => { txt(n, 62 + i * 170, 690, `700 44px ${SANS}`, ink); txt(l, 62 + i * 170, 722, `400 20px ${SANS}`, mute); });
-  // progreso del temario
-  const cx = 1280, cy = 380, R = 150;
-  g.lineWidth = 26; g.lineCap = 'round'; g.strokeStyle = dim; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.stroke();
-  g.strokeStyle = C; g.beginPath(); g.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * .72); g.stroke(); g.lineCap = 'butt';
-  txt('72 %', cx, cy + 18, `700 64px ${SANS}`, ink, 'center'); txt('del temario repasado', cx, cy + 60, `400 20px ${SANS}`, mute, 'center');
-  // pregunta tipo test
-  g.fillStyle = '#151d1a'; rr(56, 780, 940, 370, 22); g.fill(); g.strokeStyle = dim; g.lineWidth = 2; g.stroke();
-  txt('PREGUNTA 14 DE 40', 90, 830, `600 18px ${SANS}`, C); g.fillStyle = dim; rr(820, 806, 140, 36, 18); g.fill(); txt('⏱ 12:40', 890, 831, `500 19px ${SANS}`, ink, 'center');
-  txt('¿Qué opción describe mejor el concepto del tema?', 90, 880, `600 27px ${SANS}`, ink);
-  ['Una definición que se parece, pero no es', 'La respuesta correcta, con su explicación', 'Un detalle del tema anterior', 'Ninguna de las anteriores'].forEach((o, i) => {
-    const y = 912 + i * 56, ok = i === 1;
-    g.fillStyle = ok ? C + '40' : 'rgba(233,239,233,.04)'; rr(90, y, 870, 44, 10); g.fill();
-    if (ok) { g.strokeStyle = C; g.lineWidth = 2; g.stroke(); }
-    txt('ABCD'[i], 116, y + 30, `700 20px ${SANS}`, ok ? '#7fe0b8' : mute); txt(o, 150, y + 30, `400 21px ${SANS}`, ok ? ink : mute);
-    if (ok) txt('✓', 930, y + 30, `700 22px ${SANS}`, '#7fe0b8', 'center');
-  });
-  // resultados por tema
-  g.fillStyle = '#151d1a'; rr(1030, 780, 514, 370, 22); g.fill(); g.strokeStyle = dim; g.lineWidth = 2; g.stroke();
-  txt('Aciertos por tema', 1064, 830, `600 22px ${SANS}`, ink);
-  [.82, .64, .91, .48, .73, .58, .86, .35].forEach((v, i) => {
-    const bx = 1068 + i * 56, bh = 230 * v; g.fillStyle = v > .6 ? C : c2; rr(bx, 1110 - bh, 34, bh, 6); g.fill();
-    txt(String(i + 1), bx + 17, 1136, `400 17px ${SANS}`, mute, 'center');
-  });
+  g.fillStyle = '#1c1a17'; g.font = `600 64px ${HAND}`; g.fillText('MONA LISA', 44, 100); spaced(g, 0);
+  g.textAlign = 'right'; g.fillStyle = '#9a9387'; g.font = `500 34px ${HAND}`; g.fillText('C. 1503–1519', w - 40, 100);
+  g.textAlign = 'left'; g.fillStyle = '#5d574d'; g.font = `400 30px ${SANS}`; g.fillText('Leonardo da Vinci · Óleo sobre tabla (reproducción)', 44, 160);
 }
 function drawSign(g, w, h, wall) {
   g.clearRect(0, 0, w, h);
@@ -113,8 +61,32 @@ async function loadImages(renderer, walls) {
   const loader = new THREE.TextureLoader(), A = renderer.capabilities.getMaxAnisotropy();
   const get = url => url ? Promise.race([loader.loadAsync(url).then(t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = A; return t; }, () => null), new Promise(r => setTimeout(() => r(null), 6000))]) : null;
   const covers = Promise.all(walls.map(w => w.side === 'back' ? [] : Promise.all(w.items.map(i => get(i.cover)))));
-  const [, c] = await Promise.all([Promise.race([fonts, new Promise(r => setTimeout(r, 3000))]), covers]);
-  return { covers: c };
+  const [, c, mona] = await Promise.all([Promise.race([fonts, new Promise(r => setTimeout(r, 3000))]), covers, get(MONA)]);
+  return { covers: c, mona };
+}
+
+/* planta en maceta: tallos que salen del centro y hojas alargadas que se abren y caen un poco */
+function plant(x, z, sc, seed) {
+  let k = seed * 9301 + 49297; const rnd = () => ((k = (k * 9301 + 49297) % 233280) / 233280);
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(sc);
+  const pot = new THREE.MeshStandardMaterial({ color: 0x2e2b27, roughness: .45, envMapIntensity: .6 });
+  const soil = new THREE.MeshStandardMaterial({ color: 0x2a2018, roughness: 1 });
+  const stem = new THREE.MeshStandardMaterial({ color: 0x4f6b35, roughness: .8 });
+  const leafM = [0x3f7a3a, 0x4d8c41, 0x356b33].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: .6, side: THREE.DoubleSide, envMapIntensity: .3 }));
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(.19, .14, .42, 32), pot); body.position.y = .21; body.castShadow = body.receiveShadow = true; g.add(body);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(.19, .012, 8, 40), pot); rim.rotation.x = Math.PI / 2; rim.position.y = .42; g.add(rim);
+  const top = new THREE.Mesh(new THREE.CircleGeometry(.18, 32), soil); top.rotation.x = -Math.PI / 2; top.position.y = .405; g.add(top);
+  // hoja: forma de lanza
+  const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(.1, .17, 0, .4); sh.quadraticCurveTo(-.1, .17, 0, 0);
+  const leafG = new THREE.ShapeGeometry(sh, 10);
+  for (let i = 0; i < 34; i++) {
+    const a = i / 34 * Math.PI * 2 * 3 + rnd() * .6, tilt = .25 + rnd() * .75, len = .45 + rnd() * .55;
+    const st = new THREE.Group(); st.position.y = .4; st.rotation.y = a; g.add(st);
+    const piv = new THREE.Group(); piv.rotation.z = -tilt; st.add(piv);
+    const s = new THREE.Mesh(new THREE.CylinderGeometry(.005, .007, len, 5), stem); s.position.y = len / 2; piv.add(s);
+    const leaf = new THREE.Mesh(leafG, leafM[i % 3]); leaf.position.y = len - .02; leaf.rotation.set(-.2 - rnd() * .5, 0, -tilt * .6 - rnd() * .4); leaf.scale.setScalar(.8 + rnd() * .5); leaf.castShadow = true; piv.add(leaf);
+  }
+  return g;
 }
 
 export async function createGaleria(ctx, walls) {
@@ -137,7 +109,7 @@ export async function createGaleria(ctx, walls) {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x07080a);
-  scene.environment = roomEnv(renderer); scene.environmentIntensity = .12;
+  scene.environment = roomEnv(renderer); scene.environmentIntensity = .2;
   const camera = new THREE.PerspectiveCamera(50, 1, .03, 40);
 
   /* ---------- materiales ---------- */
@@ -174,6 +146,8 @@ export async function createGaleria(ctx, walls) {
     box(.42, .05, 1.6, M.bench, 0, .44, bz, room);
     for (const s of [-1, 1]) { box(.36, .42, .04, M.steel, 0, .21, bz + s * .68, room); box(.36, .02, .04, M.steel, 0, .01, bz + s * .68, room); }
   }
+  // dos plantas en las esquinas del fondo
+  scene.add(plant(-RW / 2 + .42, .42, 1, 3), plant(RW / 2 - .42, .42, .9, 8));
 
   /* ---------- cuadros, cartelas y rótulos ---------- */
   const prints = [];   // materiales de las imágenes, con su brillo actual
@@ -209,12 +183,12 @@ export async function createGaleria(ctx, walls) {
       m.position.copy(at(side, 0, SIGN_Y, .003)); m.rotation.y = WALL[side].ry; scene.add(m);
     }
     if (side === 'back') {
-      // un solo cuadro con la maqueta de una web de apuntes
-      const ow = AW + MAT * 2 + RAIL * 2, oh = AH + MAT * 2 + RAIL * 2;
+      // la Mona Lisa, sola en su pared
+      const ow = MW + MAT * 2 + RAIL * 2, oh = MH + MAT * 2 + RAIL * 2;
       const g = frame(side, 0, ow, oh);
-      const s = { type: 'apuntes', wall: wi, side, t: 0, fw: ow + .04, oh: oh + .06 };
-      const { p } = print(side, 0, 0, AW, AH, tex(1600, 1200, (c, w, h) => drawMockup(c, w, h, wall.col))); s.prints = [p];
-      label(g, ow, oh, .42, .12, 1100, 300, (c, w, h) => drawApuntesLabel(c, w, h, wall));
+      const s = { type: 'mona', wall: wi, side, t: 0, fw: ow + .3, oh: oh + .06 };
+      const { p } = print(side, 0, 0, MW, MH, imgs.mona || tex(512, 763, (c, w, h) => drawMissing(c, w, h, { name: 'Mona Lisa' }, wall.col))); s.prints = [p];
+      label(g, ow, oh, .42, .12, 1100, 300, (c, w, h) => drawMonaLabel(c, w, h));
       stops.push(s);
       return;
     }
@@ -245,14 +219,14 @@ export async function createGaleria(ctx, walls) {
   const wash = walls.map(wall => {
     const w = WALL[wall.side], len = wall.side === 'back' ? RW - .6 : D - .8;
     const col = new THREE.Color(0xffe8d0).lerp(new THREE.Color(wall.col), .12);
-    const l = rectLight(col, 2.2, len, .2); l.position.copy(w.c).setY(CH - .03).addScaledVector(w.n, .75); l.lookAt(w.c.clone().setY(FY - .25)); scene.add(l);
+    const l = rectLight(col, 3, len, .2); l.position.copy(w.c).setY(CH - .03).addScaledVector(w.n, .75); l.lookAt(w.c.clone().setY(FY - .25)); scene.add(l);
     return l;
   });
   const spot = new THREE.SpotLight(0xfff2e2, 0, 0, .42, .6, 2);
   spot.castShadow = true; spot.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048); spot.shadow.bias = -.0003; spot.shadow.normalBias = .004;
   spot.shadow.camera.near = .3; spot.shadow.camera.far = 5;
   scene.add(spot, spot.target);
-  scene.add(new THREE.HemisphereLight(0xd8dde6, 0x1d1a16, .22));
+  scene.add(new THREE.HemisphereLight(0xd8dde6, 0x1d1a16, .55));
 
   mergeStatic(room);
 
@@ -288,7 +262,7 @@ export async function createGaleria(ctx, walls) {
   }
   function facing(s, out) {
     const bot = FY - s.oh / 2 - .2, top = FY + s.oh / 2 + .03;
-    if (s.type === 'apuntes' || fit(s, bot, top, out)) fit(s, bot, SIGN.t, out);
+    if (fit(s, bot, top, out)) fit(s, bot, SIGN.t, out);
     return out;
   }
   function shotFor(i, out) {
@@ -323,7 +297,7 @@ export async function createGaleria(ctx, walls) {
   const spotAt = V(0, FY, 0), spotFrom = V(0, CH - .1, 1.1); let moving = 3;
   const api = {
     scene, camera, stops, parent, firstOf,
-    look: { exposure: 1.06, bloom: .04, thr: [1.6, .8], vig: .24, grain: .008, lift: 1, tint: [1, 1, 1], ao: [0, 0], aoMix: 0, dof: [0, 2, 0], edge: 0, fx: [0, 0], soft: 0, sharp: .35 },
+    look: { exposure: 1.2, bloom: .04, thr: [1.6, .8], vig: .24, grain: .008, lift: 1, tint: [1, 1, 1], ao: [0, 0], aoMix: 0, dof: [0, 2, 0], edge: 0, fx: [0, 0], soft: 0, sharp: .35 },
     staticShadows: true,
     shadowsDirty: f => moving > 0 && f % 2 === 0,   // el foco se desplaza: sombras cada 2 fotogramas mientras se mueve
     get section() { return cur; }, get count() { return stops.length; }, go: i => go(i), step, onSection: null,
@@ -343,8 +317,8 @@ export async function createGaleria(ctx, walls) {
       // imágenes a su color real las que se miran y algo atenuadas las demás (nunca por encima de 1: no se queman)
       const lit = new Set(s.prints || []);
       prints.forEach(p => { p.k = damp(p.k, s.type === 'entry' || lit.has(p) ? 1 : .72, 4, dt); p.mat.color.setScalar(p.k); });
-      wash.forEach((l, i) => { l.intensity = damp(l.intensity, focusWall < 0 ? 2.2 : i === focusWall ? 2.8 : 1.1, 3, dt); });
-      const on = s.type === 'item' || s.type === 'apuntes';
+      wash.forEach((l, i) => { l.intensity = damp(l.intensity, focusWall < 0 ? 3 : i === focusWall ? 3.6 : 1.7, 3, dt); });
+      const on = s.type === 'item' || s.type === 'mona';
       if (on) { spotAt.copy(at(s.side, s.t, FY)); spotFrom.copy(at(s.side, s.t, CH - .1, 1.1)); }
       const before = spot.position.clone(), a = 1 - Math.exp(-3.5 * dt);
       spot.position.lerp(spotFrom, a); spot.target.position.lerp(spotAt, a); spot.target.updateMatrixWorld();
