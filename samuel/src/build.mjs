@@ -20,7 +20,7 @@ if (existsSync('public')) cpSync('public', 'dist', { recursive: true });
 const site = {
   ...common, entryPoints: { main: 'src/main.js', style: 'src/styles/style.css' }, outdir: 'dist/assets',
   format: 'esm', splitting: true, chunkNames: 'chunks/[name]-[hash]',
-  publicPath: '/assets',
+  publicPath: '/creativa/assets',   // la versión creativa se publica en samuel.nunezsouto.com/creativa/
 };
 
 if (serve) {

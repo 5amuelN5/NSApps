@@ -33,7 +33,7 @@ Van aparte, cada una en su propio Worker:
 
 | Dirección | Carpeta | Worker |
 |---|---|---|
-| https://samuel.nunezsouto.com/ | `samuel/` (lo publicado está en `samuel/public/`) | `samuel` |
+| https://samuel.nunezsouto.com/ | `samuel/` (lo publicado está en `samuel/public/`: entrada, `/creativa/`, `/formal/` y el CV en PDF) | `samuel` |
 | https://gabriel.nunezsouto.com/ | `gabriel/` (lo publicado está en `gabriel/public/`) | `gabriel` |
 
 Cada una tiene su `wrangler.jsonc` y se despliega sola cuando cambia su carpeta en `main`. La web de Samuel es una escena 3D (Three.js) con dos salas, Sobre mí y Proyectos. Proyectos lee `https://nunezsouto.com/assets/catalog.js` en cada visita, así que lo que se añade al diario aparece allí solo. Su código está en `samuel/src/` y se compila a `samuel/public/` (ver `samuel/src/README.md`). El tema de día/noche se guarda en la cookie `ns_theme` del dominio `.nunezsouto.com`, que también lee la página de Gabriel.
