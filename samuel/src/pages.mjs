@@ -109,7 +109,10 @@ body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;back
 .foto{width:clamp(112px,26vw,148px);height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:50% 18%;display:block;margin:0 auto 22px;border:1px solid var(--line);box-shadow:0 0 0 8px rgba(237,230,216,.04)}
 .kick{margin:0 0 10px;font:500 12px/1.3 "Oswald",sans-serif;letter-spacing:.26em;text-transform:uppercase;color:var(--ink3)}
 h1{margin:0;font:600 clamp(32px,6.4vw,52px)/1.08 "Oswald",sans-serif;letter-spacing:.02em;text-transform:uppercase}
-.lead{margin:18px auto 0;max-width:33em;text-align:center;text-wrap:balance;line-height:1.65;color:var(--ink2);font-size:clamp(15px,2.2vw,17px)}
+.lead{margin:18px auto 0;max-width:33em;text-align:center;text-wrap:balance;line-height:1.65;}
+/* en pirámide invertida: cada línea más corta que la anterior, nunca más ancha que el título */
+@media (min-width:640px){.lead span{display:block;white-space:nowrap}}
+.lead{color:var(--ink2);font-size:clamp(15px,2.2vw,17px)}
 .choose{margin:28px 0 0;font:500 12px/1.3 "Oswald",sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--ink3)}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;text-align:left}
 .opt{display:flex;flex-direction:column;justify-content:center;min-height:64px;padding:0 22px;border:1px solid var(--line);border-radius:14px;color:inherit;text-decoration:none;background:rgba(237,230,216,.03);transition:border-color .2s,background .2s,transform .2s}
@@ -129,7 +132,7 @@ h1{margin:0;font:600 clamp(32px,6.4vw,52px)/1.08 "Oswald",sans-serif;letter-spac
   <img class="foto" src="/foto.webp?v=${V}" alt="Foto de Samuel Núñez Souto" width="480" height="480">
   <p class="kick">${esc(ROLE)}</p>
   <h1>Bienvenido a mi página personal</h1>
-  <p class="lead">Soy ${esc(PERSON.name)}. Me mueve el punto en el que se cruzan el negocio y la tecnología: entender cómo funciona una empresa y construir las herramientas que la hacen avanzar. Aquí encontrarás mi trayectoria, lo que he aprendido por el camino y los proyectos que he creado.</p>
+  <p class="lead">${[`Soy ${PERSON.name}. Me mueve el punto en el que se cruzan`, 'el negocio y la tecnología: entender cómo funciona una empresa', 'y construir las herramientas que la hacen avanzar.', 'Aquí encontrarás mi trayectoria, lo aprendido', 'y los proyectos que he creado.'].map(l => `<span>${esc(l)}</span>`).join(' ')}</p>
   <p class="choose" id="elige">¿Cómo quieres verla?</p>
   <nav class="opts" aria-labelledby="elige">
     <a class="opt" href="/creativa/"><b>Forma creativa ${ICON.arrow}</b></a>
