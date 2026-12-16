@@ -1,16 +1,31 @@
 {
-  "name": "Núñez Souto",
-  "short_name": "Núñez Souto",
-  "description": "Herramientas, juegos y apuntes",
+  "name": "Núñez Souto Journal",
+  "short_name": "NS Journal",
+  "description": "Juegos, herramientas y apuntes que funcionan en el navegador",
   "lang": "es",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0D0E10",
-  "theme_color": "#0D0E10",
+  "background_color": "#f6f2e8",
+  "theme_color": "#f6f2e8",
   "icons": [
-    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

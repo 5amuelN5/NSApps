@@ -10,7 +10,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const SECTIONS = [
   { id: 'sobre-mi', name: 'Sobre mí', n: 1, c: '#B4382C' },
   { id: 'proyectos', name: 'Proyectos', n: 2, c: '#2C4F86' },
-  { id: 'hub', name: 'Hub', n: 3, c: '#2F6E5A', href: 'https://www.nunezsouto.com/' },   // sale de la web: lleva a nunezsouto.com
+  { id: 'hub', name: 'Hub', n: 3, c: '#2F6E5A', href: 'https://nunezsouto.com/' },   // sale de la web: lleva a nunezsouto.com
 ];
 
 /* medidas reales (metros) */

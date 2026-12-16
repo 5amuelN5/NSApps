@@ -9,7 +9,7 @@ Uso:  python3 deploy_nsapps.py RUTA_REPO [archivo_nuevo ...]
    los estáticos que ya había (keep_assets). Los archivos del puente se apuntan en worker/bridge.json para que el
    siguiente puente los incluya también; el próximo `wrangler deploy` que funcione lo deja todo normal.
    Los archivos nuevos son rutas relativas al repositorio, p. ej.
-   apuntes/4-empresa-y-tecnologia/1-cuatrimestre/x/index.html assets/catalog.js covers/x.jpg
+   campus/x/revisar/index.html assets/catalog.js covers/x.jpg
 """
 import json, os, re, subprocess, sys, tempfile, time
 
