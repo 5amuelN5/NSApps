@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbfaf7">
+<title>Samuel Núñez Souto · CV y proyectos</title>
+<meta name="description" content="Samuel Núñez Souto: estudiante de Empresa y Tecnología en CUNEF, CTO de Doyfi, en prácticas en Azenea y en el equipo de ZARA desde 2022. Su CV y sus proyectos.">
+<link rel="canonical" href="https://samuel.nunezsouto.com/formal/">
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="Samuel Núñez Souto · CV y proyectos">
+<meta property="og:description" content="Samuel Núñez Souto: estudiante de Empresa y Tecnología en CUNEF, CTO de Doyfi, en prácticas en Azenea y en el equipo de ZARA desde 2022. Su CV y sus proyectos.">
+<meta property="og:url" content="https://samuel.nunezsouto.com/formal/">
+<meta property="og:image" content="https://samuel.nunezsouto.com/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Oswald:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fbfaf7;--card:#fff;--ink:#16181d;--ink2:#4c5160;--ink3:#6b7080;--line:#e3e1da;--acc:#1f3a5f;--acc2:#e9eef5;--max:1080px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "Geist",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--acc)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:4px}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 clamp(18px,4vw,36px)}
+.skip{position:absolute;left:12px;top:-60px;z-index:50;padding:12px 16px;background:var(--ink);color:#fff;border-radius:6px}.skip:focus{top:12px}
+/* barra superior */
+.bar{position:sticky;top:0;z-index:20;background:rgba(251,250,247,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:20px;min-height:64px}
+.bar .me{font:600 17px/1 "Oswald",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);text-decoration:none;white-space:nowrap}
+.bar nav{display:flex;gap:2px;margin-left:auto}
+.bar nav a{padding:10px 12px;border-radius:8px;color:var(--ink2);text-decoration:none;font-size:14.5px;font-weight:500}
+.bar nav a:hover{background:var(--acc2);color:var(--acc)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--acc);background:var(--acc);color:#fff;text-decoration:none;font:600 14.5px/1 "Geist",sans-serif;white-space:nowrap}
+.btn:hover{background:#16304f}
+.btn.ghost{background:transparent;color:var(--acc)}.btn.ghost:hover{background:var(--acc2)}
+/* cabecera */
+.hero{display:grid;grid-template-columns:auto 1fr;gap:clamp(22px,4vw,44px);align-items:center;padding:clamp(36px,6vw,64px) 0 clamp(30px,5vw,48px);border-bottom:1px solid var(--line)}
+.hero img{width:clamp(120px,18vw,184px);height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:50% 18%;border:1px solid var(--line)}
+.hero .k{margin:0 0 6px;font:600 12.5px/1.3 "Geist",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.hero h1{margin:0;font:600 clamp(34px,5.4vw,54px)/1.05 "Oswald",sans-serif;letter-spacing:.01em}
+.hero .t{margin:12px 0 0;max-width:40em;font:400 clamp(17px,2vw,20px)/1.5 "Source Serif 4",Georgia,serif;color:var(--ink2)}
+.hero .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+/* secciones */
+section{padding:clamp(40px,6vw,64px) 0;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:0}
+h2{margin:0 0 6px;font:600 clamp(24px,3vw,30px)/1.15 "Oswald",sans-serif;letter-spacing:.02em}
+.sub{margin:0 0 28px;color:var(--ink3)}
+h3{margin:0;font:600 18px/1.3 "Geist",sans-serif}
+.cols{display:grid;grid-template-columns:1.5fr 1fr;gap:clamp(24px,4vw,48px);align-items:start}
+.prose p{margin:0 0 1em;font:400 17.5px/1.65 "Source Serif 4",Georgia,serif;color:#262a33}
+.prose p.intro{font-size:19px;color:var(--ink)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0}
+.facts div{padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.facts dt{font-size:12.5px;color:var(--ink3);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.facts dd{margin:4px 0 0;font:600 18px/1.3 "Geist",sans-serif}
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:28px 0 0;padding:0;list-style:none}
+.pillars li{padding:16px;border-left:3px solid var(--acc);background:var(--card);border-radius:0 10px 10px 0}
+.pillars b{display:block;font:600 16px/1.3 "Geist",sans-serif}.pillars span{font-size:14px;color:var(--ink3)}
+/* experiencia */
+.jobs{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.job{display:grid;grid-template-columns:190px 1fr;gap:24px;padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.job .when{font-size:14px;color:var(--ink3);font-weight:500}
+.job .org{margin:2px 0 8px;color:var(--acc);font-weight:600}
+.job p{margin:0;color:var(--ink2)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0;list-style:none}
+.tags li{padding:4px 10px;border-radius:999px;background:var(--acc2);color:var(--acc);font-size:13px;font-weight:500}
+.badge{display:inline-block;margin-top:10px;font-size:13px;font-weight:600;color:#7a4b00;background:#fbf0d9;padding:3px 10px;border-radius:999px}
+/* formación */
+.edu{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.box{padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.box h3+p{margin:2px 0 0;color:var(--ink2)}
+.meta{font-size:14px;color:var(--ink3)}
+.list{list-style:none;margin:0;padding:0}
+.list li{padding:12px 0;border-top:1px solid var(--line)}.list li:first-child{border-top:0;padding-top:0}
+.live{font-size:12px;font-weight:600;color:#0f6b4f;background:#e3f3ec;padding:2px 8px;border-radius:999px;margin-left:6px}
+.bar-pct{height:6px;border-radius:3px;background:var(--acc2);margin:14px 0 6px;overflow:hidden}.bar-pct i{display:block;height:100%;background:var(--acc)}
+/* aptitudes */
+.skills{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.skills ul{list-style:none;margin:12px 0 0;padding:0}
+.skills li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.skills li span{color:var(--ink3);font-size:13.5px;text-align:right}
+/* proyectos */
+.pgroup+.pgroup{margin-top:34px}
+.pgroup h3{display:flex;align-items:baseline;gap:10px;margin-bottom:14px;font-size:19px}
+.pgroup h3 small{font-weight:500;color:var(--ink3);font-size:14px}
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.pcard{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;color:inherit;text-decoration:none;transition:border-color .2s,box-shadow .2s}
+.pcard:hover{border-color:#c9c6bc;box-shadow:0 8px 24px -14px rgba(22,24,29,.35)}
+.pcard img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top;display:block;background:#eee;border-bottom:1px solid var(--line)}
+.pcard div{padding:14px 16px 16px}
+.pcard b{display:block;font-size:16px}.pcard span{display:block;margin-top:4px;color:var(--ink2);font-size:14px;line-height:1.45}
+.pcard em{display:block;margin-top:8px;font-style:normal;font-size:12.5px;color:var(--ink3);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+footer{padding:34px 0 46px;border-top:1px solid var(--line);color:var(--ink3);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
+@media (max-width:900px){.bar nav{display:none}.bar .btn{margin-left:auto}.cols,.edu{grid-template-columns:1fr}.skills{grid-template-columns:1fr}.job{grid-template-columns:1fr;gap:6px}}
+@media (max-width:600px){.hero{grid-template-columns:1fr;text-align:left}.pillars{grid-template-columns:1fr}.facts{grid-template-columns:1fr 1fr}.bar .btn span{display:none}.bar .btn{padding:0 14px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="bar"><div class="wrap">
+  <a class="me" href="/">Samuel Núñez Souto</a>
+  <nav aria-label="Secciones"><a href="#sobre-mi">Sobre mí</a><a href="#experiencia">Experiencia</a><a href="#formacion">Formación</a><a href="#aptitudes">Aptitudes</a><a href="#proyectos">Proyectos</a></nav>
+  <a class="btn" href="/cv-samuel-nunez-souto.pdf" download aria-label="Descargar CV en PDF"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Descargar CV</span></a>
+</div></header>
+<main id="contenido" class="wrap">
+  <div class="hero">
+    <img src="/foto.webp?v=mxqgqo1m" alt="Foto de Samuel Núñez Souto" width="480" height="480">
+    <div>
+      <p class="k">Estudiante de Empresa y Tecnología en CUNEF</p>
+      <h1>Samuel Núñez Souto</h1>
+      <p class="t">Unir cómo funciona un negocio con cómo se construye la tecnología. Quiero construir un perfil que conecte operaciones, datos y decisiones estratégicas.</p>
+      <div class="acts"><a class="btn" href="/cv-samuel-nunez-souto.pdf" download><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Descargar CV</a><a class="btn ghost" href="/creativa/">Ver la versión creativa</a></div>
+    </div>
+  </div>
+
+  <section id="sobre-mi" aria-labelledby="h-sobre">
+    <h2 id="h-sobre">Sobre mí</h2>
+    <p class="sub">Madrid · Empresa, tecnología y finanzas</p>
+    <div class="cols">
+      <div class="prose"><p>Compagino el final de Empresa y Tecnología en CUNEF con mis prácticas en Azenea y con mi papel como CTO de Doyfi, donde llevo la parte tecnológica del proyecto.</p><p>Desde 2022 formo parte del equipo de ZARA (Inditex) en Madrid: atención al cliente, resolución de problemas y orientación a resultados en un entorno dinámico y muy competitivo.</p><p>Busco aplicar lo que sé en los sectores financiero y tecnológico, mejorando procesos y abriendo nuevas oportunidades. Fuera de clase sigo los mercados de cerca y me formo en análisis bursátil, finanzas corporativas y criptoactivos.</p></div>
+      <dl class="facts"><div><dt>Sector</dt><dd>Empresa × Tecnología</dd></div><div><dt>Posiciones abiertas</dt><dd>4</dd></div><div><dt>Certificaciones</dt><dd>4</dd></div><div><dt>En ZARA desde</dt><dd>oct 2022</dd></div></dl>
+    </div>
+    <ul class="pillars" aria-label="En qué me centro"><li><b>Operaciones</b><span>ZARA · Azenea · INSIDE LVMH</span></li><li><b>Datos</b><span>CUNEF · AWS · Doyfi</span></li><li><b>Decisiones</b><span>Mercados · IEB · eToro</span></li></ul>
+  </section>
+
+  <section id="experiencia" aria-labelledby="h-exp">
+    <h2 id="h-exp">Experiencia</h2>
+    <p class="sub">4 posiciones abiertas, de la más reciente a la más antigua.</p>
+    <ol class="jobs"><li class="job"><div class="when">may 2026 – actualidad</div><div><h3>CTO</h3><p class="org">Doyfi</p><p>Llevo la parte tecnológica del proyecto: el producto, las herramientas y cómo se construye.</p><ul class="tags"><li>Dirección tecnológica</li><li>Producto</li><li>Startup</li></ul></div></li><li class="job"><div class="when">abr 2026 – actualidad</div><div><h3>Empleado en prácticas</h3><p class="org">Azenea</p><p>Prácticas que compagino con el final del grado: mi primer paso en la empresa fuera de la tienda.</p><ul class="tags"><li>Prácticas</li><li>Empresa</li><li>Procesos</li></ul></div></li><li class="job"><div class="when">ene 2024 – actualidad</div><div><h3>Inversor particular</h3><p class="org">eToro · cartera propia</p><p>Gestiono mi propia cartera desde 2024. Rentabilidades pasadas no garantizan rentabilidades futuras.</p><span class="badge">+67 % en 2 años</span><ul class="tags"><li>Mercados</li><li>Gestión de carteras</li></ul></div></li><li class="job"><div class="when">oct 2022 – actualidad</div><div><h3>Dependiente de tienda</h3><p class="org">Inditex · ZARA, Madrid</p><p>Atención al cliente, resolución de problemas y orientación a resultados en un entorno dinámico y muy competitivo.</p><ul class="tags"><li>Atención al cliente</li><li>Resolución de problemas</li><li>Trabajo en equipo</li></ul></div></li></ol>
+  </section>
+
+  <section id="formacion" aria-labelledby="h-for">
+    <h2 id="h-for">Formación</h2>
+    <p class="sub">Grado, cursos y certificaciones.</p>
+    <div class="edu">
+      <div class="box">
+        <h3>Grado en Empresa y Tecnología</h3><p>CUNEF Universidad</p><p class="meta">sep 2024 – jun 2027</p>
+        <div class="bar-pct" role="img" aria-label="81 % del grado completado"><i style="width:81%"></i></div><p class="meta">81 % completado</p>
+      </div>
+      <div class="box"><h3 style="margin-bottom:12px">Cursos</h3><ul class="list"><li><b>Criptoactivos</b><span class="live">En curso</span><br><span class="meta">HTL Escuela de Empresa Online · oct 2026 – abr 2027</span></li><li><b>Finanzas Corporativas</b><br><span class="meta">HTL Escuela de Empresa Online · abr – oct 2026</span></li><li><b>Análisis Bursátil y Gestión de Cartera</b><br><span class="meta">IEB · jul 2026</span></li></ul></div>
+      <div class="box" style="grid-column:1/-1"><h3 style="margin-bottom:12px">Certificaciones</h3><ul class="list"><li>Especialista en Análisis Bursátil y Gestión de Carteras</li><li>AWS Academy Graduate · Cloud Foundations</li><li>INSIDE LVMH Certificate 2026 · Operations</li><li>Curso de Finanzas Corporativas</li></ul></div>
+    </div>
+  </section>
+
+  <section id="aptitudes" aria-labelledby="h-apt">
+    <h2 id="h-apt">Aptitudes</h2>
+    <p class="sub">Qué sé hacer y dónde lo he aprendido.</p>
+    <div class="skills"><div class="box"><h3>Negocio y operaciones</h3><ul><li>Atención al cliente<span>ZARA</span></li><li>Resolución de problemas<span>ZARA</span></li><li>Orientación a resultados<span>ZARA</span></li><li>Operaciones<span>INSIDE LVMH</span></li><li>Trabajo en equipo<span>ZARA · Azenea</span></li></ul></div><div class="box"><h3>Tecnología</h3><ul><li>Dirección tecnológica<span>Doyfi</span></li><li>Cloud<span>AWS Academy</span></li><li>Producto digital<span>Doyfi</span></li><li>Empresa y Tecnología<span>CUNEF</span></li></ul></div><div class="box"><h3>Finanzas</h3><ul><li>Análisis bursátil<span>IEB</span></li><li>Gestión de carteras<span>IEB · eToro</span></li><li>Finanzas corporativas<span>HTL</span></li><li>Criptoactivos<span>HTL · en curso</span></li><li>Mercados<span>eToro</span></li></ul></div></div>
+  </section>
+
+  <section id="proyectos" aria-labelledby="h-pro">
+    <h2 id="h-pro">Proyectos</h2>
+    <p class="sub">Lo que he construido. Todo funciona en el navegador y está publicado en <a href="https://nunezsouto.com/">nunezsouto.com</a>.</p>
+    <div class="pgroup"><h3>Juegos <small>5 juegos</small></h3><div class="pcards"><a class="pcard" href="https://nunezsouto.com/ocio/dominium/"><img src="https://nunezsouto.com/covers/dominium.jpg" alt="" loading="lazy" width="1200" height="750"><div><b>Dominium</b><span>Conquista el mundo por turnos con dados, cartas y alianzas. Salas con amigos o bots de 4 niveles.</span><em>Estrategia online</em></div></a><a class="pcard" href="https://nunezsouto.com/ocio/hexopolis/"><img src="https://nunezsouto.com/covers/hexopolis.jpg" alt="" loading="lazy" width="1200" height="750"><div><b>Hexópolis</b><span>Coloniza una isla que cambia en cada partida. Comercia, construye y gana a tus amigos o a los bots.</span><em>Estrategia online</em></div></a><a class="pcard" href="https://nunezsouto.com/ocio/minemergematic/"><img src="https://nunezsouto.com/covers/minemergematic.jpg" alt="" loading="lazy" width="1200" height="750"><div><b>MineMergeMatic</b><span>Mina, fusiona y automatiza tu cueva hasta encontrar el legendario Galactium.</span><em>Idle de fusión</em></div></a><a class="pcard" href="https://nunezsouto.com/ocio/bills-must-be-paid/"><img src="https://nunezsouto.com/covers/bills-must-be-paid.jpg" alt="" loading="lazy" width="1200" height="750"><div><b>Bills Must Be Paid</b><span>Rompe cerditos hucha a martillazos para pagar todas tus facturas antes de que te ahoguen.</span><em>Arcade</em></div></a><a class="pcard" href="https://nunezsouto.com/ocio/2048/"><img src="https://nunezsouto.com/covers/2048.jpg" alt="" loading="lazy" width="1200" height="750"><div><b>2048</b><span>Une fichas iguales hasta llegar a 2048 y entrena a un bot que aprende a jugar solo.</span><em>Puzle con IA</em></div></a></div></div>
+    <div class="pgroup"><h3>Herramientas <small>1 herramienta</small></h3><div class="pcards"><a class="pcard" href="https://nunezsouto.com/tecnologia/planta-libre/"><img src="https://nunezsouto.com/covers/planta-libre.jpg" alt="" loading="lazy" width="1200" height="750"><div><b>Planta Libre</b><span>Dibuja tu piso a escala, amuéblalo con más de 40 muebles y recórrelo por dentro en 3D.</span><em>Editor de planos 3D</em></div></a></div></div>
+    <div class="pgroup"><h3>Apuntes <small>5 apuntes</small></h3><div class="pcards"><a class="pcard" href="https://nunezsouto.com/campus/inteligencia-de-negocio/"><img src="https://nunezsouto.com/covers/inteligencia-de-negocio.jpg" alt="" loading="lazy" width="1200" height="750"><div><b>Inteligencia de Negocio</b><span>Dato, KPI, BI e IA generativa, análisis avanzado y gobierno del dato: 4 temas con diapositivas y 6 simuladores, 312 preguntas de test con ayuda, 4 simulacros y 156 conceptos.</span><em>Preparador del examen</em></div></a><a class="pcard" href="https://nunezsouto.com/campus/metodologias-agiles/"><img src="https://nunezsouto.com/covers/metodologias-agiles.jpg?v=2" alt="" loading="lazy" width="1200" height="750"><div><b>Metodologías Ágiles</b><span>Kanban, Scrum y liderazgo ágil: 4 temas con diapositivas, 321 preguntas de test, 5 simulacros y 33 casos prácticos resueltos (70 % del examen).</span><em>Preparador del examen</em></div></a><a class="pcard" href="https://nunezsouto.com/campus/privacidad-y-proteccion-de-datos/"><img src="https://nunezsouto.com/covers/privacidad-y-proteccion-de-datos.jpg" alt="" loading="lazy" width="1200" height="750"><div><b>Privacidad y Protección de Datos</b><span>RGPD y nuevas tendencias: 5 temas con diapositivas y simuladores, 279 preguntas de test con ayuda, 4 simulacros y 52 conceptos.</span><em>Preparador del examen</em></div></a><a class="pcard" href="https://nunezsouto.com/campus/sostenibilidad/"><img src="https://nunezsouto.com/covers/sostenibilidad.jpg" alt="" loading="lazy" width="1200" height="750"><div><b>Sostenibilidad</b><span>Sostenibilidad y Economía Circular: 8 temas explicados, 493 preguntas de test, simulacros, 4 casos y 229 conceptos.</span><em>Preparador del examen</em></div></a><a class="pcard" href="https://nunezsouto.com/campus/direccion-de-proyectos/"><img src="https://nunezsouto.com/covers/direccion-de-proyectos.jpg?v=2" alt="" loading="lazy" width="1200" height="750"><div><b>Dirección de Proyectos</b><span>Temario en 100 lecciones, 482 preguntas de examen y ejercicios numéricos con la solución paso a paso.</span><em>Preparador del examen</em></div></a></div></div>
+  </section>
+</main>
+<footer><div class="wrap"><span>© 2026 Samuel Núñez Souto</span><span><a href="/">Entrada</a> · <a href="/creativa/">Versión creativa</a> · <a href="/cv-samuel-nunez-souto.pdf" download>CV en PDF</a> · <a href="https://nunezsouto.com/">nunezsouto.com</a></span></div></footer>
+</body>
+</html>

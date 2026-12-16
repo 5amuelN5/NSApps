@@ -5,7 +5,8 @@ Web personal en 3D hecha con **JavaScript + Three.js**. Cada página es una esce
 ## Estructura
 
 ```
-index.html                  página única; cada sección se activa por ruta (#/, #/sobre-mi, #/proyectos)
+index.html                  la versión creativa (en /creativa/); cada sección se activa por ruta (#/, #/sobre-mi, #/proyectos)
+pages.mjs                   la entrada, la versión formal y el CV en PDF
 src/
   main.js                   renderer, post-procesado, rutas, fundidos y calidad adaptativa
   core/
@@ -54,12 +55,24 @@ cuentan cuántas asignaturas hay.
 
 ## Publicar en samuel.nunezsouto.com
 
-Desde esta carpeta (`samuel/src`):
+La web tiene una entrada y dos versiones:
+
+| Dirección | Qué es | De dónde sale |
+| --- | --- | --- |
+| `/` | Entrada: foto, bienvenida, elegir versión y descargar el CV | `pages.mjs` |
+| `/creativa/` | Esta web 3D (el bingo) | `build.mjs` |
+| `/formal/` | Web clásica con el CV y los proyectos | `pages.mjs` |
+| `/cv-samuel-nunez-souto.pdf` | El CV en PDF (solo «Sobre mí») | `pages.mjs` |
+
+Todo sale de los mismos datos: `src/scenes/sobre-mi/cv.js` (el CV) y `assets/catalog.js` del repositorio (los proyectos).
+Si cambias el CV, vuelve a ejecutar los dos pasos. Desde esta carpeta (`samuel/src`):
 
 ```
 npm install
 node build.mjs
-rm -rf ../public/assets ../public/index.html && cp -r dist/index.html dist/assets ../public/
+rm -rf ../public/creativa && mkdir ../public/creativa && cp -r dist/index.html dist/assets ../public/creativa/
+node pages.mjs
 ```
 
+`pages.mjs` imprime el PDF con el Chromium de Playwright (`require('playwright')`).
 Al subir el cambio a `main`, Cloudflare despliega solo el Worker «samuel» (sirve `samuel/public`).
