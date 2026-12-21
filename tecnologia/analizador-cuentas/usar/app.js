@@ -11,15 +11,16 @@ const NF0=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximum
 const NF2=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:'always'});
 const NFC=new Intl.NumberFormat('es-ES',{notation:'compact',maximumFractionDigits:1});
 let PRIV=false;
-const MASK='•••• €';
+// Modo privado: cada dígito se cambia por un asterisco y se mantiene el formato (10.629 € → **.*** €)
+const star=x=>String(x).replace(/\d/g,'*');
 const r0=v=>NF0.format(Math.round(v)||0), r2=v=>NF2.format(Math.round((v||0)*100)/100||0);
-const eur=v=>PRIV?MASK:r0(v);
-const eur2=v=>PRIV?MASK:r2(v);
+const eur=v=>PRIV?star(r0(v)):r0(v);
+const eur2=v=>PRIV?star(r2(v)):r2(v);
 const sgnR=v=>(Math.round(v)>0?'+':'')+r0(v);
-const sgn=v=>PRIV?MASK:sgnR(v);
+const sgn=v=>PRIV?star(sgnR(v)):sgnR(v);
 const pct=(v,d=1)=>v==null||!isFinite(v)?'—':(v>0?'+':'')+(v*100).toFixed(d).replace('.',',')+'\u00a0%';
 const pctU=(v,d=0)=>v==null||!isFinite(v)?'—':(v*100).toFixed(d).replace('.',',')+'\u00a0%';
-const axf=v=>PRIV?'•••':v===0?'0':NFC.format(v)+' €';
+const axf=v=>v===0?'0':(PRIV?star(NFC.format(v)):NFC.format(v))+' €';
 const sum=(a,f=x=>x)=>a.reduce((s,x)=>s+f(x),0);
 const avg=a=>a.length?sum(a)/a.length:0;
 const std=a=>{const m=avg(a);return Math.sqrt(avg(a.map(x=>(x-m)**2)))};
@@ -400,7 +401,7 @@ function renderQuotes(){
   const anyY=P.some(p=>!isCrypto(p.sym)),anyC=P.some(p=>isCrypto(p.sym));
   $('q-src').innerHTML=!P.length?'':QSTAT.err&&!rows.some(r=>r.q&&r.q.src!=='precio manual')?`<span class="wr">Sin conexión con las cotizaciones</span>`:`${QSTAT.live&&anyC?'<span class="live" aria-hidden="true"></span>Cripto en directo':''}${anyY&&proxyURL()&&QSTAT.when?`${QSTAT.live&&anyC?'. ':''}Actualizado a las ${pad(QSTAT.when.getHours())}:${pad(QSTAT.when.getMinutes())}`:anyY&&!proxyURL()?`${QSTAT.live&&anyC?'. ':''}Cotizaciones de bolsa disponibles en nunezsouto.com`:''}`;
   $('q-tab').tBodies[0].innerHTML=rows.length?rows.map(r=>{const c=QC[r.p.sym]||{},chg=r.q&&r.q.prev?r.q.p/r.q.prev-1:null;
-    return`<tr><td><b>${esc(r.p.sym)}</b><small>${esc((c.name||r.p.name||'').replace(/\.$/,''))}${c.name||r.p.name?'. ':''}Desde ${fmtD(r.p.date)}</small></td><td class="n">${esc(r.p.qty.toLocaleString('es-ES',{maximumFractionDigits:6}))}</td>
+    return`<tr><td><b>${esc(r.p.sym)}</b><small>${esc((c.name||r.p.name||'').replace(/\.$/,''))}${c.name||r.p.name?'. ':''}Desde ${fmtD(r.p.date)}</small></td><td class="n">${esc((PRIV?star:String)(r.p.qty.toLocaleString('es-ES',{maximumFractionDigits:6})))}</td>
     <td class="n">${r.q?eur2(r.q.p):'—'}<small>${r.q?(r.q.src==='Coinbase, en directo'?'<span class="live" aria-hidden="true"></span>':'')+esc(r.q.src):'sin cotización'}</small></td>
     <td class="n ${chg==null?'':chg>=0?'up':'dn'}">${chg==null?'—':pct(chg,2)}</td><td class="n"><b>${r.v!=null?eur(r.v):'—'}</b></td><td class="n ${r.g==null?'':r.g>=0?'up':'dn'}">${r.g==null?'—':sgn(r.g)}</td>
     <td class="noexp"><span class="inl"><button class="sm" type="button" data-tv="${esc(r.p.sym)}">Gráfica en directo</button>${QARM.id===r.p.id&&Date.now()<QARM.until?`<button class="sm arm" type="button" data-qdel="${esc(r.p.id)}" data-arm="1">¿Seguro?</button>`:`<button class="sm" type="button" data-qdel="${esc(r.p.id)}">Borrar</button>`}</span></td></tr>`}).join(''):'<tr><td colspan="7" class="empty">Aún no has añadido posiciones.</td></tr>';
@@ -470,7 +471,7 @@ function renderCartera(){
     <td class="n">${p.value!=null?eur(p.value):'<span class="tag">Sin valorar</span>'}</td><td class="n">${eur(p.capital)}</td>
     <td class="n ${p.gain==null?'':p.gain>=0?'up':'dn'}">${p.gain==null?'—':sgn(p.gain)}</td><td class="n ${p.r==null?'':p.r>=0?'up':'dn'}">${p.r==null?'—':pct(p.r)}${p.tae!=null?`<small>TAE ${pct(p.tae)}</small>`:''}</td>
     <td class="n">${I.posTot?pctU(Math.max(0,p.value??p.capital)/I.posTot):'—'}</td>
-    <td class="n noexp"><span class="inl"><input type="text" inputmode="decimal" autocomplete="off" id="pos-${i}" aria-label="Valor actual de ${esc(p.d)}" placeholder="${p.value!=null?esc(r2(p.value)):'Valor hoy'}"><button class="sm" type="button" data-posave="${i}">Guardar</button></span></td></tr>`).join(''):'<tr><td colspan="7" class="empty">Sin posiciones detectadas.</td></tr>';
+    <td class="n noexp"><span class="inl"><input type="text" inputmode="decimal" autocomplete="off" id="pos-${i}" aria-label="Valor actual de ${esc(p.d)}" placeholder="${p.value!=null&&!PRIV?esc(r2(p.value)):'Valor hoy'}"><button class="sm" type="button" data-posave="${i}">Guardar</button></span></td></tr>`).join(''):'<tr><td colspan="7" class="empty">Sin posiciones detectadas.</td></tr>';
   // flujos mensuales
   const ms=I.T.length?monthsBetween(I.T[0].d,TODAY).slice(-30):[];
   const ag=ms.map(k=>{const l=I.T.filter(t=>t.d.startsWith(k));return[sum(l.filter(t=>t.cat==='Aportación'),t=>-t.a),-sum(l.filter(t=>t.cat==='Retirada'),t=>t.a),sum(l.filter(t=>t.cat==='Rendimiento'),t=>t.a)]});
@@ -674,7 +675,7 @@ $('cmd-f').addEventListener('submit',e=>{e.preventDefault();const q=$('cmd').val
   if(i>=1&&i<=VIEWS.length)go(VIEWS[i-1][0]);else if(v&&n.length>=3)go(v[0]);
   else{$('m-q').value=q;$('m-type').value='';$('m-per').value='';cashLimit=100;$('mov-fold').open=true;go('efectivo');renderTable(S.tx.filter(t=>EP.acc==='*'||t.acc===EP.acc),period());setTimeout(()=>$('e-mov').scrollIntoView({block:'start'}),60);toast(`${curRows.length} movimientos con «${q}».`)}
   $('cmd').value='';$('cmd').blur()});
-function renderAll(){prep();I=invEngine();renderPatrimonio();renderCartera();renderEfectivo();renderSubs();renderRenta();renderReglas();renderTape();renderStat();renderAlerts();document.body.classList.toggle('priv',PRIV);$('b-priv').setAttribute('aria-pressed',PRIV)}
+function renderAll(){prep();I=invEngine();renderPatrimonio();renderCartera();renderEfectivo();renderSubs();renderRenta();renderReglas();renderTape();renderStat();renderAlerts();document.body.classList.toggle('modo-privado',PRIV);$('b-priv').setAttribute('aria-pressed',PRIV);$('b-priv').setAttribute('aria-label',PRIV?'Mostrar cifras':'Ocultar cifras');$('b-priv').title=PRIV?'Mostrar cifras (P)':'Ocultar cifras (P)'}
 function route(){const h=location.hash.slice(1)==='presupuesto'?'efectivo':location.hash.slice(1);
   LASTR=h;
   if(h==='inicio'||!S.tx.length){showLanding();return}
@@ -765,7 +766,7 @@ function preview(){const{out,bad}=build();
   if(BATCH&&BI>=0){const b=BATCH[BI];b.out=out;b.ok=confident(out,b.imp);const c=document.querySelector(`#f-list tbody tr:nth-child(${BI+1}) td:nth-child(2)`);if(c)c.innerHTML=batchCell(b)}
   if(!out.length){$('prev').innerHTML='<p class="msg">No se reconoce ningún movimiento con estas columnas.</p>';if(BATCH)batchGo();else $('f-go').disabled=true;return}
   const ds=out.map(r=>r.d).sort(),allPos=out.every(r=>r.a>0);
-  $('prev').innerHTML=`<p class="msg">${out.length} movimientos del ${fmtD(ds[0])} al ${fmtD(ds.at(-1))}${bad?`. Se ignoran ${bad} filas sin fecha o importe`:''}.${allPos?' <b class="wr">Todos los importes son positivos: revisa que los gastos tengan signo o usa las columnas de cargo y abono.</b>':''}</p><div class="tw"><table><thead><tr><th>Fecha</th><th>Concepto</th><th class="n">Importe</th><th class="n">Saldo</th></tr></thead><tbody>${out.slice(0,5).map(r=>`<tr><td>${fmtD(r.d)}</td><td>${esc(r.c)}</td><td class="n">${r2(r.a)}</td><td class="n">${r.s==null?'—':r2(r.s)}</td></tr>`).join('')}</tbody></table></div>`;
+  $('prev').innerHTML=`<p class="msg">${out.length} movimientos del ${fmtD(ds[0])} al ${fmtD(ds.at(-1))}${bad?`. Se ignoran ${bad} filas sin fecha o importe`:''}.${allPos?' <b class="wr">Todos los importes son positivos: revisa que los gastos tengan signo o usa las columnas de cargo y abono.</b>':''}</p><div class="tw"><table><thead><tr><th>Fecha</th><th>Concepto</th><th class="n">Importe</th><th class="n">Saldo</th></tr></thead><tbody>${out.slice(0,5).map(r=>`<tr><td>${fmtD(r.d)}</td><td>${esc(r.c)}</td><td class="n">${eur2(r.a)}</td><td class="n">${r.s==null?'—':eur2(r.s)}</td></tr>`).join('')}</tbody></table></div>`;
   if(BATCH){batchGo();return}
   $('f-go').disabled=false;$('f-go').textContent=`Importar ${out.length} movimientos`}
 const CDN='vendor/';
@@ -985,7 +986,7 @@ async function showPreview(kind){const tok=++XP.tok;XP.kind=kind;XP.res=null;
     if(kind==='xlsx'){info=`Libro de Excel con ${res.sheets.length} hojas. Elige una para verla.`;renderSheet(res,0)}
     else if(kind==='pdf'){const n=await renderPdfPreview(res.data,tok);if(tok!==XP.tok)return;info=`Informe de ${n} ${n===1?'página':'páginas'}.`}
     else{info='Página de solo lectura con lo mismo que ves en el analizador. Pruébala: las pestañas funcionan.';const fr=document.createElement('iframe');fr.title='Vista previa del HTML';fr.setAttribute('sandbox','allow-scripts');fr.srcdoc=res.data;$('xp-body').replaceChildren(fr)}
-    $('xp-info').textContent=`${res.name}, ${fmtSize(size)}. ${info}`;
+    $('xp-info').textContent=`${res.name}, ${fmtSize(size)}. ${info}`+(PRIV?' El modo privado no se aplica al archivo: lleva las cifras reales.':'');
     $('xp-dl').disabled=false;$('xp-dl').textContent='Descargar '+XPN[kind]}
   catch(e){console.error(e);if(tok===XP.tok){$('xp-body').innerHTML='<div class="xpload">No se pudo generar el archivo. Revisa tu conexión e inténtalo de nuevo.</div>';$('xp-dl').textContent='Descargar'}}}
 function cellFmt(v,z){if(v===''||v==null)return'';if(v instanceof Date)return fmtD(isoUTC(v));
