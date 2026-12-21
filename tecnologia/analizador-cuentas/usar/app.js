@@ -390,6 +390,16 @@ function renderPatrimonio(){
 const QK='analizador-cuentas-quotes';
 let QC={};try{QC=JSON.parse(localStorage.getItem(QK))||{}}catch(e){}
 const saveQC=()=>{try{localStorage.setItem(QK,JSON.stringify(QC))}catch(e){}};
+// Tras borrar datos: quita de la caché las cotizaciones e ISIN que ya no corresponden a ninguna posición
+function pruneQC(){const keep=new Set();for(const p of S.pos)keep.add(p.sym);
+  for(const h of Object.values(holdings())){keep.add('map:'+h.sym);const m=QC['map:'+h.sym];if(m&&m.s)keep.add(m.s);if(h.cl==='CRYPTO')keep.add(h.sym+'-EUR')}
+  for(const k of [...keep]){const c=QC[k];const f=c&&c.cur&&fxSym(c.cur);if(f)keep.add(f)}
+  for(const k of Object.keys(QC))if(!keep.has(k))delete QC[k];
+  if(Object.keys(QC).length)saveQC();else try{localStorage.removeItem(QK)}catch(e){}}
+// Borra todo lo que la herramienta guarda en este navegador
+function wipeAll(){S=blank();QC={};I=null;BATCH=null;BI=-1;imp=null;FLASH='';EP.anchor=null;
+  for(const k of [KEY,UIK,QK])try{localStorage.removeItem(k)}catch(e){}
+  for(const id of ['f-file','l-file'])if($(id))$(id).value='';openCryptoWS()}
 const isCrypto=s=>/^[A-Z0-9]{2,10}-(EUR|USD)$/.test(s);
 // Cotizaciones de bolsa: intermediario de nunezsouto.com (en la versión de Claude no hay conexión externa)
 const QAPI='api';
@@ -1122,7 +1132,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-act
   else if(d.delru){delete S.rules[d.delru];save();renderAll();toast('Cambio borrado: ese concepto vuelve a la clasificación automática.')}
   else if(d.renacc!=null){const accs=[...new Set(S.tx.map(t=>t.acc))],old=accs[+d.renacc],nw=$('acc-'+d.renacc).value.trim();if(!nw||nw===old)return;for(const t of S.tx)if(t.acc===old)t.acc=nw;if(EP.acc===old)EP.acc=nw;save();renderAll();toast(`Cuenta renombrada a «${nw}».`)}
   else if(d.delacc!=null){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='¿Seguro? Pulsa otra vez';setTimeout(()=>{b.dataset.arm='';b.textContent='Borrar'},4000);return}
-    const accs=[...new Set(S.tx.map(t=>t.acc))],old=accs[+d.delacc];S.tx=S.tx.filter(t=>t.acc!==old);save();renderAll();toast(`Cuenta «${old}» borrada.`);if(!S.tx.length)go('inicio')}
+    const accs=[...new Set(S.tx.map(t=>t.acc))],old=accs[+d.delacc];S.tx=S.tx.filter(t=>t.acc!==old);if(EP.acc===old)EP.acc='*';
+    if(!S.tx.length&&!S.pos.length){wipeAll();renderAll();go('inicio');toast(`Cuenta «${old}» borrada. No queda ningún dato guardado en este navegador.`);return}
+    // quita también lo que dependía de esa cuenta: cambios de clasificación, suscripciones, valoraciones y cotizaciones
+    prep();const ks=new Set(S.tx.map(t=>t.k)),ds=new Set(S.tx.filter(t=>t.type==='inversion').map(t=>t.dest));
+    for(const k in S.rules)if(!ks.has(k))delete S.rules[k];S.subIgnore=S.subIgnore.filter(k=>ks.has(k));S.subCut=S.subCut.filter(k=>ks.has(k));
+    S.vals=S.vals.filter(v=>v.dest?ds.has(v.dest):ds.size>0);pruneQC();openCryptoWS();
+    save();EP.anchor=null;renderAll();toast(`Cuenta «${old}» borrada, con sus valoraciones y cotizaciones.`);if(!S.tx.length)go('inicio')}
   else if(d.act==='imp')openImp();
   else if(d.act==='flash'){FLASH='';renderAlerts()}});
 $('c-more').onclick=()=>{invLimit+=200;renderCartera()};
@@ -1162,7 +1178,7 @@ $('b-home').onclick=()=>{$('dd-more').open=false;go('inicio')};
 $('b-copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(serial()));$('more-msg').textContent='Copiada. Para restaurarla, pégala en Importar.'}catch(e){$('more-msg').textContent='El navegador no permitió copiar.'}};
 $('b-demo').onclick=()=>{$('dd-more').open=false;demo()};
 let delArm=0;$('b-del').onclick=()=>{if(!delArm){delArm=1;$('b-del').textContent='Pulsa otra vez para borrar todo';setTimeout(()=>{delArm=0;$('b-del').textContent='Borrar todos los datos'},4000);return}
-  delArm=0;$('b-del').textContent='Borrar todos los datos';S=blank();save();FLASH='';$('dd-more').open=false;renderAll();go('inicio')};
+  delArm=0;$('b-del').textContent='Borrar todos los datos';wipeAll();$('dd-more').open=false;renderAll();go('inicio');toast('Datos borrados. No queda nada guardado en este navegador.')};
 for(const dd of ['dd-exp','dd-more'])document.addEventListener('click',e=>{const el=$(dd);if(el.open&&!el.contains(e.target))el.open=false});
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;for(const dd of ['dd-exp','dd-more']){const el=$(dd);if(el.open){el.open=false;el.querySelector('summary').focus()}}});
 $('l-add').onclick=()=>{$('l-file').value='';$('l-file').click()};
