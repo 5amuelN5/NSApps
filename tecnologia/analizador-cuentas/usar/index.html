@@ -216,7 +216,7 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
 .mapg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;margin-top:12px}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:18px}
 .msg{font-size:14px;color:var(--mut);margin-top:10px}
-body.priv .pvx{filter:blur(8px)}
+#b-priv[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#000}
 /* ===== estilo terminal ===== */
 .kpi b,.kpi span,.pv .big,.rv b,.rv span,.risk b,.risk span,.tape,td.n,th,.chips button,.fk,.stat,.key,.hv,.tag,.pill,.mock .mv,.mock .mr span,.mock .mrow,.il li>span:last-child,label,#ld-steps,.pnav b,.tip,.cmd input,.tb h1,.lnav .logo,.step i,.subt{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
 :is(button,a,select,input,textarea,summary):focus-visible{outline:2px solid var(--acc);outline-offset:1px}
