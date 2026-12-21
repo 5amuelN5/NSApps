@@ -145,10 +145,11 @@ const col=(P,c)=>P[c]||c;
 function ticks(mn,mx,n=4){if(!isFinite(mn)||!isFinite(mx))return[0,1];if(mn===mx){mx=mn+1}const s0=(mx-mn)/n,p=10**Math.floor(Math.log10(s0)),st=[1,2,2.5,5,10].find(m=>m*p>=s0)*p;const a=Math.floor(mn/st)*st,b=Math.ceil(mx/st)*st,t=[];for(let v=a;v<=b+st/2;v+=st)t.push(+v.toFixed(8));return t}
 // Escala logarítmica para todas las gráficas. Con valores negativos o cero se usa la simétrica (log hacia arriba y hacia abajo desde 0).
 function logScale(vals,zero){vals=vals.filter(isFinite);const a=Math.min(...vals),b=Math.max(...vals);
+  if(UI.esc==='lin'){const tk=ticks(a,b);return{tk,f:v=>v,mn:tk[0],mx:tk.at(-1)}}
   if(zero===false&&a>0){const tk0=ticks(a,b).filter(t=>t>0),lo=Math.min(a,tk0[0]||a),hi=Math.max(b,tk0.at(-1)||b),f=v=>Math.log10(Math.max(v,lo/1e3));return{tk:tk0.length?tk0:[a,b],f,mn:f(lo),mx:f(hi)}}
   const m=Math.max(1,...vals.map(Math.abs)),c=10**Math.floor(Math.log10(m)-4),f=v=>Math.sign(v)*Math.log10(1+Math.abs(v)/c);
   const k0=Math.max(0,Math.ceil(Math.log10(c))+1),k1=Math.ceil(Math.log10(m));let ks=[];for(let k=k0;k<=k1;k++)ks.push(k);
-  if(ks.length>5){const st=Math.ceil(ks.length/5);ks=ks.filter((k,i)=>(ks.length-1-i)%st===0)}
+  const lim=a<0&&b>0?3:5;if(ks.length>lim){const st=Math.ceil(ks.length/lim);ks=ks.filter((k,i)=>(ks.length-1-i)%st===0)}
   const pw=ks.map(k=>10**k),up=b>0?pw.filter((v,i)=>i===0||pw[i-1]<b):[],dn=a<0?pw.filter((v,i)=>i===0||pw[i-1]<-a).map(v=>-v).reverse():[];
   const tk=[...dn,0,...up];return{tk,f,mn:f(Math.min(a,tk[0])),mx:f(Math.max(b,tk.at(-1)))}}
 const txt=(P,x,y,s,a='start',ex='')=>`<text x="${x}" y="${y}" fill="${P.mut}" font-size="${P.fs}" font-family="${P.font}" text-anchor="${a}"${ex}>${s}</text>`;
@@ -369,10 +370,9 @@ function renderPatrimonio(){
   $('p-asof').textContent=(P.hasCash?'Dinero en cuentas según el último saldo de cada extracto':'Tus extractos no traen columna de saldo: solo se cuentan las inversiones')+(I.E!=null?`. Inversiones según tu valoración del ${fmtD(fromDn(I.E))}.`:I.F.length?'. Inversiones a precio de coste: añade una valoración en Cartera.':'.');
   const pts=P.ts.filter(t=>t>=s0);if(pts[0]!==s0)pts.unshift(s0);const rows=pts.map(P.pt);
   mount($('p-chart'),lines({aria:'Evolución del patrimonio',empty:'Sin datos todavía',series:[
-    {name:'Patrimonio total',color:'acc',area:'solid',noline:true,pts:rows.map(r=>[r.t,r.tot])},
-    {name:'Dinero en cuentas',color:'#3D8BFF',area:'solid',noline:true,pts:P.hasCash?rows.map(r=>[r.t,r.c]):[]},
-    {name:'Inversiones',color:'acc',hide:true,pts:rows.map(r=>[r.t,r.i])},
-    {name:'Total',color:'tx',w:2,pts:rows.map(r=>[r.t,r.tot])}]}));
+    {name:'Patrimonio total',color:'acc',area:true,w:3,pts:rows.map(r=>[r.t,r.tot])},
+    {name:'Dinero en cuentas',color:'#3D8BFF',w:2,pts:P.hasCash?rows.map(r=>[r.t,r.c]):[]},
+    {name:'Inversiones',color:'#00D37F',w:2,pts:rows.map(r=>[r.t,r.i])}]}));
   $('p-kpis').innerHTML=kpis([
     ['Dinero en cuentas',P.hasCash?eur(now.c):'—',P.hasCash?`${P.accs.length} ${P.accs.length===1?'cuenta':'cuentas'}`:'sin columna de saldo'],
     ['Inversiones',eur(now.i),I.E!=null?'valor de mercado':'a precio de coste'],
@@ -525,7 +525,7 @@ function renderCartera(){
   const ag=ms.map(k=>{const l=I.T.filter(t=>t.d.startsWith(k));return[sum(l.filter(t=>t.cat==='Aportación'),t=>-t.a),-sum(l.filter(t=>t.cat==='Retirada'),t=>t.a),sum(l.filter(t=>t.cat==='Rendimiento'),t=>t.a)]});
   mount($('c-flow'),bars({aria:'Aportaciones y retiradas por mes',labels:ms.map(ymLab),long:ms.map(ymLong),empty:'Sin movimientos de inversión',series:[{name:'Aportaciones',color:'acc',vals:ag.map(a=>a[0])},{name:'Retiradas',color:'dn',vals:ag.map(a=>a[1])},{name:'Dividendos',color:'up',vals:ag.map(a=>a[2])}]}));
   // valoraciones
-  const opts=[['','Cartera completa'],...I.dests.map(d=>[d,d])],cur=$('v-dest').value;
+  const autoD=new Set(Object.values(I.HOLD||{}).map(h=>h.dest)),opts=[['','Cartera completa'],...I.dests.filter(d=>!autoD.has(d)).map(d=>[d,d])],cur=$('v-dest').value;
   $('v-dest').innerHTML=opts.map(([v,l])=>opt(v,l,v===cur)).join('');
   if(!cur&&I.dests.length&&I.mode!=='total')$('v-dest').value=I.dests[0];
   const vl=[...S.vals].map((v,i)=>({...v,i})).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:(a.dest||'').localeCompare(b.dest||''));
@@ -687,6 +687,12 @@ function rentaYear(Y,G){const ty=S.tx.filter(t=>t.d.startsWith(Y));
 
 /* ================= render: ajustes ================= */
 function renderReglas(){
+  const esc0=UI.esc==='lin'?'lin':'log';for(const b of $('set-esc').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.esc===esc0);
+  $('set-priv').setAttribute('aria-checked',PRIV);
+  {let by=0;for(const k of [KEY,UIK,QK]){const v=localStorage.getItem(k);if(v)by+=v.length*2}const nA=new Set(S.tx.map(t=>t.acc)).size,nR=S.kw.length+Object.keys(S.rules).length;
+   const kb=by<1048576?Math.max(by?1:0,Math.round(by/1024)).toLocaleString('es-ES')+' KB':(by/1048576).toLocaleString('es-ES',{maximumFractionDigits:1})+' MB';
+   $('set-kpi').innerHTML=[['Cuentas',nA,nA===1?'cuenta importada':'cuentas importadas'],['Movimientos',S.tx.length.toLocaleString('es-ES'),S.tx.length?`del ${fmtD(S.tx[0].d)} al ${fmtD(S.tx.at(-1).d)}`:'sin datos'],['Reglas',nR,'palabras clave y cambios'],['En el navegador',kb,'espacio ocupado']].map(([a,b,c])=>`<div><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('')}
+  mount($('set-prev'),bars({aria:'Vista previa de la escala',labels:['ene','feb','mar','abr','may','jun','jul','ago'],series:[{name:'Aportaciones',color:'acc',vals:[150,90,40000,300,120,2500,60,800]},{name:'Retiradas',color:'dn',vals:[0,-40,0,-1800,0,-30,-12000,0]}]}));
   const kt=$('k-type').value||'gasto';$('k-type').innerHTML=Object.entries(TYPES).map(([k,l])=>opt(k,l,k===kt)).join('');
   const kc=$('k-cat').value;$('k-cat').innerHTML=catsOf(kt).map(c=>opt(c,c,c===kc)).join('');
   $('k-list').innerHTML=S.kw.length?S.kw.map((r,i)=>`<li><span>«${esc(r.q)}» → ${esc(TYPES[r.type])}, ${esc(r.cat)}<small>${S.tx.filter(t=>t.n.includes(r.q)).length} movimientos</small></span><button class="sm" type="button" data-delkw="${i}">Borrar</button></li>`).join(''):'<li><span class="mu">Sin reglas todavía.</span><span></span></li>';
@@ -1014,7 +1020,7 @@ async function buildPDF(){const jsPDF=await getJSPDF();const{E,subs,bills,cash,m
     ['Suscripciones al año',R0(sum(act,s=>s.annual))],['Recibos fijos al año',R0(sum(bills.filter(b=>b.status!=='cancelada'),b=>b.annual))],['Saldo actual',saldo!=null?R0(saldo):'-'],['Colchón de emergencia',saldo!=null&&gm>0?(saldo/gm).toFixed(1).replace('.',',')+' meses':'-']]);
   {const n=PT.pt(PT.now),a=PT.pt(Math.max(PT.first,dn(addMonths(TODAY,-12))));H1('Patrimonio total');
     KP([['Patrimonio total',R0(n.tot)],['Dinero en cuentas',PT.hasCash?R0(n.c):'-'],['Inversiones',R0(n.i)],['Variación 12 meses',SG(n.tot-a.tot),n.tot>=a.tot?'up':'dn']]);
-    const pr=PT.ts.map(PT.pt);await CH(lines({series:[{name:'Total',color:'acc',area:'solid',noline:true,pts:pr.map(r=>[r.t,r.tot])},{name:'Cuentas',color:'#2457d6',area:'solid',noline:true,pts:PT.hasCash?pr.map(r=>[r.t,r.c]):[]},{name:'Total',color:'tx',w:2,pts:pr.map(r=>[r.t,r.tot])}]}),280);
+    const pr=PT.ts.map(PT.pt);await CH(lines({series:[{name:'Patrimonio total',color:'acc',area:true,w:3,pts:pr.map(r=>[r.t,r.tot])},{name:'Dinero en cuentas',color:'#2457d6',w:2,pts:PT.hasCash?pr.map(r=>[r.t,r.c]):[]},{name:'Inversiones',color:'#0a8f55',w:2,pts:pr.map(r=>[r.t,r.i])}]}),280);
     }
   // cartera
   H1('Cartera de inversión');
@@ -1176,6 +1182,14 @@ $('f-cancel').onclick=closeImp;
 $('c-pos').addEventListener('click',e=>{const r=e.target.closest('tr.grp');if(!r)return;const g=r.dataset.pg,tb=r.parentElement;UI.pc={...(UI.pc||{}),[g]:!UI.pc?.[g]};saveUI();
   tb.classList.toggle('pc',UI.pc[g]);const bt=r.querySelector('.gtog');if(bt)bt.setAttribute('aria-expanded',!UI.pc[g])});
 for(const id of ['f-from','f-to'])$(id).addEventListener('input',rngChange);
+// ajustes
+$('set-esc').addEventListener('click',e=>{const b=e.target.closest('[data-esc]');if(!b)return;UI.esc=b.dataset.esc;saveUI();renderAll();toast(UI.esc==='lin'?'Gráficas en escala lineal.':'Gráficas en escala logarítmica.')});
+$('set-priv').onclick=()=>$('b-priv').click();
+$('set-dl').onclick=()=>saveFile(`copia-analizador-${TODAY}.json`,new Blob([JSON.stringify(serial())],{type:'application/json'}));
+$('set-copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(serial()));toast('Copia copiada. Para restaurarla, pégala en Importar.')}catch(e){toast('El navegador no permitió copiar. Usa «Descargar copia».')}};
+let setDelArm=0;$('set-del').onclick=()=>{const b=$('set-del');if(!setDelArm){setDelArm=1;b.classList.add('arm');b.textContent='Pulsa otra vez para borrar';setTimeout(()=>{setDelArm=0;b.classList.remove('arm');b.textContent='Borrar todo'},4000);return}
+  setDelArm=0;b.classList.remove('arm');b.textContent='Borrar todo';wipeAll();renderAll();go('inicio');toast('Datos borrados. No queda nada guardado en este navegador.')};
+document.querySelector('.setnav').addEventListener('click',e=>{const b=e.target.closest('[data-sgo]');if(!b)return;for(const x of document.querySelectorAll('.setnav button'))x.setAttribute('aria-current',x===b);$(b.dataset.sgo).scrollIntoView({behavior:'smooth',block:'start'})});
 $('f-go').onclick=()=>{if(BATCH){const l=BATCH.filter(b=>b.out&&b.out.length).map(b=>({out:b.out,acc:(b.acc||'').trim()||guessAcc(b.name)}));if(!l.length)return;closeImp();runImportBatch(l);return}
   if(!imp)return;const{out}=build();if(!out.length)return;const acc=$('f-acc').value.trim()||guessAcc('');closeImp();runImport(out,acc)};
 $('map').addEventListener('input',e=>{const i=e.target.dataset?.bacc;if(i!=null&&BATCH)BATCH[+i].acc=e.target.value});

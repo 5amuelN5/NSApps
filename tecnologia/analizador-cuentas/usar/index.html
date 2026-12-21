@@ -399,6 +399,35 @@ button:disabled{opacity:.35;cursor:not-allowed}
  .pos{grid-template-columns:minmax(0,1fr)}
  .tb h1{font-size:19px}
 }
+
+/* ajustes */
+.set{display:grid;grid-template-columns:210px minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start;margin-top:12px}
+.setnav{position:sticky;top:128px;display:flex;flex-direction:column;border-left:1px solid var(--ln)}
+.setnav button{all:unset;cursor:pointer;padding:10px 16px;margin-left:-1px;border-left:2px solid transparent;color:var(--mut);font:500 13px/1.3 "IBM Plex Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.05em}
+.setnav button:hover,.setnav button[aria-current=true]{color:var(--tx);border-left-color:var(--acc)}
+.setnav button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.setnav button.dz{color:#FF6B6B}.setnav button.dz[aria-current=true],.setnav button.dz:hover{border-left-color:#FF4D4D}
+.seth h1{font:600 clamp(30px,3.4vw,44px)/1.05 "IBM Plex Sans Condensed","IBM Plex Sans",sans-serif;letter-spacing:-.01em}
+.seth>p{color:var(--mut);margin-top:8px}
+.setk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--ln);margin-top:20px;background:#050505}
+.setk>div{padding:14px 18px;border-right:1px solid var(--ln)}.setk>div:last-child{border-right:0}
+.setk span{display:block;font:500 12px/1.3 "IBM Plex Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--acc)}
+.setk b{display:block;font:600 24px/1.2 "IBM Plex Mono",ui-monospace,monospace;margin-top:6px}.setk small{color:var(--mut);font-size:13px}
+.sg{margin-top:40px;scroll-margin-top:130px}
+.sgh{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--ln)}
+.sgh h2{font:600 15px/1.3 "IBM Plex Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em}
+.sgh p{color:var(--mut);font-size:14px}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:20px 28px;flex-wrap:wrap}
+.srow b{font-size:16px;font-weight:600}.srow small{display:block;color:var(--mut);font-size:14px;line-height:1.5;margin-top:4px;max-width:64ch}
+.setprev{margin-top:18px;padding-top:14px;border-top:1px solid var(--ln)}.setprev>span{font-size:13px}.setprev .chart{height:200px}
+.sw{all:unset;cursor:pointer;width:54px;height:30px;border:1px solid var(--ln);background:var(--p2);position:relative;flex:none}
+.sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;background:var(--mut);transition:left .15s,background .15s}
+.sw[aria-checked=true]{border-color:var(--acc)}.sw[aria-checked=true] i{left:27px;background:var(--acc)}
+.sw:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.card.danger{border-color:#4A1A1A}
+.bdn{background:transparent;border:1px solid #FF4D4D;color:#FF6B6B;min-height:44px;padding:0 18px;font-weight:600}.bdn:hover,.bdn.arm{background:#FF4D4D;color:#000}
+@media(max-width:900px){.set{grid-template-columns:1fr}.setnav{position:static;flex-direction:row;overflow-x:auto;border-left:0;border-bottom:1px solid var(--ln)}.setnav button{margin:0 0 -1px;border-left:0;border-bottom:2px solid transparent;white-space:nowrap}.setnav button:hover,.setnav button[aria-current=true]{border-bottom-color:var(--acc)}.setk{grid-template-columns:repeat(2,minmax(0,1fr))}.setk>div:nth-child(2){border-right:0}.setk>div:nth-child(-n+2){border-bottom:1px solid var(--ln)}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -514,7 +543,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
       <div class="chips noexp" id="p-rng" role="group" aria-label="Periodo de la gráfica"></div>
      </div>
      <div class="chart tall pvx" id="p-chart"></div>
-     <div class="key"><span><i style="background:#3D8BFF"></i>Dinero en cuentas</span><span><i style="background:#FFA028"></i>Inversiones</span><span><i class="ln" style="background:#F2F2F2"></i>Patrimonio total</span></div>
+     <div class="key"><span><i class="ln" style="background:#FFA028"></i>Patrimonio total</span><span><i class="ln" style="background:#3D8BFF"></i>Dinero en cuentas</span><span><i class="ln" style="background:#00D37F"></i>Inversiones</span></div>
     </div>
     <div class="kpis" id="p-kpis"></div>
     <div class="g2">
@@ -612,23 +641,50 @@ button:disabled{opacity:.35;cursor:not-allowed}
    </section>
 
    <section class="view noexp" id="v-reglas" hidden>
-    <div class="card"><h2>Valoraciones de la cartera</h2><p class="sub">Las posiciones con cotización se valoran solas con Yahoo Finance. Usa esto solo para inversiones que no cotizan o que no has añadido como posición: anota su valor total (lo ves en tu bróker) cuando quieras.</p>
-      <form class="frm noexp" id="vf"><label>Fecha<input type="date" id="v-d" required></label><label>Posición<select id="v-dest"></select></label><label>Valor (€)<input type="text" inputmode="decimal" id="v-v" autocomplete="off" placeholder="5.240,50" required></label><button type="submit" class="pri">Añadir</button></form>
-      <div class="tw"><table class="stack"><thead><tr><th>Fecha</th><th>Posición</th><th class="n">Valor</th><th class="noexp"></th></tr></thead><tbody id="v-list"></tbody></table></div>
-      <button class="sm more noexp" id="v-more" type="button" hidden>Ver todas</button></div>
-    <div class="g2">
+    <div class="set">
+     <nav class="setnav" aria-label="Secciones de ajustes">
+      <button type="button" data-sgo="s-vis" aria-current="true">Visualización</button><button type="button" data-sgo="s-datos">Cuentas y datos</button><button type="button" data-sgo="s-clas">Clasificación</button><button type="button" data-sgo="s-cart">Cartera</button><button type="button" data-sgo="s-pel" class="dz">Borrar datos</button>
+     </nav>
+     <div class="setc">
+      <header class="seth"><h1>Ajustes</h1><p>Todo se guarda solo en este navegador. Nada sale de tu equipo.</p><div class="setk" id="set-kpi"></div></header>
+      <section class="sg" id="s-vis"><div class="sgh"><h2>Visualización</h2><p>Cómo se ven las gráficas y las cifras.</p></div>
+       <div class="card"><div class="srow"><div><b>Escala de las gráficas</b><small>Logarítmica: cada marca del eje multiplica por 10, tanto en positivo como en negativo, así un dato muy grande no aplasta a los pequeños. Lineal: la altura es proporcional al importe.</small></div>
+        <div class="chips" id="set-esc" role="group" aria-label="Escala de las gráficas"><button type="button" data-esc="log">Logarítmica</button><button type="button" data-esc="lin">Lineal</button></div></div>
+        <div class="setprev"><span class="mu">Vista previa con aportaciones y retiradas de ejemplo</span><div class="chart" id="set-prev"></div></div></div>
+       <div class="card"><div class="srow"><div><b>Modo privado</b><small>Cambia las cifras por asteriscos para enseñar la pantalla sin mostrar importes. Atajo: tecla P.</small></div><button type="button" class="sw" id="set-priv" role="switch" aria-checked="false" aria-label="Modo privado"><i></i></button></div></div>
+      </section>
+      <section class="sg" id="s-datos"><div class="sgh"><h2>Cuentas y datos</h2><p>Tus cuentas importadas y la copia de seguridad.</p></div>
+       <div class="g2">
+        <div class="card"><h2>Cuentas</h2><p class="sub">Cambia el nombre de una cuenta o bórrala con todo lo que dependa de ella.</p><ul class="il" id="acc-list"></ul></div>
+        <div class="card"><h2>Copia de seguridad</h2><p class="sub">Guarda todo (movimientos, reglas, categorías y valoraciones) en un archivo. Para restaurarla, súbela o pégala en Importar.</p>
+         <div class="btns"><button type="button" class="pri" id="set-dl">Descargar copia (.json)</button><button type="button" id="set-copy">Copiar al portapapeles</button></div></div>
+       </div>
+      </section>
+      <section class="sg" id="s-clas"><div class="sgh"><h2>Clasificación</h2><p>Cómo se ordenan tus movimientos en ingresos, gastos e inversiones.</p></div>
+       <div class="g2">
      <div class="card"><h2>Reglas por palabra clave</h2><p class="sub">Si el concepto contiene el texto, se clasifica así. Tienen prioridad sobre la clasificación automática.</p>
       <form class="frm" id="k-form"><label>El concepto contiene<input type="text" id="k-q" autocomplete="off" placeholder="glovo" required></label><label>Tipo<select id="k-type"></select></label><label>Categoría<select id="k-cat"></select></label><button class="pri" type="submit">Añadir regla</button></form>
       <ul class="il" id="k-list"></ul></div>
      <div class="card"><h2>Categorías propias</h2><p class="sub">Añade categorías de gasto o ingreso a tu medida.</p>
       <form class="frm" id="cat-form"><label>Nombre<input type="text" id="cat-n" autocomplete="off" placeholder="Mascotas" required></label><label>Para<select id="cat-t"><option value="gasto">Gastos</option><option value="ingreso">Ingresos</option></select></label><button class="pri" type="submit">Añadir</button></form>
       <ul class="il" id="cat-list"></ul></div>
-    </div>
-    <div class="g2">
-     <div class="card"><h2>Cuentas</h2><p class="sub">Cambia el nombre de una cuenta o bórrala con todos sus movimientos.</p><ul class="il" id="acc-list"></ul></div>
+       </div>
+       <div class="g2">
      <div class="card"><h2>Cambios que has hecho</h2><p class="sub">Cada vez que cambias un movimiento se guarda para ese concepto. Bórralo para volver a la clasificación automática.</p><ul class="il" id="ru-list"></ul></div>
+     <div class="card"><h2>Suscripciones descartadas</h2><p class="sub">Las que marcaste como «no es una suscripción». Recupéralas si te equivocaste.</p><ul class="il" id="ig-list"></ul></div>
+       </div>
+      </section>
+      <section class="sg" id="s-cart"><div class="sgh"><h2>Cartera</h2><p>Valor de las inversiones que no se valoran solas.</p></div>
+    <div class="card"><h2>Valoraciones de la cartera</h2><p class="sub">Las posiciones de tu bróker se valoran solas con Yahoo Finance y Coinbase. Usa esto solo para inversiones que no cotizan, como un plan de pensiones o un depósito: anota su valor total cuando quieras.</p>
+      <form class="frm noexp" id="vf"><label>Fecha<input type="date" id="v-d" required></label><label>Posición<select id="v-dest"></select></label><label>Valor (€)<input type="text" inputmode="decimal" id="v-v" autocomplete="off" placeholder="5.240,50" required></label><button type="submit" class="pri">Añadir</button></form>
+      <div class="tw"><table class="stack"><thead><tr><th>Fecha</th><th>Posición</th><th class="n">Valor</th><th class="noexp"></th></tr></thead><tbody id="v-list"></tbody></table></div>
+      <button class="sm more noexp" id="v-more" type="button" hidden>Ver todas</button></div>
+      </section>
+      <section class="sg" id="s-pel"><div class="sgh"><h2>Borrar datos</h2><p>No se puede deshacer.</p></div>
+       <div class="card danger"><div class="srow"><div><b>Borrar todos los datos</b><small>Elimina movimientos, cuentas, ajustes y la caché de cotizaciones de este navegador. No queda nada guardado.</small></div><button type="button" class="bdn" id="set-del">Borrar todo</button></div></div>
+      </section>
+     </div>
     </div>
-    <div class="card"><h2>Suscripciones descartadas</h2><ul class="il" id="ig-list"></ul></div>
    </section>
    <footer class="appfoot noexp"><span>Orientativa: no es asesoramiento financiero ni fiscal.</span><a href="https://nunezsouto.com">nunezsouto.com</a></footer>
   </div>
@@ -641,7 +697,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
  <h2 id="imp-h" style="font-size:22px">Importar extracto</h2>
  <p class="msg">Exporta los movimientos desde la web de tu banco en CSV, Excel o PDF. Todo se procesa en tu navegador. Puedes subir varios extractos a la vez, de una o de varias cuentas; si repites un extracto, lo que ya estaba no se duplica.</p>
  <div class="dz" id="dz">
-  <div class="fpick"><span class="flab">Archivos (CSV, TXT, XLSX, XLS o PDF). Puedes elegir varios a la vez.</span><div class="frow"><label class="fbtn" for="f-file">Elegir archivos</label><span id="f-name">Ningún archivo elegido</span></div><input type="file" id="f-file" class="vh" multiple accept=".csv,.txt,.tsv,.xlsx,.xls,.pdf,text/csv,application/pdf"></div>
+  <div class="fpick"><span class="flab">Archivos (CSV, TXT, XLSX, XLS o PDF). Puedes elegir varios a la vez.</span><div class="frow"><label class="fbtn" for="f-file">Elegir archivos</label><span id="f-name">Ningún archivo elegido</span></div><input type="file" id="f-file" class="vh" multiple accept=".csv,.txt,.tsv,.xlsx,.xls,.pdf,.json,text/csv,application/pdf"></div>
   <label id="f-accl">Nombre de la cuenta<input type="text" id="f-acc" autocomplete="off" placeholder="Cuenta nómina"></label>
   <details><summary>O pega el contenido del extracto o una copia de seguridad</summary>
    <textarea id="f-paste" aria-label="Contenido del extracto" placeholder="Fecha;Concepto;Importe;Saldo&#10;02/11/2026;Compra Mercadona;-64,20;3.120,55"></textarea>
@@ -663,7 +719,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
 </dialog>
 
 
-<input type="file" id="l-file" multiple accept=".csv,.txt,.tsv,.xlsx,.xls,.pdf,text/csv,application/pdf" hidden>
+<input type="file" id="l-file" multiple accept=".csv,.txt,.tsv,.xlsx,.xls,.pdf,.json,text/csv,application/pdf" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <script src="app.js"></script>
 </body>
