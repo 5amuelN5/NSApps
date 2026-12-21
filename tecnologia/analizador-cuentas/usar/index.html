@@ -336,7 +336,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
 }
 @media(max-width:600px){#v-efectivo>.card:first-child .pctl{justify-content:stretch}#v-efectivo>.card:first-child .pctl>label{flex:1 1 100%}#e-nav{width:100%;justify-content:space-between}}
 
-/* patrimonio, vista previa y legal */
+/* patrimonio y vista previa */
 .xph{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
 #xp{width:min(1000px,calc(100vw - 24px))}
 .xpb{height:min(60vh,620px);overflow:auto;border:1px solid var(--ln);background:#050505;margin-top:10px}
@@ -349,20 +349,6 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .xpload{display:grid;place-items:center;height:100%;color:var(--mut);font:14px "IBM Plex Mono",monospace}
 .appfoot{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;justify-content:center;margin:28px 0 8px;color:var(--mut);font-size:13px}
 .appfoot a{color:var(--mut);display:inline-flex;align-items:center;min-height:44px}.appfoot a:hover{color:var(--tx)}
-.legal{min-height:100%;background:var(--bg)}
-.lgw{max-width:760px;margin:0 auto;padding:24px max(5vw,16px) 64px}
-.lgnav{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--ln);margin-bottom:28px}
-.lgnav a{flex:1 1 auto;text-align:center;padding:12px 16px;color:var(--tx);text-decoration:none;font:13px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.05em;border-right:1px solid var(--ln)}
-.lgnav a:last-child{border-right:0}.lgnav a[aria-current]{background:var(--acc);color:#000}
-.legal article h1{font-size:clamp(28px,4vw,40px);margin-bottom:8px}
-.legal article h2{font:600 14px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--acc);margin:28px 0 8px}
-.legal article p,.legal article li{color:#D0D0D0;line-height:1.65;margin:0 0 10px;max-width:68ch}
-.lgd{color:var(--mut)!important;font-size:14px}
-.lgl{padding-left:20px}
-.lgbox{border-left:3px solid var(--up);background:#0B0B0B;padding:14px 18px;margin:18px 0;line-height:1.6}
-.rellenar{background:#FFD23F;color:#000;padding:0 4px;font-weight:600}
-.legal a{color:var(--acc)}
-.legal .lnav .logo svg{display:none}
 #f-list td input{min-height:38px;width:100%;max-width:16em}
 
 /* cotizaciones */
@@ -461,7 +447,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
  <section class="lsec">
   <div class="priv"><svg aria-hidden="true"><use href="#i-shield"/></svg><div><h3>Tus datos son solo tuyos</h3><p>El extracto se lee y se guarda en este navegador. No se envía a ningún servidor y puedes borrarlo todo en cualquier momento.</p></div></div>
  </section>
- <p class="lfoot">Una herramienta de <a href="https://nunezsouto.com">nunezsouto.com</a>. Orientativa: no es asesoramiento financiero ni fiscal. Al usarla aceptas el <a href="#aviso-legal">aviso legal</a> y la <a href="#privacidad">política de privacidad</a>.</p>
+ <p class="lfoot">Una herramienta de <a href="https://nunezsouto.com">nunezsouto.com</a>. Orientativa: no es asesoramiento financiero ni fiscal.</p>
 </div>
 
 <!-- CARGA -->
@@ -498,8 +484,6 @@ button:disabled{opacity:.35;cursor:not-allowed}
    <details class="dd noexp" id="dd-more"><summary aria-label="Más opciones">···</summary>
     <div>
      <button type="button" id="b-home">Volver al inicio</button>
-     <button type="button" data-goto="privacidad">Privacidad</button>
-     <button type="button" data-goto="aviso-legal">Aviso legal</button>
      <button type="button" id="b-copy">Copiar copia de seguridad</button>
      <button type="button" id="b-demo">Cargar datos de ejemplo</button>
      <button type="button" id="b-del">Borrar todos los datos</button>
@@ -569,18 +553,12 @@ button:disabled{opacity:.35;cursor:not-allowed}
      </form>
      <p class="meth" id="q-note">Cotizaciones de Yahoo Finance y Coinbase, con el retraso habitual de cada mercado. Solo son informativas. Las gráficas en directo son de TradingView.</p>
     </div>
-    <div class="g2">
-     <div class="card"><h2>Aportaciones y retiradas por mes</h2>
-      <div class="key"><span><i style="background:#FFA028"></i>Aportaciones</span><span><i style="background:#FF4D4D"></i>Retiradas</span><span><i style="background:#00D37F"></i>Dividendos</span></div>
-      <div class="chart pvx" id="c-flow"></div></div>
-     <div class="card"><h2>Valoraciones</h2><p class="sub">El extracto dice cuánto mandas y recibes, no cuánto vale tu inversión. Anota su valor (lo ves en tu bróker) cada mes o cuando quieras.</p>
-      <form class="frm noexp" id="vf"><label>Fecha<input type="date" id="v-d" required></label><label>Posición<select id="v-dest"></select></label><label>Valor (€)<input type="text" inputmode="decimal" id="v-v" autocomplete="off" placeholder="5.240,50" required></label><button type="submit" class="pri">Añadir</button></form>
-      <div class="tw"><table class="stack"><thead><tr><th>Fecha</th><th>Posición</th><th class="n">Valor</th><th class="noexp"></th></tr></thead><tbody id="v-list"></tbody></table></div>
-      <button class="sm more noexp" id="v-more" type="button" hidden>Ver todas</button></div>
-    </div>
-    <div class="card"><h2>Movimientos de inversión</h2><p class="sub">Si algo está mal clasificado, cambia su tipo: se aplica a todos los movimientos con el mismo concepto.</p>
+    <div class="card"><h2>Aportaciones y retiradas por mes</h2>
+     <div class="key"><span><i style="background:#FFA028"></i>Aportaciones</span><span><i style="background:#FF4D4D"></i>Retiradas</span><span><i style="background:#00D37F"></i>Dividendos</span></div>
+     <div class="chart pvx" id="c-flow"></div></div>
+    <details class="card fold" id="inv-fold"><summary><h2>Movimientos de inversión</h2><span class="chev" aria-hidden="true"></span></summary><p class="sub">Si algo está mal clasificado, cambia su tipo: se aplica a todos los movimientos con el mismo concepto.</p>
      <div class="tw"><table class="stack mov" id="c-mov"><thead><tr><th>Fecha</th><th>Concepto</th><th>Tipo</th><th>Categoría</th><th class="n">Importe</th></tr></thead><tbody></tbody></table></div>
-     <button class="sm more noexp" id="c-more" type="button" hidden>Mostrar más</button></div>
+     <button class="sm more noexp" id="c-more" type="button" hidden>Mostrar más</button></details>
    </section>
 
    <section class="view" id="v-efectivo" hidden>
@@ -640,6 +618,10 @@ button:disabled{opacity:.35;cursor:not-allowed}
    </section>
 
    <section class="view noexp" id="v-reglas" hidden>
+    <div class="card"><h2>Valoraciones de la cartera</h2><p class="sub">Las posiciones con cotización se valoran solas con Yahoo Finance. Usa esto solo para inversiones que no cotizan o que no has añadido como posición: anota su valor total (lo ves en tu bróker) cuando quieras.</p>
+      <form class="frm noexp" id="vf"><label>Fecha<input type="date" id="v-d" required></label><label>Posición<select id="v-dest"></select></label><label>Valor (€)<input type="text" inputmode="decimal" id="v-v" autocomplete="off" placeholder="5.240,50" required></label><button type="submit" class="pri">Añadir</button></form>
+      <div class="tw"><table class="stack"><thead><tr><th>Fecha</th><th>Posición</th><th class="n">Valor</th><th class="noexp"></th></tr></thead><tbody id="v-list"></tbody></table></div>
+      <button class="sm more noexp" id="v-more" type="button" hidden>Ver todas</button></div>
     <div class="g2">
      <div class="card"><h2>Reglas por palabra clave</h2><p class="sub">Si el concepto contiene el texto, se clasifica así. Tienen prioridad sobre la clasificación automática.</p>
       <form class="frm" id="k-form"><label>El concepto contiene<input type="text" id="k-q" autocomplete="off" placeholder="glovo" required></label><label>Tipo<select id="k-type"></select></label><label>Categoría<select id="k-cat"></select></label><button class="pri" type="submit">Añadir regla</button></form>
@@ -654,7 +636,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
     </div>
     <div class="card"><h2>Suscripciones descartadas</h2><ul class="il" id="ig-list"></ul></div>
    </section>
-   <footer class="appfoot noexp"><span>Orientativa: no es asesoramiento financiero ni fiscal.</span><a href="#aviso-legal">Aviso legal</a><a href="#privacidad">Privacidad</a><a href="https://nunezsouto.com">nunezsouto.com</a></footer>
+   <footer class="appfoot noexp"><span>Orientativa: no es asesoramiento financiero ni fiscal.</span><a href="https://nunezsouto.com">nunezsouto.com</a></footer>
   </div>
  </div>
  <nav class="tabbar noexp" id="tabbar" aria-label="Secciones"></nav>
@@ -663,7 +645,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
 
 <dialog id="imp" aria-labelledby="imp-h">
  <h2 id="imp-h" style="font-size:22px">Importar extracto</h2>
- <p class="msg">Exporta los movimientos desde la web de tu banco en CSV, Excel o PDF. Todo se procesa en tu navegador. Puedes subir varios extractos a la vez, de una o de varias cuentas; si repites un extracto, lo que ya estaba no se duplica. Más detalles en la <a href="#privacidad">política de privacidad</a>.</p>
+ <p class="msg">Exporta los movimientos desde la web de tu banco en CSV, Excel o PDF. Todo se procesa en tu navegador. Puedes subir varios extractos a la vez, de una o de varias cuentas; si repites un extracto, lo que ya estaba no se duplica.</p>
  <div class="dz" id="dz">
   <div class="fpick"><span class="flab">Archivos (CSV, TXT, XLSX, XLS o PDF). Puedes elegir varios a la vez.</span><div class="frow"><label class="fbtn" for="f-file">Elegir archivos</label><span id="f-name">Ningún archivo elegido</span></div><input type="file" id="f-file" class="vh" multiple accept=".csv,.txt,.tsv,.xlsx,.xls,.pdf,text/csv,application/pdf"></div>
   <label id="f-accl">Nombre de la cuenta<input type="text" id="f-acc" autocomplete="off" placeholder="Cuenta nómina"></label>
@@ -691,58 +673,6 @@ button:disabled{opacity:.35;cursor:not-allowed}
  <div class="xpb" id="tv-box"></div>
 </dialog>
 
-<div id="legal" class="legal" hidden>
- <div class="lnav"><span class="logo"><svg aria-hidden="true"><use href="#i-logo"/></svg>Analizador de cuentas</span><button id="lg-back" class="sm" type="button">Volver</button></div>
- <div class="lgw">
-  <nav class="lgnav" aria-label="Textos legales"><a href="#aviso-legal">Aviso legal</a><a href="#privacidad">Política de privacidad</a></nav>
-  <article id="lg-aviso-legal">
-   <h1>Aviso legal</h1>
-   <p class="lgd">Última actualización: <span class="lgdate"></span>. Se aplica a toda la herramienta Analizador de cuentas, incluidas sus exportaciones.</p>
-   <h2>1. Titular</h2>
-   <p>En cumplimiento del artículo 10 de la Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE), se informa de que esta herramienta, publicada en nunezsouto.com, pertenece a:</p>
-   <ul class="lgl"><li>Titular: <span class="rellenar">nombre y apellidos o razón social</span></li><li>NIF: <span class="rellenar">NIF</span></li><li>Domicilio: <span class="rellenar">dirección postal</span></li><li>Correo de contacto: <span class="rellenar">correo electrónico</span></li></ul>
-   <h2>2. Qué es la herramienta</h2>
-   <p>El Analizador de cuentas es una herramienta gratuita que lee los extractos bancarios que tú subes y te muestra un resumen de tu patrimonio, tus inversiones, tus ingresos y gastos, tus suscripciones y una estimación fiscal. Funciona por completo en tu navegador.</p>
-   <h2>3. No es asesoramiento</h2>
-   <p>Los resultados son orientativos. La herramienta no presta asesoramiento financiero, de inversión, fiscal ni jurídico, y no sustituye a la información de tu banco, de tu bróker, de la Agencia Tributaria ni de un profesional. Las rentabilidades, clasificaciones, suscripciones detectadas y estimaciones de la Renta se calculan automáticamente y pueden contener errores. Compruébalos antes de tomar cualquier decisión.</p>
-   <h2>4. Condiciones de uso</h2>
-   <p>Puedes usar la herramienta libremente para fines personales. Te comprometes a subir solo extractos que tengas derecho a usar y a no emplearla para fines ilícitos ni para dañar el funcionamiento de la web.</p>
-   <h2>5. Responsabilidad</h2>
-   <p>La herramienta se ofrece tal cual, sin garantía de que esté libre de errores ni de que esté disponible en todo momento. En la medida en que lo permita la ley, el titular no responde de las decisiones que tomes a partir de sus resultados ni de la pérdida de los datos guardados en tu navegador. Te recomendamos guardar una copia de seguridad.</p>
-   <h2>6. Propiedad intelectual</h2>
-   <p>El diseño, los textos y el código de la herramienta pertenecen a su titular, salvo las librerías y tipografías de código abierto que utiliza, que conservan sus propias licencias. Los informes que exportes con tus datos son tuyos.</p>
-   <h2>7. Enlaces</h2>
-   <p>La herramienta puede incluir enlaces a otras webs. El titular no controla su contenido ni responde de él.</p>
-   <h2>8. Legislación aplicable</h2>
-   <p>Este aviso se rige por la legislación española. Si eres consumidor, podrás acudir a los juzgados de tu domicilio.</p>
-  </article>
-  <article id="lg-privacidad">
-   <h1>Política de privacidad</h1>
-   <p class="lgd">Última actualización: <span class="lgdate"></span>. Se aplica a toda la herramienta Analizador de cuentas, incluidas sus exportaciones.</p>
-   <div class="lgbox"><b>En resumen:</b> tus extractos y tus datos financieros no salen de tu dispositivo. La herramienta los lee y los guarda en tu propio navegador; el titular no los recibe, no los ve y no los guarda en ningún servidor.</div>
-   <h2>1. Responsable</h2>
-   <p>Responsable de la web: <span class="rellenar">nombre y apellidos o razón social</span>, con NIF <span class="rellenar">NIF</span> y correo de contacto <span class="rellenar">correo electrónico</span>.</p>
-   <h2>2. Qué datos usa la herramienta</h2>
-   <p>Los que tú le das: los movimientos de tus extractos (fechas, conceptos, importes y saldos), los nombres de tus cuentas, las valoraciones de tus inversiones, las reglas y categorías que crees y tus preferencias, como el modo privado.</p>
-   <h2>3. Dónde se tratan</h2>
-   <p>Todo el análisis se hace en tu navegador. Los datos se guardan en el almacenamiento local (localStorage) de tu dispositivo para que los encuentres la próxima vez. No se envían a ningún servidor del titular ni de terceros, y el titular no tiene acceso a ellos.</p>
-   <h2>4. Recursos externos y datos técnicos</h2>
-   <p id="legal-3p">Las tipografías y las librerías que usa la herramienta se sirven desde el propio servidor de nunezsouto.com. Solo se conecta con terceros para las cotizaciones, como se explica a continuación.</p>
-   <p>El servidor que aloja nunezsouto.com puede registrar datos técnicos de la visita, como la dirección IP o el navegador, igual que en el resto de la web.</p>
-   <p id="legal-q">Si añades posiciones con cotización, la herramienta envía los símbolos de esos valores (por ejemplo, SAN.MC), nunca tus importes ni tus participaciones, al servidor de nunezsouto.com, que los consulta en Yahoo Finance. Las criptomonedas se consultan directamente en Coinbase. Si abres una gráfica en directo, se carga un widget de TradingView, que puede usar sus propias cookies. Las cotizaciones son de terceros, pueden llevar retraso y son solo informativas.</p>
-   <h2>5. Cookies y almacenamiento local</h2>
-   <p>La herramienta no usa cookies propias ni de analítica o publicidad. Solo usa el almacenamiento local de tu navegador para guardar tus datos y preferencias, porque es necesario para que funcione lo que tú pides.</p>
-   <h2>6. Cuánto tiempo se guardan</h2>
-   <p>Hasta que tú los borres. Puedes eliminarlo todo en cualquier momento desde el menú «···», opción «Borrar todos los datos», o borrando los datos del sitio en la configuración de tu navegador.</p>
-   <h2>7. Exportaciones y copias de seguridad</h2>
-   <p>Los archivos que exportas (Excel, PDF, HTML) y las copias de seguridad se generan en tu dispositivo y se guardan donde tú elijas. Si los compartes, contienen tus datos financieros: compártelos con cuidado.</p>
-   <h2>8. Tus derechos</h2>
-   <p>Como el titular no guarda tus datos, no puede consultarlos, corregirlos ni borrarlos por ti: los controlas tú desde la propia herramienta. Para cualquier duda sobre privacidad puedes escribir a <span class="rellenar">correo electrónico</span>. También puedes presentar una reclamación ante la Agencia Española de Protección de Datos (aepd.es).</p>
-   <h2>9. Cambios</h2>
-   <p>Si esta política cambia, se actualizará la fecha de arriba.</p>
-  </article>
- </div>
-</div>
 <input type="file" id="l-file" multiple accept=".csv,.txt,.tsv,.xlsx,.xls,.pdf,text/csv,application/pdf" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <script src="app.js"></script>

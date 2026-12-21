@@ -653,7 +653,6 @@ function renderReglas(){
 /* ================= navegación ================= */
 const VIEWS=[['patrimonio','Patrimonio'],['cartera','Cartera'],['efectivo','Movimientos'],['suscripciones','Suscripciones'],['renta','Renta'],['reglas','Ajustes']];
 let VIEW='patrimonio',FLASH='',LASTR='';
-const LEGAL_DATE='21/12/2026';
 const SHORT={patrimonio:'Patrim.',suscripciones:'Suscrip.',efectivo:'Movim.'};
 const navHTML=sh=>VIEWS.map(([k,l])=>`<a href="#${k}" data-v="${k}"${sh&&SHORT[k]?` aria-label="${l}"`:''}><svg aria-hidden="true"><use href="#i-${k}"/></svg><span>${sh&&SHORT[k]||l}</span></a>`).join('');
 $('nav').innerHTML=navHTML(false);$('tabbar').innerHTML=navHTML(true);
@@ -677,8 +676,7 @@ $('cmd-f').addEventListener('submit',e=>{e.preventDefault();const q=$('cmd').val
   $('cmd').value='';$('cmd').blur()});
 function renderAll(){prep();I=invEngine();renderPatrimonio();renderCartera();renderEfectivo();renderSubs();renderRenta();renderReglas();renderTape();renderStat();renderAlerts();document.body.classList.toggle('priv',PRIV);$('b-priv').setAttribute('aria-pressed',PRIV)}
 function route(){const h=location.hash.slice(1)==='presupuesto'?'efectivo':location.hash.slice(1);
-  if(h==='privacidad'||h==='aviso-legal'){showLegal(h);return}
-  $('legal').hidden=true;LASTR=h;
+  LASTR=h;
   if(h==='inicio'||!S.tx.length){showLanding();return}
   $('landing').hidden=true;$('app').hidden=false;VIEW=VIEWS.some(v=>v[0]===h)?h:'patrimonio';
   for(const[k,l]of VIEWS){$('v-'+k).hidden=k!==VIEW;if(k===VIEW){$('pg-title').textContent=l;document.title=l+' · Analizador de cuentas'}}
@@ -689,11 +687,7 @@ addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 const go=v=>{if(location.hash==='#'+v)route();else location.hash=v};
 
 /* ================= inicio ================= */
-function showLegal(h){$('app').hidden=true;$('landing').hidden=true;$('legal').hidden=false;
-  $('lg-aviso-legal').hidden=h!=='aviso-legal';$('lg-privacidad').hidden=h!=='privacidad';
-  document.querySelectorAll('.lgnav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+h));
-  document.querySelectorAll('.lgdate').forEach(e=>e.textContent=LEGAL_DATE);document.title=(h==='privacidad'?'Política de privacidad':'Aviso legal')+' · Analizador de cuentas';scrollTo(0,0)}
-function showLanding(){$('app').hidden=true;$('legal').hidden=true;$('landing').hidden=false;document.title='Analizador de cuentas';$('l-cont').hidden=!S.tx.length;$('l-cont').textContent=S.sample?'Seguir viendo el ejemplo':'Ir a mis datos';renderMock()}
+function showLanding(){$('app').hidden=true;$('landing').hidden=false;document.title='Analizador de cuentas';$('l-cont').hidden=!S.tx.length;$('l-cont').textContent=S.sample?'Seguir viendo el ejemplo':'Ir a mis datos';renderMock()}
 function renderMock(){const keep=S;S=sample();prep();const E=invEngine();const r=E.ret.find(x=>x.id==='1A');const ms=E.vdates;
   const vpts=ms.map(t=>[t,E.valueAt(t).v]),cpts=[[E.F[0].t-1,0],...E.F.filter(f=>f.cat!=='Rendimiento').map(f=>[f.t,E.cap(E.F,f.t)]),[E.E,E.capital]];
   const lm=monthsBetween(addM(CURM,-1),addM(CURM,-1))[0],am=agg(S.tx,lm+'-01',mEnd(lm)),subs=detectSubs().subs.filter(s=>s.status!=='cancelada');
@@ -1017,7 +1011,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-act
   else if(d.prng){UI.prng=d.prng;saveUI();renderPatrimonio()}
   else if(d.qrng){UI.qrng=d.qrng;saveUI();renderQuotes()}
   else if(d.tv){openTV(d.tv)}
-  else if(d.goto){$('dd-more').open=false;go(d.goto)}
   else if(d.posave!=null){const p=I.pos[+d.posave],inp=$('pos-'+d.posave),v=num(inp.value);if(!p||!isFinite(v)||v<0){inp.focus();toast('Escribe el valor actual, por ejemplo 5.240,50');return}
     S.vals=S.vals.filter(x=>!(x.d===TODAY&&(x.dest||'')===p.d)).concat({d:TODAY,v,dest:p.d});save();renderAll();toast(`Valoración de ${p.d} guardada: ${eur2(v)} a ${fmtD(TODAY)}.`)}
   else if(d.qdel&&b.dataset.arm!=='1'){QARM.id=d.qdel;QARM.until=Date.now()+4000;renderQuotes();setTimeout(()=>{if(Date.now()>=QARM.until){QARM.id=null;renderQuotes()}},4100)}
@@ -1066,7 +1059,7 @@ $('xp-sheets').onclick=e=>{const b=e.target.closest('[data-xs]');if(b&&XP.res&&X
 $('xp-close').onclick=()=>{XP.tok++;try{$('xp').close()}catch(e){$('xp').removeAttribute('open')}};
 $('xp').addEventListener('close',()=>{XP.tok++});
 $('xp-dl').onclick=async()=>{if(!XP.res)return;$('xp-dl').disabled=true;try{await saveFile(XP.res.name,XP.res.data)}finally{$('xp-dl').disabled=false}};
-$('lg-back').onclick=()=>go(LASTR&&LASTR!=='privacidad'&&LASTR!=='aviso-legal'?LASTR:(S.tx.length?'patrimonio':'inicio'));
+
 $('b-home').onclick=()=>{$('dd-more').open=false;go('inicio')};
 $('b-copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(serial()));$('more-msg').textContent='Copiada. Para restaurarla, pégala en Importar.'}catch(e){$('more-msg').textContent='El navegador no permitió copiar.'}};
 $('b-demo').onclick=()=>{$('dd-more').open=false;demo()};
