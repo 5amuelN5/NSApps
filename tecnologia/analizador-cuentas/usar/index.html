@@ -115,7 +115,7 @@ textarea{width:100%;min-height:110px;font:14px/1.4 ui-monospace,monospace}
 .dd>div button{justify-content:flex-start;background:transparent;border-color:transparent;font-weight:500;text-align:left}
 .dd>div button:hover{background:var(--p2)}
 .dd>div small{color:var(--mut);font-size:13px;padding:4px 10px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 max(3vw,16px)}
+.wrap{max-width:1600px;margin:0 auto;padding:0 max(2.5vw,16px)}
 .alerts{display:grid;gap:8px;margin-top:16px}
 .alerts:empty{display:none}
 .alert{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;background:var(--p1);border:1px solid var(--ln);border-left:4px solid var(--acc);border-radius:0;padding:10px 14px;font-size:15px}
@@ -355,12 +355,15 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--up);margin-right:6px;vertical-align:1px;animation:blink 1.6s ease-in-out infinite}
 @keyframes blink{50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.live{animation:none}}
-#tvd{width:min(1100px,calc(100vw - 24px))}
-#tv-box{height:min(70vh,640px)}
-#tv-box .tradingview-widget-container{height:100%}
 .qsrc{font-size:13px}
 
 #c-pos tr.grp td{background:#0F0F0F;border-top:1px solid var(--ln);padding-top:12px;font-size:14px}
+#c-pos tr.grp{cursor:pointer}#c-pos tr.grp:hover td{background:#151515}
+.gtog{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:10px;min-height:32px}.gtog:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.gtog::before{content:"";width:7px;height:7px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);margin:0 4px 3px 2px;transition:transform .15s}
+#c-pos tbody.pc .gtog::before{transform:rotate(-45deg);margin-bottom:0}
+#c-pos tbody.pc tr:not(.grp){display:none}
+.frng{margin-top:18px}.frng .frow2{display:flex;gap:14px;flex-wrap:wrap}.frng label{flex:1 1 180px}
 #c-pos tr.grp td b{font-family:"IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.04em;color:var(--acc);font-weight:600}
 #c-pos tr.grp td.n b{color:var(--tx);text-transform:none;letter-spacing:0}
 #c-closed>summary h2{font:600 13px/1.3 "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--acc)}
@@ -544,22 +547,6 @@ button:disabled{opacity:.35;cursor:not-allowed}
       <div class="tw"><table class="stack" id="c-pos"><thead><tr><th>Posición</th><th class="n">Cantidad</th><th class="n">Precio</th><th class="n">Valor</th><th class="n">Aportado neto</th><th class="n">Ganancia</th><th class="n">Rentab.</th><th class="n">Peso</th><th class="n noexp">Valoración</th></tr></thead><tbody></tbody></table></div></div>
      <details class="fold" id="c-closed" hidden style="margin-top:14px"><summary><h2>Posiciones cerradas (<span id="c-closed-n">0</span>)</h2><span class="chev" aria-hidden="true"></span></summary><p class="sub">Valores que ya vendiste. La ganancia incluye lo cobrado en dividendos mientras los tuviste.</p><div class="tw"><table class="stack" id="c-closed-t"><thead><tr><th>Posición</th><th>Periodo</th><th class="n">Ganancia realizada</th></tr></thead><tbody></tbody></table></div></details>
     </div>
-    <div class="card" id="q-card">
-     <div class="ch"><h2>Posiciones con cotización</h2><span class="subt" id="q-src"></span></div>
-     <p class="sub">Añade los valores que tienes (acciones, ETF, fondos o criptomonedas) para ver su cotización y el valor de tu cartera día a día. Usa el símbolo de Yahoo Finance, por ejemplo SAN.MC, IWDA.AS, AAPL o BTC-EUR.</p>
-     <div class="ch" style="margin-top:12px"><div class="pv"><span class="big pvx" id="q-val">—</span><span class="chg" id="q-chg"></span></div><div class="chips noexp" id="q-rng" role="group" aria-label="Periodo de la gráfica de posiciones"></div></div>
-     <div class="chart pvx" id="q-chart"></div>
-     <div class="tw"><table class="stack" id="q-tab"><thead><tr><th>Valor</th><th class="n">Cantidad</th><th class="n">Precio</th><th class="n">Hoy</th><th class="n">Valor actual</th><th class="n">Ganancia</th><th class="noexp"></th></tr></thead><tbody></tbody></table></div>
-     <form class="frm noexp" id="q-form">
-      <label>Símbolo<input type="text" id="q-sym" autocomplete="off" spellcheck="false" placeholder="SAN.MC" required></label>
-      <label>Participaciones<input type="text" inputmode="decimal" id="q-qty" autocomplete="off" placeholder="120" required></label>
-      <label>Fecha de compra<input type="date" id="q-date" required></label>
-      <label>Precio de compra (€, opcional)<input type="text" inputmode="decimal" id="q-buy" autocomplete="off" placeholder="3,85"></label>
-      <label>Precio manual (€, opcional)<input type="text" inputmode="decimal" id="q-man" autocomplete="off" placeholder="Si no hay cotización"></label>
-      <button class="pri" type="submit">Añadir posición</button>
-     </form>
-     <p class="meth" id="q-note">Cotizaciones de Yahoo Finance y Coinbase, con el retraso habitual de cada mercado. Solo son informativas. Las gráficas en directo son de TradingView.</p>
-    </div>
     <div class="card"><h2>Aportaciones y retiradas por mes</h2>
      <div class="key"><span><i style="background:#FFA028"></i>Aportaciones</span><span><i style="background:#FF4D4D"></i>Retiradas</span><span><i style="background:#00D37F"></i>Dividendos</span></div>
      <div class="chart pvx" id="c-flow"></div></div>
@@ -662,6 +649,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
   </details>
  </div>
  <div id="map"></div>
+ <div class="frng" id="f-rng" hidden><h3>Periodo que quieres importar</h3><p class="msg">Elige desde y hasta qué fecha. Lo que quede fuera no se importa.</p><div class="frow2"><label>Desde<input type="date" id="f-from"></label><label>Hasta<input type="date" id="f-to"></label></div><p class="msg" id="f-rmsg"></p></div>
  <p class="msg" id="f-msg"></p>
  <div class="row"><button id="f-cancel" type="button">Cancelar</button><button class="pri" id="f-go" type="button" disabled>Importar</button></div>
 </dialog>
@@ -674,11 +662,6 @@ button:disabled{opacity:.35;cursor:not-allowed}
  <div class="row"><button id="xp-close" type="button">Cerrar</button><button class="pri" id="xp-dl" type="button" disabled>Descargar</button></div>
 </dialog>
 
-<dialog id="tvd" aria-labelledby="tv-h">
- <div class="xph"><h2 id="tv-h" style="font-size:22px">Gráfica en directo</h2><button id="tv-close" type="button">Cerrar</button></div>
- <p class="msg" id="tv-info"></p>
- <div class="xpb" id="tv-box"></div>
-</dialog>
 
 <input type="file" id="l-file" multiple accept=".csv,.txt,.tsv,.xlsx,.xls,.pdf,text/csv,application/pdf" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
