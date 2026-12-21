@@ -76,7 +76,7 @@ let S=blank();
 const lean=t=>{const o={id:t.id,d:t.d,c:t.c,a:t.a,s:t.s??null,acc:t.acc,o:t.o};if(t.tid)o.tid=t.tid;if(t.fx)o.fx=t.fx;if(t.tr)o.tr=t.tr;return o};
 const serial=()=>({...S,tx:S.tx.map(lean)});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(serial()))}catch(e){}}
-function fromJSON(j){if(!j||!Array.isArray(j.tx))return null;const b=blank();return{...b,...j,tx:j.tx.filter(t=>t&&t.d&&isFinite(t.a)).map((t,i)=>({...t,id:t.id||'r'+i,o:t.o??i})),vals:(j.vals||[]).filter(v=>v&&v.d&&isFinite(+v.v)),cats:{...b.cats,...(j.cats||{})},kw:j.kw||[],rules:j.rules||{},budgets:j.budgets||{},subIgnore:j.subIgnore||[],subCut:j.subCut||[],pos:Array.isArray(j.pos)?j.pos:[],qcfg:{proxy:'',...(j.qcfg||{})},sample:!!j.sample}}
+function fromJSON(j){if(!j||!Array.isArray(j.tx))return null;const b=blank();return{...b,...j,tx:j.tx.filter(t=>t&&t.d&&isFinite(t.a)).map((t,i)=>({...t,id:t.id||'r'+i,o:t.o??i})),vals:(j.vals||[]).filter(v=>v&&v.d&&isFinite(+v.v)),cats:{...b.cats,...(j.cats||{})},kw:j.kw||[],rules:j.rules||{},budgets:j.budgets||{},subIgnore:j.subIgnore||[],subCut:j.subCut||[],pos:[],qcfg:{proxy:'',...(j.qcfg||{})},sample:!!j.sample}}
 function load(){try{return fromJSON(JSON.parse(localStorage.getItem(KEY)))}catch(e){return null}}
 let UI={priv:false,rng:'1A'};
 try{Object.assign(UI,JSON.parse(localStorage.getItem(UIK))||{})}catch(e){}
@@ -143,12 +143,21 @@ const LT={grid:'#e3e7ec',zero:'#9aa5b1',mut:'#5b6673',tx:'#111418',up:'#0a9f62',
 const PAL=['#FFA028','#3D8BFF','#00D37F','#FF4D4D','#B07CFF','#2EC5D3','#FFD23F','#9A9A9A'];
 const col=(P,c)=>P[c]||c;
 function ticks(mn,mx,n=4){if(!isFinite(mn)||!isFinite(mx))return[0,1];if(mn===mx){mx=mn+1}const s0=(mx-mn)/n,p=10**Math.floor(Math.log10(s0)),st=[1,2,2.5,5,10].find(m=>m*p>=s0)*p;const a=Math.floor(mn/st)*st,b=Math.ceil(mx/st)*st,t=[];for(let v=a;v<=b+st/2;v+=st)t.push(+v.toFixed(8));return t}
+// Escala logarítmica para todas las gráficas. Con valores negativos o cero se usa la simétrica (log hacia arriba y hacia abajo desde 0).
+function logScale(vals,zero){vals=vals.filter(isFinite);const a=Math.min(...vals),b=Math.max(...vals);
+  if(UI.esc==='lin'){const tk=ticks(a,b);return{tk,f:v=>v,mn:tk[0],mx:tk.at(-1)}}
+  if(zero===false&&a>0){const tk0=ticks(a,b).filter(t=>t>0),lo=Math.min(a,tk0[0]||a),hi=Math.max(b,tk0.at(-1)||b),f=v=>Math.log10(Math.max(v,lo/1e3));return{tk:tk0.length?tk0:[a,b],f,mn:f(lo),mx:f(hi)}}
+  const m=Math.max(1,...vals.map(Math.abs)),c=10**Math.floor(Math.log10(m)-4),f=v=>Math.sign(v)*Math.log10(1+Math.abs(v)/c);
+  const k0=Math.max(0,Math.ceil(Math.log10(c))+1),k1=Math.ceil(Math.log10(m));let ks=[];for(let k=k0;k<=k1;k++)ks.push(k);
+  const lim=a<0&&b>0?3:5;if(ks.length>lim){const st=Math.ceil(ks.length/lim);ks=ks.filter((k,i)=>(ks.length-1-i)%st===0)}
+  const pw=ks.map(k=>10**k),up=b>0?pw.filter((v,i)=>i===0||pw[i-1]<b):[],dn=a<0?pw.filter((v,i)=>i===0||pw[i-1]<-a).map(v=>-v).reverse():[];
+  const tk=[...dn,0,...up];return{tk,f,mn:f(Math.min(a,tk[0])),mx:f(Math.max(b,tk.at(-1)))}}
 const txt=(P,x,y,s,a='start',ex='')=>`<text x="${x}" y="${y}" fill="${P.mut}" font-size="${P.fs}" font-family="${P.font}" text-anchor="${a}"${ex}>${s}</text>`;
 const svgW=(w,h,g,aria)=>`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(aria||'')}">${g}</svg>`;
 const sw=c=>`<i style="background:${c}"></i>`;
 function bars(o){return(w,H,P)=>{const L=62,R=6,T=12,B=28,n=o.labels.length;if(!n)return{svg:`<p class="empty">${o.empty||'Sin datos todavía'}</p>`};
-  const ns=o.series.length,all=o.series.flatMap(s=>s.vals).concat(0);const tk=ticks(Math.min(...all),Math.max(...all)),mn=tk[0],mx=tk.at(-1);
-  const y=v=>T+(H-T-B)*(1-(v-mn)/(mx-mn||1)),bw=(w-L-R)/n,gw=bw*(ns>1?.78:.6),sw2=gw/ns;let g='';
+  const ns=o.series.length,all=o.series.flatMap(s=>s.vals).concat(0);const LS=logScale(all),tk=LS.tk,mn=LS.mn,mx=LS.mx;
+  const y=v=>T+(H-T-B)*(1-(LS.f(v)-mn)/(mx-mn||1)),bw=(w-L-R)/n,gw=bw*(ns>1?.78:.6),sw2=gw/ns;let g='';
   const sel=new Set([].concat(o.sel??[]));
   for(const i of sel)if(i>=0&&i<n)g+=`<rect x="${(L+bw*i).toFixed(1)}" y="${T-6}" width="${bw.toFixed(1)}" height="${H-T-B+6}" fill="${P.sel}"/>`;
   for(const t of tk)g+=`<line x1="${L}" x2="${w-R}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}" stroke="${t===0?P.zero:P.grid}"${P.dash&&t!==0?' stroke-dasharray="2 4"':''}/>`+txt(P,L-8,(y(t)+4).toFixed(1),axf(t),'end');
@@ -160,8 +169,8 @@ function bars(o){return(w,H,P)=>{const L=62,R=6,T=12,B=28,n=o.labels.length;if(!
   return{svg:svgW(w,H,g,o.aria),tips,click:o.click}}}
 function lines(o){return(w,H,P)=>{const L=62,R=10,T=12,B=28;const pts=o.series.flatMap(s=>s.pts);if(!pts.length)return{svg:`<p class="empty">${o.empty||'Sin datos todavía'}</p>`};
   let x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0]));if(x1===x0){x0-=15;x1+=15}
-  const vs=pts.map(p=>p[1]);const tk=ticks(o.zero===false?Math.min(...vs):Math.min(0,...vs),Math.max(...vs)),mn=tk[0],mx=tk.at(-1);
-  const X=t=>L+(w-L-R)*(t-x0)/(x1-x0),Y=v=>T+(H-T-B)*(1-(v-mn)/(mx-mn||1));let g='';
+  const vs=pts.map(p=>p[1]);const LS=logScale(o.zero===false?vs:vs.concat(0),o.zero),tk=LS.tk,mn0=LS.mn,mx=LS.mx,mn=tk[0];
+  const X=t=>L+(w-L-R)*(t-x0)/(x1-x0),Y=v=>T+(H-T-B)*(1-(LS.f(v)-mn0)/(mx-mn0||1));let g='';
   for(const t of tk)g+=`<line x1="${L}" x2="${w-R}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" stroke="${t===0?P.zero:P.grid}"${P.dash&&t!==0?' stroke-dasharray="2 4"':''}/>`+txt(P,L-8,(Y(t)+4).toFixed(1),axf(t),'end');
   const ms=monthsBetween(fromDn(x0),fromDn(x1)),stp=Math.max(1,Math.ceil(ms.length/Math.max(1,Math.floor((w-L)/66))));
   ms.forEach((k,i)=>{const t=dn(k+'-01');if(t<x0||i%stp)return;g+=`<line x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${H-B}" y2="${H-B+5}" stroke="${P.zero}"/>`+txt(P,(X(t)+3).toFixed(1),H-8,ymLab(k))});
@@ -205,7 +214,7 @@ function holdings(){const H={};
   for(const t of S.tx){const r=t.tr;if(!r||!r.sym||t.type!=='inversion')continue;
     const h=H[r.sym]||(H[r.sym]={sym:r.sym,cl:CLS[r.cl]?r.cl:'OTRO',name:r.name||r.sym,dest:t.dest,ev:[],pxs:[],first:t.d});
     if(r.sh){h.ev.push([dn(t.d),r.sh])}if(r.px&&['BUY','SELL','FREE_RECEIPT','MIGRATION'].includes(r.ty))h.pxs.push([dn(t.d),r.px])}
-  for(const k in H){const h=H[k];h.ev.sort((a,b)=>a[0]-b[0]);h.pxs.sort((a,b)=>a[0]-b[0]);let c=0;h.cum=h.ev.map(([d,v])=>[d,c+=v]);h.sh=Math.abs(c)<1e-9?0:c;
+  for(const k in H){const h=H[k];h.ev.sort((a,b)=>a[0]-b[0]);h.pxs.sort((a,b)=>a[0]-b[0]);let c=0;h.cum=h.ev.map(([d,v])=>[d,c=Math.max(0,c+v)]);h.sh=Math.abs(c)<1e-9?0:c;
     h.scale=1;h.q=h.cl==='CRYPTO'?h.sym+'-EUR':h.cl==='DERIVATIVE'?null:(QC['map:'+h.sym]&&QC['map:'+h.sym].s)||null;checkQ(h)}
   return H}
 // La cotización encontrada solo vale si cuadra con el precio al que operaste (otra bolsa o divisa la descarta; bonos en % se escalan)
@@ -361,10 +370,9 @@ function renderPatrimonio(){
   $('p-asof').textContent=(P.hasCash?'Dinero en cuentas según el último saldo de cada extracto':'Tus extractos no traen columna de saldo: solo se cuentan las inversiones')+(I.E!=null?`. Inversiones según tu valoración del ${fmtD(fromDn(I.E))}.`:I.F.length?'. Inversiones a precio de coste: añade una valoración en Cartera.':'.');
   const pts=P.ts.filter(t=>t>=s0);if(pts[0]!==s0)pts.unshift(s0);const rows=pts.map(P.pt);
   mount($('p-chart'),lines({aria:'Evolución del patrimonio',empty:'Sin datos todavía',series:[
-    {name:'Patrimonio total',color:'acc',area:'solid',noline:true,pts:rows.map(r=>[r.t,r.tot])},
-    {name:'Dinero en cuentas',color:'#3D8BFF',area:'solid',noline:true,pts:P.hasCash?rows.map(r=>[r.t,r.c]):[]},
-    {name:'Inversiones',color:'acc',hide:true,pts:rows.map(r=>[r.t,r.i])},
-    {name:'Total',color:'tx',w:2,pts:rows.map(r=>[r.t,r.tot])}]}));
+    {name:'Patrimonio total',color:'acc',area:true,w:3,pts:rows.map(r=>[r.t,r.tot])},
+    {name:'Dinero en cuentas',color:'#3D8BFF',w:2,pts:P.hasCash?rows.map(r=>[r.t,r.c]):[]},
+    {name:'Inversiones',color:'#00D37F',w:2,pts:rows.map(r=>[r.t,r.i])}]}));
   $('p-kpis').innerHTML=kpis([
     ['Dinero en cuentas',P.hasCash?eur(now.c):'—',P.hasCash?`${P.accs.length} ${P.accs.length===1?'cuenta':'cuentas'}`:'sin columna de saldo'],
     ['Inversiones',eur(now.i),I.E!=null?'valor de mercado':'a precio de coste'],
@@ -435,29 +443,7 @@ function fxAt(cur,day){const f=fxSym(cur);if(!f)return cur==='GBp'||cur==='GBX'?
 function priceEUR(pos){const c=QC[pos.sym];if(c&&c.p){const fx=c.cur==='USD'&&isCrypto(pos.sym)?fxAt('USD'):fxAt(c.cur);if(fx)return{p:c.p/fx,prev:c.prev?c.prev/fx:null,src:isCrypto(pos.sym)?(c.live?'Coinbase, en directo':'Coinbase'):'Yahoo Finance',ts:c.ts}}
   return pos.man!=null?{p:pos.man,prev:null,src:'precio manual'}:null}
 function closeEUR(sym,day){const c=QC[sym];if(!c||!c.h||!c.h.length)return null;const h=c.h;let lo=0,hi=h.length-1,r=-1;while(lo<=hi){const m=(lo+hi)>>1;if(h[m][0]<=day){r=m;lo=m+1}else hi=m-1}if(r<0)return null;const fx=fxAt(c.cur,day);return fx?h[r][1]/fx:null}
-const QARM={id:null,until:0};
-const QRNG=[['1M',1],['3M',3],['6M',6],['1A',12],['MAX',0]];
-function renderQuotes(){
-  const P=S.pos;$('q-date').value=$('q-date').value||TODAY;
-  if(!UI.qrng)UI.qrng='1A';$('q-rng').innerHTML=QRNG.map(([l])=>`<button type="button" data-qrng="${l}" aria-pressed="${UI.qrng===l}">${l}</button>`).join('');
-  const rows=P.map(p=>{const q=priceEUR(p),v=q?q.p*p.qty:null,dv=q&&q.prev?(q.p-q.prev)*p.qty:null,g=q&&p.buy!=null?(q.p-p.buy)*p.qty:null;return{p,q,v,dv,g}});
-  const tot=sum(rows.filter(r=>r.v!=null),r=>r.v),dtot=sum(rows.filter(r=>r.dv!=null),r=>r.dv),base=tot-dtot;
-  $('q-val').textContent=P.length?eur(tot):'—';
-  $('q-chg').innerHTML=P.length&&rows.some(r=>r.dv!=null)?`<span class="${dtot>=0?'up':'dn'}">${sgn(dtot)}${base>0?` (${pct(dtot/base,2)})`:''}</span> <span class="mu" style="font-size:14px;font-weight:500">hoy</span>`:'';
-  const anyY=P.some(p=>!isCrypto(p.sym)),anyC=P.some(p=>isCrypto(p.sym));
-  $('q-src').innerHTML=!P.length?'':QSTAT.err&&!rows.some(r=>r.q&&r.q.src!=='precio manual')?`<span class="wr">Sin conexión con las cotizaciones</span>`:`${QSTAT.live&&anyC?'<span class="live" aria-hidden="true"></span>Cripto en directo':''}${anyY&&proxyURL()&&QSTAT.when?`${QSTAT.live&&anyC?'. ':''}Actualizado a las ${pad(QSTAT.when.getHours())}:${pad(QSTAT.when.getMinutes())}`:anyY&&!proxyURL()?`${QSTAT.live&&anyC?'. ':''}Cotizaciones de bolsa disponibles en nunezsouto.com`:''}`;
-  $('q-tab').tBodies[0].innerHTML=rows.length?rows.map(r=>{const c=QC[r.p.sym]||{},chg=r.q&&r.q.prev?r.q.p/r.q.prev-1:null;
-    return`<tr><td><b>${esc(r.p.sym)}</b><small>${esc((c.name||r.p.name||'').replace(/\.$/,''))}${c.name||r.p.name?'. ':''}Desde ${fmtD(r.p.date)}</small></td><td class="n">${esc((PRIV?star:String)(r.p.qty.toLocaleString('es-ES',{maximumFractionDigits:6})))}</td>
-    <td class="n">${r.q?eur2(r.q.p):'—'}<small>${r.q?(r.q.src==='Coinbase, en directo'?'<span class="live" aria-hidden="true"></span>':'')+esc(r.q.src):'sin cotización'}</small></td>
-    <td class="n ${chg==null?'':chg>=0?'up':'dn'}">${chg==null?'—':pct(chg,2)}</td><td class="n"><b>${r.v!=null?eur(r.v):'—'}</b></td><td class="n ${r.g==null?'':r.g>=0?'up':'dn'}">${r.g==null?'—':sgn(r.g)}</td>
-    <td class="noexp"><span class="inl"><button class="sm" type="button" data-tv="${esc(r.p.sym)}">Gráfica en directo</button>${QARM.id===r.p.id&&Date.now()<QARM.until?`<button class="sm arm" type="button" data-qdel="${esc(r.p.id)}" data-arm="1">¿Seguro?</button>`:`<button class="sm" type="button" data-qdel="${esc(r.p.id)}">Borrar</button>`}</span></td></tr>`}).join(''):'<tr><td colspan="7" class="empty">Aún no has añadido posiciones.</td></tr>';
-  // gráfica diaria
-  const m=(QRNG.find(x=>x[0]===UI.qrng)||QRNG[3])[1],d0=P.length?Math.min(...P.map(p=>dn(p.date))):dn(TODAY),from=Math.max(d0,m?dn(addMonths(TODAY,-m)):d0);
-  const days=[...new Set(P.flatMap(p=>(QC[p.sym]&&QC[p.sym].h||[]).map(x=>x[0])))].filter(d=>d>=from&&d<=dn(TODAY)).sort((a,b)=>a-b);
-  const pts=days.map(d=>{let v=0,ok=false;for(const p of P){if(dn(p.date)>d)continue;const c=closeEUR(p.sym,d);if(c!=null){v+=c*p.qty;ok=true}else if(p.man!=null){v+=p.man*p.qty}}return ok?[d,v]:null}).filter(Boolean);
-  if(pts.length&&tot)pts.push([dn(TODAY),tot]);
-  mount($('q-chart'),lines({aria:'Valor diario de las posiciones',zero:false,empty:P.length?(proxyURL()||anyC?'Cargando el histórico de cotizaciones…':'El histórico diario de bolsa está disponible en la versión de nunezsouto.com. Aquí se usa el precio manual.'):'Añade una posición para ver su valor día a día.',series:[{name:'Valor de las posiciones',color:'acc',area:true,pts}]}));
-}
+function renderQuotes(){}
 async function resolveISIN(isin){const k='map:'+isin,c=QC[k];if(c&&Date.now()-c.at<30*864e5)return c.s;
   let s0='';try{const j=await yq(`/search?q=${encodeURIComponent(isin)}`);const qs=(j.quotes||[]).filter(q=>q.symbol&&!/OPTION|FUTURE|INDEX|CURRENCY/.test(q.quoteType||''));
     const pref=['.DE','.F','.AS','.PA','.MI','.MC','.BR','.VI','.L','.SW',''],sc=q=>{const m=q.symbol.match(/\.[A-Z]+$/),i=pref.indexOf(m?m[0]:'');return i<0?50:i};qs.sort((a,b)=>sc(a)-sc(b));s0=qs[0]?qs[0].symbol:''}catch(e){return null}
@@ -475,15 +461,6 @@ async function refreshQuotes(force){const hasH=S.tx.some(t=>t.tr&&t.tr.sym);if(!
 function startQuotes(){if(qTimer)clearInterval(qTimer);qTimer=setInterval(()=>refreshQuotes(),60000);refreshQuotes(true)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshQuotes()});
 const TVX={MC:'BME',AS:'EURONEXT',PA:'EURONEXT',BR:'EURONEXT',LS:'EURONEXT',DE:'XETR',F:'FWB',MI:'MIL',L:'LSE',SW:'SIX',VI:'VIE',CO:'OMXCOP',ST:'OMXSTO',HE:'OMXHEX',OL:'OSL',TO:'TSX'};
-function tvSymbol(sym){if(isCrypto(sym)){const[b,q]=sym.split('-');return 'COINBASE:'+b+q}const m=sym.match(/^(.+)\.([A-Z]{1,2})$/);if(m&&TVX[m[2]])return TVX[m[2]]+':'+m[1].replace(/-/g,'_');return sym}
-function openTV(sym){const box=$('tv-box');$('tv-h').textContent='Gráfica en directo de '+sym;$('tv-info').textContent='Datos y gráfica de TradingView. Si no aparece el valor, puede que TradingView lo llame de otra forma o que no lo tenga.';
-  box.innerHTML='<div class="xpload">Cargando la gráfica…</div>';try{$('tvd').showModal()}catch(e){$('tvd').setAttribute('open','')}
-  const wrap=document.createElement('div');wrap.className='tradingview-widget-container';const w=document.createElement('div');w.className='tradingview-widget-container__widget';w.style.height='100%';wrap.append(w);
-  const sc=document.createElement('script');sc.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';sc.async=true;
-  sc.textContent=JSON.stringify({symbol:tvSymbol(sym),interval:'D',timezone:'Europe/Madrid',theme:'dark',style:'1',locale:'es',autosize:true,allow_symbol_change:true,backgroundColor:'#000000',hide_side_toolbar:false,support_host:'https://www.tradingview.com'});
-  let done=false;sc.onload=()=>{done=true};sc.onerror=()=>{box.innerHTML='<div class="xpload">No se pudo cargar TradingView. Esta función necesita la versión de la herramienta publicada en nunezsouto.com.</div>'};
-  setTimeout(()=>{if(!done&&box.querySelector('.xpload'))box.innerHTML='<div class="xpload">No se pudo cargar TradingView. Esta función necesita la versión de la herramienta publicada en nunezsouto.com.</div>'},8000);
-  box.innerHTML='';wrap.append(sc);box.append(wrap)}
 
 /* ================= render: cartera ================= */
 let I=null,invLimit=15,valAll=false,invRows=[];
@@ -538,8 +515,9 @@ function renderCartera(){
     <td class="n noexp">${h?'<span class="mu" style="font-size:13px">Automático</span>':`<span class="inl"><input type="text" inputmode="decimal" autocomplete="off" id="pos-${i}" aria-label="Valor actual de ${esc(p.d)}" placeholder="${p.value!=null&&!PRIV?esc(r2(p.value)):'Valor hoy'}"><button class="sm" type="button" data-posave="${i}">Guardar</button></span>`}</td></tr>`};
   const crow=x=>`<tr><td><span class="dot" style="background:${x.c}"></span>${esc(x.d)}<small>Saldo en cuenta, sin invertir</small></td><td class="n"></td><td class="n"></td><td class="n"><b>${eur(x.value)}</b></td><td class="n"></td><td class="n"></td><td class="n"></td><td class="n">${W?pctU(Math.max(0,x.value)/W,1):'—'}</td><td class="n noexp"><span class="mu" style="font-size:13px">Automático</span></td></tr>`;
   const all=[...open,...cash];
-  $('c-pos').tBodies[0].innerHTML=all.length?GORD.map(gk=>{const g=all.filter(p=>p.g===gk);if(!g.length)return'';const v=sum(g,p=>Math.max(0,p.value??p.capital)),gn=sum(g,p=>p.gain||0);
-    return`<tr class="grp"><td colspan="3"><span class="dot" style="background:${GCOL[gk]}"></span><b>${GRP[gk]}</b> <span class="mu">(${g.length})</span></td><td class="n"><b>${eur(v)}</b></td><td></td><td class="n ${gk==='CASH'?'':gn>=0?'up':'dn'}">${gk==='CASH'?'':sgn(gn)}</td><td></td><td class="n">${W?pctU(v/W,1):''}</td><td class="noexp"></td></tr>`+g.map(p=>p.cash?crow(p):prow(p,I.pos.indexOf(p))).join('')}).join(''):'<tr><td colspan="9" class="empty">Sin posiciones detectadas.</td></tr>';
+  const CP=$('c-pos');for(const tb of [...CP.tBodies])tb.remove();const pcs=UI.pc||{};
+  CP.insertAdjacentHTML('beforeend',all.length?GORD.map(gk=>{const g=all.filter(p=>p.g===gk);if(!g.length)return'';const v=sum(g,p=>Math.max(0,p.value??p.capital)),gn=sum(g,p=>p.gain||0);
+    return`<tbody data-g="${gk}"${pcs[gk]?' class="pc"':''}><tr class="grp" data-pg="${gk}"><td colspan="3"><button class="gtog" type="button" data-pg="${gk}" aria-expanded="${!pcs[gk]}"><span class="dot" style="background:${GCOL[gk]}"></span><b>${GRP[gk]}</b> <span class="mu">(${g.length})</span></button></td><td class="n"><b>${eur(v)}</b></td><td></td><td class="n ${gk==='CASH'?'':gn>=0?'up':'dn'}">${gk==='CASH'?'':sgn(gn)}</td><td></td><td class="n">${W?pctU(v/W,1):''}</td><td class="noexp"></td></tr>`+g.map(p=>p.cash?crow(p):prow(p,I.pos.indexOf(p))).join('')+'</tbody>'}).join(''):'<tbody><tr><td colspan="9" class="empty">Sin posiciones detectadas.</td></tr></tbody>');
   $('c-closed').hidden=!closed.length;$('c-closed-n').textContent=closed.length;
   $('c-closed-t').tBodies[0].innerHTML=closed.map(p=>`<tr><td><span class="dot" style="background:${p.c}"></span>${esc(p.d)}<small>${esc(CLS[p.cl])}, ${esc(p.h.sym)}</small></td><td>${fmtD(p.h.first)} – ${fmtD(fromDn(p.h.ev.at(-1)[0]))}</td><td class="n ${p.gain>=0?'up':'dn'}">${sgn(p.gain)}</td></tr>`).join('');
   // flujos mensuales
@@ -547,7 +525,7 @@ function renderCartera(){
   const ag=ms.map(k=>{const l=I.T.filter(t=>t.d.startsWith(k));return[sum(l.filter(t=>t.cat==='Aportación'),t=>-t.a),-sum(l.filter(t=>t.cat==='Retirada'),t=>t.a),sum(l.filter(t=>t.cat==='Rendimiento'),t=>t.a)]});
   mount($('c-flow'),bars({aria:'Aportaciones y retiradas por mes',labels:ms.map(ymLab),long:ms.map(ymLong),empty:'Sin movimientos de inversión',series:[{name:'Aportaciones',color:'acc',vals:ag.map(a=>a[0])},{name:'Retiradas',color:'dn',vals:ag.map(a=>a[1])},{name:'Dividendos',color:'up',vals:ag.map(a=>a[2])}]}));
   // valoraciones
-  const opts=[['','Cartera completa'],...I.dests.map(d=>[d,d])],cur=$('v-dest').value;
+  const autoD=new Set(Object.values(I.HOLD||{}).map(h=>h.dest)),opts=[['','Cartera completa'],...I.dests.filter(d=>!autoD.has(d)).map(d=>[d,d])],cur=$('v-dest').value;
   $('v-dest').innerHTML=opts.map(([v,l])=>opt(v,l,v===cur)).join('');
   if(!cur&&I.dests.length&&I.mode!=='total')$('v-dest').value=I.dests[0];
   const vl=[...S.vals].map((v,i)=>({...v,i})).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:(a.dest||'').localeCompare(b.dest||''));
@@ -709,6 +687,12 @@ function rentaYear(Y,G){const ty=S.tx.filter(t=>t.d.startsWith(Y));
 
 /* ================= render: ajustes ================= */
 function renderReglas(){
+  const esc0=UI.esc==='lin'?'lin':'log';for(const b of $('set-esc').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.esc===esc0);
+  $('set-priv').setAttribute('aria-checked',PRIV);
+  {let by=0;for(const k of [KEY,UIK,QK]){const v=localStorage.getItem(k);if(v)by+=v.length*2}const nA=new Set(S.tx.map(t=>t.acc)).size,nR=S.kw.length+Object.keys(S.rules).length;
+   const kb=by<1048576?Math.max(by?1:0,Math.round(by/1024)).toLocaleString('es-ES')+' KB':(by/1048576).toLocaleString('es-ES',{maximumFractionDigits:1})+' MB';
+   $('set-kpi').innerHTML=[['Cuentas',nA,nA===1?'cuenta importada':'cuentas importadas'],['Movimientos',S.tx.length.toLocaleString('es-ES'),S.tx.length?`del ${fmtD(S.tx[0].d)} al ${fmtD(S.tx.at(-1).d)}`:'sin datos'],['Reglas',nR,'palabras clave y cambios'],['En el navegador',kb,'espacio ocupado']].map(([a,b,c])=>`<div><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('')}
+  mount($('set-prev'),bars({aria:'Vista previa de la escala',labels:['ene','feb','mar','abr','may','jun','jul','ago'],series:[{name:'Aportaciones',color:'acc',vals:[150,90,40000,300,120,2500,60,800]},{name:'Retiradas',color:'dn',vals:[0,-40,0,-1800,0,-30,-12000,0]}]}));
   const kt=$('k-type').value||'gasto';$('k-type').innerHTML=Object.entries(TYPES).map(([k,l])=>opt(k,l,k===kt)).join('');
   const kc=$('k-cat').value;$('k-cat').innerHTML=catsOf(kt).map(c=>opt(c,c,c===kc)).join('');
   $('k-list').innerHTML=S.kw.length?S.kw.map((r,i)=>`<li><span>«${esc(r.q)}» → ${esc(TYPES[r.type])}, ${esc(r.cat)}<small>${S.tx.filter(t=>t.n.includes(r.q)).length} movimientos</small></span><button class="sm" type="button" data-delkw="${i}">Borrar</button></li>`).join(''):'<li><span class="mu">Sin reglas todavía.</span><span></span></li>';
@@ -838,7 +822,7 @@ function preview(){const{out,bad}=build();
   const ds=out.map(r=>r.d).sort(),allPos=out.every(r=>r.a>0);
   $('prev').innerHTML=`<p class="msg">${out.length} movimientos del ${fmtD(ds[0])} al ${fmtD(ds.at(-1))}${bad?`. Se ignoran ${bad} filas sin fecha o importe`:''}.${allPos?' <b class="wr">Todos los importes son positivos: revisa que los gastos tengan signo o usa las columnas de cargo y abono.</b>':''}</p><div class="tw"><table><thead><tr><th>Fecha</th><th>Concepto</th><th class="n">Importe</th><th class="n">Saldo</th></tr></thead><tbody>${out.slice(0,5).map(r=>`<tr><td>${fmtD(r.d)}</td><td>${esc(r.c)}</td><td class="n">${eur2(r.a)}</td><td class="n">${r.s==null?'—':eur2(r.s)}</td></tr>`).join('')}</tbody></table></div>`;
   if(BATCH){batchGo();return}
-  $('f-go').disabled=false;$('f-go').textContent=`Importar ${out.length} movimientos`}
+  rngInit([out],false,false);const nr=out.filter(r=>inR(r.d)).length;$('f-go').disabled=!nr;$('f-go').textContent=`Importar ${nr.toLocaleString('es-ES')} movimientos`}
 const CDN='vendor/';
 const scripts={};
 const loadScript=src=>scripts[src]||(scripts[src]=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{delete scripts[src];ko(new Error('No se pudo cargar '+src))};document.head.append(s)}));
@@ -921,8 +905,19 @@ function finishImport(out,acc){
   const seen={};let o=S.tx.reduce((m,t)=>Math.max(m,t.o||0),0)+1,add=0,dup=0;const base=Date.now().toString(36);
   for(const r of out){const k=ck(r);seen[k]=(seen[k]||0)+1;if(seen[k]<=(have[k]||0)){dup++;continue}S.tx.push({id:base+'-'+o,...r,acc,o:o++});add++}
   save();return{add,dup}}
+// Rango de fechas que se importa: se elige en el diálogo antes de importar
+const IRNG={on:false,tr:false};
+const inR=d=>!IRNG.on||((!$('f-from').value||d>=$('f-from').value)&&(!$('f-to').value||d<=$('f-to').value));
+function rngInit(outs,reset,tr){const ds=outs.flat().map(r=>r.d).filter(Boolean).sort();if(!ds.length){IRNG.on=false;$('f-rng').hidden=true;return}
+  const a=ds[0],b=ds.at(-1);for(const id of ['f-from','f-to']){$(id).min=a;$(id).max=b}
+  if(reset||!IRNG.on){$('f-from').value=a;$('f-to').value=b}else{if($('f-from').value<a||$('f-from').value>b)$('f-from').value=a;if($('f-to').value>b||$('f-to').value<a)$('f-to').value=b}
+  IRNG.on=true;IRNG.tr=!!tr;IRNG.all=ds.length;IRNG.min=a;$('f-rng').hidden=false;rngMsg(ds)}
+function rngMsg(ds){const n=ds.filter(inR).length,f=$('f-from').value,t=$('f-to').value;
+  $('f-rmsg').innerHTML=(f&&t&&f>t?'<b class="wr">La fecha «Desde» es posterior a «Hasta».</b> ':'')+`Se importarán ${n.toLocaleString('es-ES')} de ${ds.length.toLocaleString('es-ES')} movimientos.`+(IRNG.tr&&f>IRNG.min?' <b class="wr">Trade Republic: si empiezas después de tu primera compra, las posiciones abiertas antes no saldrán completas.</b>':'')}
+function rngChange(){if(BATCH){rngMsg(BATCH.filter(b=>b.out).flatMap(b=>b.out.map(r=>r.d)));batchGo()}else if(imp)preview();else if(IRNG.outs){rngMsg(IRNG.outs.map(r=>r.d))}}
 async function runImport(out,acc){return runImportBatch([{out,acc}])}
-async function runImportBatch(list){const tot=sum(list,x=>x.out.length);let add=0,dup=0;
+async function runImportBatch(list){if(IRNG.on){list=list.map(x=>({...x,out:x.out.filter(r=>inR(r.d))})).filter(x=>x.out.length);IRNG.on=false;if(!list.length){toast('No hay movimientos en el periodo elegido.');return}}
+  const tot=sum(list,x=>x.out.length);let add=0,dup=0;
   await loader(list.length>1?'Analizando tus extractos':'Analizando tu extracto',[`Clasificando ${tot.toLocaleString('es-ES')} movimientos`,'Buscando suscripciones y recibos','Calculando rentabilidad y patrimonio','Preparando gráficas'],async next=>{
     await next();for(const x of list){const r=finishImport(x.out,x.acc);add+=r.add;dup+=r.dup}prep();await next();detectSubs();await next();I=invEngine();await next()});
   const accs=[...new Set(list.map(x=>x.acc))];
@@ -933,11 +928,11 @@ async function readOne(f){const rows=await readRows(f);if(rows&&rows.backup)retu
   const im=detect(rows),r=build(im);return{name:f.name,imp:im,out:r.out,ok:confident(r.out,im)}}
 function assignAccs(items){const used=[];for(const x of items){if(x.empty||x.backup)continue;x.acc=x.tr?'Trade Republic':guessAcc(x.name,used);used.push(x.acc)}}
 const batchCell=b=>{if(b.empty)return'<span class="dn">Sin movimientos reconocibles</span>';if(!b.out.length)return'<span class="wr">Revisa las columnas</span>';const ds=b.out.map(r=>r.d).sort();return`${b.out.length.toLocaleString('es-ES')}, del ${fmtD(ds[0])} al ${fmtD(ds.at(-1))}${b.ok?'':' <span class="wr">(revisa las columnas)</span>'}`};
-function batchGo(){const ok=BATCH.filter(b=>b.out&&b.out.length),n=sum(ok,b=>b.out.length);$('f-go').disabled=!n;$('f-go').textContent=n?`Importar ${n.toLocaleString('es-ES')} movimientos de ${ok.length} ${ok.length===1?'archivo':'archivos'}`:'Importar'}
+function batchGo(){const ok=BATCH.filter(b=>b.out&&b.out.filter(r=>inR(r.d)).length),n=sum(ok,b=>b.out.filter(r=>inR(r.d)).length);$('f-go').disabled=!n;$('f-go').textContent=n?`Importar ${n.toLocaleString('es-ES')} movimientos de ${ok.length} ${ok.length===1?'archivo':'archivos'}`:'Importar'}
 function renderBatch(){
   $('map').innerHTML=`<h3 style="margin-top:18px">Archivos</h3><p class="msg">Comprueba la cuenta de cada archivo. Si varios son de la misma cuenta, ponles el mismo nombre: los movimientos repetidos no se duplican.</p><div class="tw"><table class="stack" id="f-list"><thead><tr><th>Archivo</th><th>Movimientos</th><th>Cuenta</th><th></th></tr></thead><tbody>${BATCH.map((b,i)=>`<tr><td>${esc(b.name)}</td><td>${batchCell(b)}</td><td>${b.empty?'':`<input type="text" autocomplete="off" data-bacc="${i}" value="${esc(b.acc)}" aria-label="Cuenta de ${esc(b.name)}">`}</td><td>${b.empty?'':(b.tr?'<span class="tag">Trade Republic</span>':`<button class="sm" type="button" data-bmap="${i}">${BI===i?'Ocultar columnas':'Revisar columnas'}</button>`)}</td></tr>`).join('')}</tbody></table></div><div id="bmap"></div>`;
   batchGo();if(BI>=0){imp=BATCH[BI].imp;showMap('bmap')}}
-function showBatch(items){
+function showBatch(items){rngInit(items.filter(x=>x.out).map(x=>x.out),true,items.some(x=>x.tr));
   if(items.length===1&&!items[0].empty&&!items[0].tr){BATCH=null;BI=-1;imp=items[0].imp;$('f-accl').hidden=false;$('f-acc').value=items[0].acc;$('f-msg').textContent=items[0].ok?'':'No hemos podido reconocer todas las columnas. Revísalas antes de importar.';showMap();return}
   BATCH=items;BI=-1;$('f-accl').hidden=true;$('f-msg').textContent=items.some(b=>!b.ok&&!b.empty)?'Algún archivo necesita que revises sus columnas.':'';renderBatch()}
 async function landingFiles(files){files=[...files];if(!files.length)return;let items=[];
@@ -946,7 +941,6 @@ async function landingFiles(files){files=[...files];if(!files.length)return;let 
   const bk=items.find(x=>x.backup);if(bk&&files.length===1){restore(bk.backup);return}
   items=items.filter(x=>!x.backup);assignAccs(items);
   if(!items.some(x=>x.out&&x.out.length)){toast('Los archivos están vacíos o no tienen movimientos reconocibles.');return}
-  if(items.every(x=>x.ok||x.empty))return runImportBatch(items.filter(x=>x.ok).map(x=>({out:x.out,acc:x.acc})));
   openImp(true);$('f-name').textContent=files.length>1?`${files.length} archivos elegidos`:files[0].name;showBatch(items)}
 async function dialogFiles(files){files=[...files];if(!files.length)return;$('f-name').textContent=files.length>1?`${files.length} archivos elegidos`:files[0].name;
   $('f-msg').textContent=files.length>1?`Leyendo ${files.length} archivos…`:'Leyendo '+files[0].name+'…';
@@ -956,7 +950,7 @@ async function dialogFiles(files){files=[...files];if(!files.length)return;$('f-
     assignAccs(its);if(its.length===1&&$('f-acc').value.trim())its[0].acc=$('f-acc').value.trim();showBatch(its)}
   catch(e){$('f-msg').textContent='No se pudo leer algún archivo. Prueba a exportarlo en CSV o Excel.'}}
 function restore(j){S=j;S.sample=false;save();FLASH=`Copia de seguridad restaurada: ${j.tx.length} movimientos.`;closeImp();EP.anchor=null;renderAll();go('patrimonio');refreshQuotes(true)}
-function openImp(keep){if(!keep){imp=null;BATCH=null;BI=-1;$('f-accl').hidden=false;$('map').innerHTML='';$('f-msg').textContent='';$('f-go').disabled=true;$('f-go').textContent='Importar';$('f-file').value='';$('f-name').textContent='Ningún archivo elegido';$('f-acc').value=''}try{$('imp').showModal()}catch(e){$('imp').setAttribute('open','')}}
+function openImp(keep){if(!keep){imp=null;BATCH=null;BI=-1;IRNG.on=false;$('f-rng').hidden=true;$('f-accl').hidden=false;$('map').innerHTML='';$('f-msg').textContent='';$('f-go').disabled=true;$('f-go').textContent='Importar';$('f-file').value='';$('f-name').textContent='Ningún archivo elegido';$('f-acc').value=''}try{$('imp').showModal()}catch(e){$('imp').setAttribute('open','')}}
 function closeImp(){try{$('imp').close()}catch(e){$('imp').removeAttribute('open')}}
 
 /* ================= exportar ================= */
@@ -1026,7 +1020,7 @@ async function buildPDF(){const jsPDF=await getJSPDF();const{E,subs,bills,cash,m
     ['Suscripciones al año',R0(sum(act,s=>s.annual))],['Recibos fijos al año',R0(sum(bills.filter(b=>b.status!=='cancelada'),b=>b.annual))],['Saldo actual',saldo!=null?R0(saldo):'-'],['Colchón de emergencia',saldo!=null&&gm>0?(saldo/gm).toFixed(1).replace('.',',')+' meses':'-']]);
   {const n=PT.pt(PT.now),a=PT.pt(Math.max(PT.first,dn(addMonths(TODAY,-12))));H1('Patrimonio total');
     KP([['Patrimonio total',R0(n.tot)],['Dinero en cuentas',PT.hasCash?R0(n.c):'-'],['Inversiones',R0(n.i)],['Variación 12 meses',SG(n.tot-a.tot),n.tot>=a.tot?'up':'dn']]);
-    const pr=PT.ts.map(PT.pt);await CH(lines({series:[{name:'Total',color:'acc',area:'solid',noline:true,pts:pr.map(r=>[r.t,r.tot])},{name:'Cuentas',color:'#2457d6',area:'solid',noline:true,pts:PT.hasCash?pr.map(r=>[r.t,r.c]):[]},{name:'Total',color:'tx',w:2,pts:pr.map(r=>[r.t,r.tot])}]}),280);
+    const pr=PT.ts.map(PT.pt);await CH(lines({series:[{name:'Patrimonio total',color:'acc',area:true,w:3,pts:pr.map(r=>[r.t,r.tot])},{name:'Dinero en cuentas',color:'#2457d6',w:2,pts:PT.hasCash?pr.map(r=>[r.t,r.c]):[]},{name:'Inversiones',color:'#0a8f55',w:2,pts:pr.map(r=>[r.t,r.i])}]}),280);
     }
   // cartera
   H1('Cartera de inversión');
@@ -1117,13 +1111,9 @@ document.addEventListener('change',e=>{const s=e.target;
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-act]');if(!b)return;const d=b.dataset;
   if(d.rng){UI.rng=d.rng;saveUI();renderCartera()}
   else if(d.prng){UI.prng=d.prng;saveUI();renderPatrimonio()}
-  else if(d.qrng){UI.qrng=d.qrng;saveUI();renderQuotes()}
-  else if(d.tv){openTV(d.tv)}
   else if(d.posave!=null){const p=I.pos[+d.posave],inp=$('pos-'+d.posave),v=num(inp.value);if(!p||!isFinite(v)||v<0){inp.focus();toast('Escribe el valor actual, por ejemplo 5.240,50');return}
     S.vals=S.vals.filter(x=>!(x.d===TODAY&&(x.dest||'')===p.d)).concat({d:TODAY,v,dest:p.d});save();renderAll();toast(`Valoración de ${p.d} guardada: ${eur2(v)} a ${fmtD(TODAY)}.`)}
-  else if(d.qdel&&b.dataset.arm!=='1'){QARM.id=d.qdel;QARM.until=Date.now()+4000;renderQuotes();setTimeout(()=>{if(Date.now()>=QARM.until){QARM.id=null;renderQuotes()}},4100)}
   else if((d.vdel!=null||d.delkw!=null||d.delcat||d.delru)&&b.dataset.arm!=='1'){b.dataset.arm='1';const t=b.textContent;b.textContent='¿Seguro?';b.classList.add('arm');setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent=t;b.classList.remove('arm')}},4000)}
-  else if(d.qdel){QARM.id=null;S.pos=S.pos.filter(p=>p.id!==d.qdel);save();openCryptoWS();renderQuotes();toast('Posición borrada.')}
   else if(d.vdel!=null){S.vals.splice(+d.vdel,1);save();renderAll();toast('Valoración borrada.')}
   else if(d.ign){S.subIgnore=[...new Set([...S.subIgnore,d.ign])];S.subCut=S.subCut.filter(x=>x!==d.ign);save();renderSubs();renderReglas();toast('Descartado. Puedes recuperarlo en Ajustes.')}
   else if(d.unign){S.subIgnore=S.subIgnore.filter(x=>x!==d.unign);save();renderSubs();renderReglas()}
@@ -1147,12 +1137,6 @@ $('v-more').onclick=()=>{valAll=true;renderCartera()};
 $('vf').addEventListener('submit',e=>{e.preventDefault();const d=$('v-d').value,v=num($('v-v').value),dest=$('v-dest').value;if(!d||!isFinite(v)){$('v-v').focus();return}
   S.vals=S.vals.filter(x=>!(x.d===d&&(x.dest||'')===dest)).concat(dest?{d,v,dest}:{d,v});save();$('v-v').value='';renderAll();toast('Valoración guardada.')});
 $('v-d').value=TODAY;
-$('q-form').addEventListener('submit',e=>{e.preventDefault();const sym=$('q-sym').value.trim().toUpperCase(),qty=num($('q-qty').value),date=$('q-date').value,buy=num($('q-buy').value),man=num($('q-man').value);
-  if(!sym){$('q-sym').focus();return}if(!isFinite(qty)||qty<=0){$('q-qty').focus();toast('Escribe cuántas participaciones tienes, por ejemplo 120 o 0,05.');return}if(!date){$('q-date').focus();return}
-  S.pos.push({id:'q'+Date.now().toString(36),sym,qty,date,buy:isFinite(buy)&&buy>0?buy:null,man:isFinite(man)&&man>0?man:null});save();
-  for(const id of ['q-sym','q-qty','q-buy','q-man'])$(id).value='';renderQuotes();toast(`Posición añadida: ${sym}.`);refreshQuotes(true)});
-$('tv-close').onclick=()=>{try{$('tvd').close()}catch(e){$('tvd').removeAttribute('open')}};
-$('tvd').addEventListener('close',()=>{$('tv-box').innerHTML=''});
 $('e-mode').onchange=e=>{EP.mode=e.target.value;cashLimit=100;renderEfectivo()};
 $('e-acc').onchange=e=>{EP.acc=e.target.value;EP.anchor=null;renderEfectivo()};
 $('e-from').onchange=e=>{EP.from=e.target.value;renderEfectivo()};
@@ -1194,6 +1178,18 @@ $('f-read').onclick=()=>{const t=$('f-paste').value;if(!t.trim())return;const j=
 const dz=$('dz');dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('on')});dz.addEventListener('dragleave',()=>dz.classList.remove('on'));
 dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('on');dialogFiles(e.dataTransfer.files)});
 $('f-cancel').onclick=closeImp;
+// plegar y desplegar cada grupo de posiciones
+$('c-pos').addEventListener('click',e=>{const r=e.target.closest('tr.grp');if(!r)return;const g=r.dataset.pg,tb=r.parentElement;UI.pc={...(UI.pc||{}),[g]:!UI.pc?.[g]};saveUI();
+  tb.classList.toggle('pc',UI.pc[g]);const bt=r.querySelector('.gtog');if(bt)bt.setAttribute('aria-expanded',!UI.pc[g])});
+for(const id of ['f-from','f-to'])$(id).addEventListener('input',rngChange);
+// ajustes
+$('set-esc').addEventListener('click',e=>{const b=e.target.closest('[data-esc]');if(!b)return;UI.esc=b.dataset.esc;saveUI();renderAll();toast(UI.esc==='lin'?'Gráficas en escala lineal.':'Gráficas en escala logarítmica.')});
+$('set-priv').onclick=()=>$('b-priv').click();
+$('set-dl').onclick=()=>saveFile(`copia-analizador-${TODAY}.json`,new Blob([JSON.stringify(serial())],{type:'application/json'}));
+$('set-copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(serial()));toast('Copia copiada. Para restaurarla, pégala en Importar.')}catch(e){toast('El navegador no permitió copiar. Usa «Descargar copia».')}};
+let setDelArm=0;$('set-del').onclick=()=>{const b=$('set-del');if(!setDelArm){setDelArm=1;b.classList.add('arm');b.textContent='Pulsa otra vez para borrar';setTimeout(()=>{setDelArm=0;b.classList.remove('arm');b.textContent='Borrar todo'},4000);return}
+  setDelArm=0;b.classList.remove('arm');b.textContent='Borrar todo';wipeAll();renderAll();go('inicio');toast('Datos borrados. No queda nada guardado en este navegador.')};
+document.querySelector('.setnav').addEventListener('click',e=>{const b=e.target.closest('[data-sgo]');if(!b)return;for(const x of document.querySelectorAll('.setnav button'))x.setAttribute('aria-current',x===b);$(b.dataset.sgo).scrollIntoView({behavior:'smooth',block:'start'})});
 $('f-go').onclick=()=>{if(BATCH){const l=BATCH.filter(b=>b.out&&b.out.length).map(b=>({out:b.out,acc:(b.acc||'').trim()||guessAcc(b.name)}));if(!l.length)return;closeImp();runImportBatch(l);return}
   if(!imp)return;const{out}=build();if(!out.length)return;const acc=$('f-acc').value.trim()||guessAcc('');closeImp();runImport(out,acc)};
 $('map').addEventListener('input',e=>{const i=e.target.dataset?.bacc;if(i!=null&&BATCH)BATCH[+i].acc=e.target.value});
