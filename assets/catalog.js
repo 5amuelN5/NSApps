@@ -30,6 +30,16 @@ window.NS_CATALOG = {
   ],
 
   ITEMS: [
+    { id: 'analizador-cuentas', sec: 'tecnologia', name: 'Analizador de cuentas', kind: 'Finanzas personales', date: '2026-12-21', cover: '/covers/analizador-cuentas.jpg',
+      desc: 'Sube el extracto de tu banco y mira tu patrimonio, tus inversiones, tus gastos y tus suscripciones, con cotizaciones al día.',
+      titular: 'Analizador de cuentas: tus extractos bancarios, convertidos en una cartera de inversión',
+      entradilla: 'Patrimonio, rentabilidad, gastos por categoría, suscripciones y una estimación para la Renta. Tus datos no salen del navegador.',
+      cuerpo: ['El Analizador de cuentas lee los extractos que descargas de tu banco, en CSV, Excel o PDF, y clasifica cada movimiento en ingreso, gasto o inversión. Puedes subir varios archivos a la vez, de una o de varias cuentas.',
+        'Con eso calcula tu patrimonio total, la rentabilidad de tu cartera por periodos, tus gastos de cada categoría frente a tu mediana de los últimos meses, las suscripciones que pagas y una estimación de la base del ahorro para la Renta. Si añades tus posiciones, las valora con cotizaciones de Yahoo Finance y Coinbase y pinta su evolución día a día.',
+        'Todo se procesa en tu navegador: los extractos no se envían a ningún servidor. Es una herramienta orientativa, no asesoramiento financiero ni fiscal.'],
+      pasos: ['Descarga los movimientos de tu banco en CSV, Excel o PDF.', 'Súbelos: se clasifican solos en ingresos, gastos e inversiones.', 'Revisa tu patrimonio y exporta a Excel, PDF o HTML.'],
+      incluye: ['Patrimonio total: cuentas más inversiones, mes a mes', 'Rentabilidad de la cartera, riesgo y posiciones', 'Cotizaciones al día y gráficas en directo de cada valor', 'Gastos por categoría frente a tu mediana de 6 meses', 'Suscripciones, subidas de precio y próximos cobros', 'Exportación a Excel, informe PDF y HTML'] },
+
     { id: 'planta-libre', sec: 'tecnologia', name: 'Planta Libre', kind: 'Editor de planos 3D', date: '2026-11-16', cover: '/covers/planta-libre.jpg',
       desc: 'Dibuja tu piso a escala, amuéblalo con más de 40 muebles y recórrelo por dentro en 3D.',
       titular: 'Planta Libre: dibuja tu piso a escala y recórrelo en 3D sin salir del navegador',

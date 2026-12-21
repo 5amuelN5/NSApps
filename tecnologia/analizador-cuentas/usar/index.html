@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="Analiza gratis tus extractos bancarios: patrimonio, cartera de inversión, ingresos y gastos, suscripciones y una estimación para la Renta. Todo se procesa en tu navegador.">
+<link rel="canonical" href="https://nunezsouto.com/tecnologia/analizador-cuentas/usar/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:site_name" content="nunezsouto.com">
+<meta property="og:title" content="Analizador de cuentas">
+<meta property="og:description" content="Analiza gratis tus extractos bancarios: patrimonio, cartera de inversión, ingresos y gastos, suscripciones y una estimación para la Renta. Todo se procesa en tu navegador.">
+<meta property="og:url" content="https://nunezsouto.com/tecnologia/analizador-cuentas/usar/">
+<meta property="og:image" content="https://nunezsouto.com/tecnologia/analizador-cuentas/usar/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<title>Analizador de cuentas</title>
+<meta name="claude:search" content="Analizador de cuentas bancarias con aspecto de app de bróker: lee extractos en CSV, Excel o PDF y muestra la cartera de inversión con rentabilidad por periodos, posiciones y riesgo, los movimientos con ingresos, gastos e inversión por separado y el gasto por categoría frente a tu mediana, suscripciones y un resumen orientativo para la Renta. Estética de terminal financiero: fondo negro, rótulos en ámbar, cifras en letra monoespaciada en verde y rojo, barra de funciones numeradas y línea de comandos. Exporta a Excel, informe PDF y HTML fijo. Parecido a una app de finanzas personales o un panel de inversión.">
+<link href="fonts/fonts.css" rel="stylesheet">
+<style id="css">
+:root{color-scheme:dark;--bg:#000000;--p1:#0B0B0B;--p2:#151515;--ln:#2A2A2A;--tx:#F2F2F2;--mut:#9A9A9A;--up:#00D37F;--dn:#FF4D4D;--acc:#FFA028;--warn:#FFD23F}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3{text-wrap:balance;font-family:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;font-weight:700;line-height:1.1;margin:0;letter-spacing:-.005em}
+h2{font-size:18px}h3{font-size:16px}
+p{margin:0}
+a{color:var(--acc)}
+.up{color:var(--up)}.dn{color:var(--dn)}.wr{color:var(--warn)}.mu{color:var(--mut)}
+button{touch-action:manipulation;font:600 15px "IBM Plex Sans",system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:0;border:1px solid var(--ln);background:var(--p2);color:var(--tx);cursor:pointer;transition:background-color .15s,border-color .15s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover{border-color:#444444}
+button.pri{background:var(--acc);border-color:var(--acc);color:#000000}
+button.pri:hover{background:#FFB54D}
+button.sm{min-height:36px;padding:0 12px;font-size:14px;border-radius:0}
+button.ic{width:44px;padding:0}
+button svg{width:20px;height:20px}
+:is(button,a,select,input,textarea,summary):focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+select,input,textarea{font:16px "IBM Plex Sans",system-ui,sans-serif;min-height:44px;padding:8px 12px;border:1px solid var(--ln);border-radius:0;background:var(--p2);color:var(--tx);max-width:100%}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc)}
+label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+textarea{width:100%;min-height:110px;font:14px/1.4 ui-monospace,monospace}
+/* inicio */
+.landing{min-height:100%;background:var(--bg)}
+.lnav{display:flex;align-items:center;justify-content:space-between;padding:18px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;font:700 18px "IBM Plex Sans Condensed","IBM Plex Sans",sans-serif}
+.logo svg{width:30px;height:30px}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center;max-width:1240px;margin:0 auto;padding:clamp(16px,4vw,48px) max(5vw,16px) clamp(32px,5vw,64px)}
+.hero h1{font-size:clamp(36px,5.4vw,64px);line-height:1;font-weight:600;letter-spacing:-.02em}
+.hero .sub{font-size:18px;color:#b8c2cf;margin-top:18px;max-width:56ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.cta button{min-height:52px;padding:0 22px;font-size:16px}
+.fine{color:var(--mut);font-size:14px;margin-top:14px}
+.mock{background:var(--p1);border:1px solid var(--ln);border-radius:0;padding:22px;box-shadow:0 40px 90px -30px rgb(3 8 20/.9)}
+.mock .mv{letter-spacing:-.02em;font:600 clamp(30px,4vw,42px)/1 "IBM Plex Sans Condensed","IBM Plex Sans",sans-serif;margin:6px 0}
+.mock .mr{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.mock .mr span{font-size:13px;padding:5px 10px;border-radius:0;background:var(--p2);color:var(--mut)}
+.mock .mr span.on{background:var(--acc);color:#000000}
+.mock .mrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.mock .mrow div{background:var(--p2);border-radius:0;padding:10px 12px;font-size:13px;color:var(--mut)}
+.mock .mrow b{display:block;color:var(--tx);font-size:16px;margin-top:2px}
+.lsec{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.lsec>h2{font-size:clamp(24px,3vw,32px)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-top:22px}
+.step{border-top:2px solid var(--acc);padding:18px 4px 0}
+.step i{display:block;color:var(--acc);font-size:15px;margin-bottom:6px;font-style:normal}.step i{font-weight:600}
+.step p{color:var(--mut);margin-top:6px;font-size:15px}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 48px;margin-top:14px}
+.feat{display:grid;grid-template-columns:26px minmax(0,1fr);column-gap:14px;padding:18px 0;border-bottom:1px solid var(--ln)}.feat svg{grid-row:span 2;margin-top:2px}
+.feat svg{width:26px;height:26px;color:var(--acc)}
+.feat h3{margin:0}
+.feat p{color:var(--mut);font-size:15px;margin-top:6px}
+.priv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;border-left:3px solid var(--up);padding:6px 0 6px 20px}
+.priv svg{width:40px;height:40px;color:var(--up)}
+.priv p{color:#b8c2cf;margin-top:4px}
+.lfoot{color:var(--mut);font-size:13px;text-align:center;padding:28px 16px 40px}
+/* carga */
+.loader{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgb(6 8 11/.95);padding:16px}
+.lbox{width:min(460px,100%);background:var(--p1);border:1px solid var(--ln);border-radius:0;padding:28px}
+.spin{width:54px;height:54px;margin-bottom:18px}
+.spin path{stroke-dasharray:60;animation:dash 1.6s ease-in-out infinite}
+@keyframes dash{0%{stroke-dashoffset:60}60%{stroke-dashoffset:0}100%{stroke-dashoffset:-60}}
+.pbar{height:6px;background:var(--p2);border-radius:0;overflow:hidden;margin:18px 0}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--up));transition:width .35s ease}
+#ld-steps{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:15px}
+#ld-steps li{display:flex;gap:10px;align-items:center;color:var(--mut)}
+#ld-steps li::before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid var(--ln);flex:none;box-sizing:border-box}
+#ld-steps li.on{color:var(--tx)}#ld-steps li.on::before{border-color:var(--acc);border-top-color:transparent;animation:rot .8s linear infinite}
+#ld-steps li.ok{color:var(--tx)}#ld-steps li.ok::before{background:var(--up);border-color:var(--up)}
+@keyframes rot{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin path,#ld-steps li.on::before{animation:none}.pbar i{transition:none}}
+/* app */
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
+.side{position:sticky;top:0;height:100vh;background:var(--p1);border-right:1px solid var(--ln);padding:18px 12px;display:flex;flex-direction:column;gap:4px}
+.side .logo{padding:4px 10px 18px}
+.nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:0;color:var(--mut);text-decoration:none;font-weight:600;font-size:15px}
+.nav a svg{width:20px;height:20px;flex:none}
+.nav a:hover{background:var(--p2);color:var(--tx)}
+.nav a[aria-current]{background:rgb(255 160 40/.12);color:var(--tx);box-shadow:inset 3px 0 0 var(--acc)}
+.nav a[aria-current] svg{color:var(--acc)}
+.side .foot{margin-top:auto;font-size:13px;color:var(--mut);padding:10px}
+.main{min-width:0;padding-bottom:40px}
+.tb{position:sticky;top:0;z-index:8;min-height:64px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px max(3vw,16px);background:rgb(0 0 0/.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
+.tb h1{font-size:22px;margin-right:auto}
+.dd{position:relative}
+.dd summary{list-style:none;min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 14px;border:1px solid var(--ln);border-radius:0;background:var(--p2);font-weight:600;font-size:15px;cursor:pointer}
+.dd summary::-webkit-details-marker{display:none}
+.dd summary svg{width:18px;height:18px}
+.dd>div{position:absolute;right:0;top:calc(100% + 6px);background:var(--p1);border:1px solid var(--ln);border-radius:0;padding:8px;display:grid;gap:4px;width:280px;box-shadow:0 16px 40px rgb(0 0 0/.5);z-index:9}
+.dd>div button{justify-content:flex-start;background:transparent;border-color:transparent;font-weight:500;text-align:left}
+.dd>div button:hover{background:var(--p2)}
+.dd>div small{color:var(--mut);font-size:13px;padding:4px 10px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(3vw,16px)}
+.alerts{display:grid;gap:8px;margin-top:16px}
+.alerts:empty{display:none}
+.alert{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;background:var(--p1);border:1px solid var(--ln);border-left:4px solid var(--acc);border-radius:0;padding:10px 14px;font-size:15px}
+.alert.wr{border-left-color:var(--warn)}.alert.dn{border-left-color:var(--dn)}
+.view{padding-top:2px}
+.card{background:var(--p1);border:1px solid var(--ln);border-radius:0;padding:clamp(16px,2vw,22px);margin-top:16px}
+.card>.sub,.subt{color:var(--mut);font-size:14px;margin-top:4px}
+.ch{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px;margin-top:16px}
+.g2>.card{margin-top:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));border:1px solid var(--ln);border-radius:0;overflow:hidden;margin-top:16px}
+.kpis:empty{display:none}.kpi{padding:14px 18px 16px;box-shadow:1px 0 0 var(--ln),0 1px 0 var(--ln)}
+.kpi span{display:block;color:var(--mut);font-size:13px}
+.kpi b{display:block;letter-spacing:-.01em;font:600 clamp(24px,2.6vw,30px)/1.15 "IBM Plex Sans Condensed","IBM Plex Sans",sans-serif;margin:4px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi small{font-size:13px;color:var(--mut)}
+.kpi small.up,.kpi small.dn{font-weight:600}
+.pv{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+.pv .big{letter-spacing:-.025em;font:600 clamp(40px,6vw,72px)/1 "IBM Plex Sans Condensed","IBM Plex Sans",sans-serif}
+.pv .chg{font-size:18px;font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:3px 9px;border-radius:0;background:var(--p2);color:var(--mut);white-space:nowrap}
+.pill.up{background:rgb(22 199 132/.13);color:var(--up)}.pill.dn{background:rgb(240 69 79/.13);color:var(--dn)}.pill.wr{background:rgb(245 185 66/.13);color:var(--warn)}
+.chips{display:flex;gap:2px;background:var(--p2);padding:3px;border-radius:0;flex-wrap:wrap}
+.chips button{min-height:36px;padding:0 15px;border:0;background:transparent;color:var(--mut);border-radius:0;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--acc);color:#000000}
+.chart{position:relative;height:260px;margin-top:12px;touch-action:pan-y}
+.chart.tall{height:330px}
+.chart svg{display:block;overflow:visible}
+.chart.click{cursor:pointer}
+.tip{position:absolute;top:-4px;transform:translateY(-100%);background:#151515;color:var(--tx);border:1px solid #3A3A3A;border-radius:0;padding:8px 11px;font-size:13px;line-height:1.5;pointer-events:none;white-space:nowrap;box-shadow:0 8px 24px rgb(0 0 0/.5);z-index:3}
+.tip i,.key i{display:inline-block;width:10px;height:10px;border-radius:0;margin-right:6px}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mut);margin-top:10px}
+.key i.ln{height:2px;width:16px;vertical-align:3px;border-radius:0}
+.empty{color:var(--mut);padding:24px 0;text-align:center;font-size:15px}
+.hb{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--ln);font-size:15px}
+.hb:last-child{border-bottom:0}
+.ht{position:relative;height:10px;background:var(--p2);border-radius:0}
+.ht i{position:absolute;left:0;top:0;bottom:0;border-radius:0}
+.ht b{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--tx);border-radius:0}
+.hv{text-align:right;white-space:nowrap}
+.hv small{display:block;color:var(--mut);font-size:13px}
+.rb{display:grid;grid-template-columns:minmax(0,6.5em) minmax(0,1fr) minmax(0,8em);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln)}
+.rb small{display:block;color:var(--mut);font-size:13px}
+.rt{position:relative;height:18px}
+.rt::before{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;width:1px;background:var(--ln)}
+.rt i{position:absolute;top:0;bottom:0;border-radius:0}
+.rv{text-align:right}
+.rv b{display:block;font:700 19px/1.1 "IBM Plex Sans Condensed","IBM Plex Sans",sans-serif}
+.rv span{font-size:13px;color:var(--mut)}
+.meth{font-size:13px;color:var(--mut);margin-top:12px}
+.risk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.risk div{background:var(--p2);border-radius:0;padding:12px 14px}
+.risk span{display:block;font-size:13px;color:var(--mut)}
+.risk b{display:block;font:700 22px/1.2 "IBM Plex Sans Condensed","IBM Plex Sans",sans-serif;margin-top:2px}
+.risk small{font-size:13px;color:var(--mut)}
+.pos{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:8px}
+.donut{display:grid;place-items:center}
+.donut svg{width:100%;max-width:200px;height:auto}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.tw{overflow-x:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;color:var(--mut);font-weight:500;font-size:13px;padding:8px;border-bottom:1px solid var(--ln);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--ln);vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap}
+td small{display:block;color:var(--mut);font-size:13px}
+td select{min-height:38px;padding:4px 8px;width:100%;max-width:14em}
+td input[type=text]{min-height:38px;width:8.5em;padding:4px 8px}
+.inl{display:flex;gap:6px;align-items:center;justify-content:flex-end}
+.flt{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.flt input[type=search]{flex:1 1 220px}
+.pctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}
+.pnav{display:flex;align-items:center;gap:6px}
+.pnav b{min-width:9em;text-align:center;font-size:16px}
+.pnav button{font-size:22px}
+.insight{font:500 clamp(21px,2.5vw,28px)/1.2 "IBM Plex Sans Condensed","IBM Plex Sans",sans-serif;margin-top:18px;max-width:50ch}
+.prog{height:8px;background:var(--p2);border-radius:0;overflow:hidden;min-width:80px}
+.prog i{display:block;height:100%;border-radius:0}
+.hist{display:flex;gap:4px}
+.hist i{width:14px;height:14px;border-radius:0;background:var(--p2)}
+.il{list-style:none;padding:0;margin:10px 0 0}
+.il li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--ln);font-size:15px}
+.il li:last-child{border-bottom:0}
+.il li>span:last-child{white-space:nowrap;text-align:right}
+.il li small{display:block;color:var(--mut);font-size:13px}
+.il li.tot{font-weight:700}
+.ins{display:grid;gap:10px;margin-top:12px}
+.ins div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;background:var(--p2);border-radius:0;padding:12px 14px;font-size:15px}
+.ins svg{width:20px;height:20px;margin-top:2px}
+.frm{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:12px}
+.frm label{flex:1 1 150px}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:0;background:var(--p2);color:var(--mut);white-space:nowrap}
+.more{margin-top:12px}
+.tabbar{display:none}
+.toast{position:fixed;left:50%;bottom:48px;transform:translateX(-50%);z-index:60;background:#151515;border:1px solid #3A3A3A;border-radius:0;padding:12px 18px;font-size:15px;box-shadow:0 12px 30px rgb(0 0 0/.5);max-width:calc(100vw - 32px)}
+dialog{overscroll-behavior:contain;width:min(820px,calc(100vw - 24px));max-height:calc(100vh - 24px);border:1px solid var(--ln);border-radius:0;padding:clamp(16px,3vw,28px);background:var(--p1);color:var(--tx)}
+dialog::backdrop{background:rgb(0 0 0/.6)}
+.dz{border:2px dashed var(--ln);border-radius:0;padding:18px;margin-top:16px;display:grid;gap:12px}
+.dz.on{border-color:var(--acc);background:rgb(61 123 255/.06)}
+.mapg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:18px}
+.msg{font-size:14px;color:var(--mut);margin-top:10px}
+body.priv .pvx{filter:blur(8px)}
+/* ===== estilo terminal ===== */
+.kpi b,.kpi span,.pv .big,.rv b,.rv span,.risk b,.risk span,.tape,td.n,th,.chips button,.fk,.stat,.key,.hv,.tag,.pill,.mock .mv,.mock .mr span,.mock .mrow,.il li>span:last-child,label,#ld-steps,.pnav b,.tip,.cmd input,.tb h1,.lnav .logo,.step i,.subt{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+:is(button,a,select,input,textarea,summary):focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.card{background:#050505}
+.card h2,.card .ch h2{font:600 13px/1.3 "IBM Plex Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--acc)}
+.card>h2:first-child,.card>.ch:first-child{padding-bottom:10px;border-bottom:1px solid var(--ln);margin-bottom:8px}
+.card>.ch:first-child h2{padding:0;border:0;margin:0}
+.hero-c{background:none}
+.kpi span{text-transform:uppercase;letter-spacing:.04em;font-size:12.5px;color:var(--acc)}
+.kpi b{font:500 clamp(20px,1.9vw,25px)/1.15 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:-.03em}
+.pv .big{font:500 clamp(38px,5.6vw,66px)/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:-.05em}
+.rv b,.risk b{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:500;letter-spacing:-.02em}
+.risk div{background:#0B0B0B;border:1px solid var(--ln)}
+.risk span{text-transform:uppercase;font-size:12.5px;letter-spacing:.04em}
+button{background:#0B0B0B}
+button.pri:hover{background:#FFB54D}
+.chips{background:transparent;border:1px solid var(--ln);padding:0;gap:0}
+.chips button{border-right:1px solid var(--ln);min-height:34px}
+.chips button:last-child{border-right:0}
+.chips button[aria-pressed=true]{background:var(--acc);color:#000}
+.tb{background:#000;border-bottom:1px solid var(--ln);min-height:56px;padding-block:8px}
+.tb h1{font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--acc);margin-right:12px}
+.cmd{display:flex;align-items:center;gap:0;flex:1 1 240px;max-width:460px;margin-right:auto;border:1px solid var(--ln);background:#0B0B0B}
+.cmd span{color:var(--acc);padding:0 4px 0 12px;font-family:"IBM Plex Mono",monospace}
+.cmd input{border:0;background:transparent;width:100%;color:var(--acc);min-height:40px;padding-left:6px}
+.cmd input::placeholder{color:#6A6A6A}
+.fk{display:flex;overflow-x:auto;background:#0B0B0B;border-bottom:1px solid var(--ln);scrollbar-width:none}
+.fk a{display:flex;gap:8px;align-items:center;min-height:40px;padding:0 18px;color:var(--tx);text-decoration:none;font-size:13px;text-transform:uppercase;letter-spacing:.06em;border-right:1px solid var(--ln);white-space:nowrap}
+.fk a:hover{background:#151515}
+.fk kbd{font:inherit;color:var(--acc)}
+.fk a[aria-current]{background:var(--acc);color:#000}
+.fk a[aria-current] kbd{color:#000}
+.tape{background:#000}
+.tape em{color:var(--acc);text-transform:uppercase;font-size:13px;letter-spacing:.03em}
+.tape span{font-size:14px;padding-block:7px}
+.stat{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;gap:6px 24px;justify-content:space-between;flex-wrap:wrap;background:var(--acc);color:#000;font-size:13px;padding:4px max(3vw,16px);text-transform:uppercase;letter-spacing:.03em}
+.main{padding-bottom:64px}
+th{color:var(--acc);text-transform:uppercase;font-size:12.5px;letter-spacing:.05em;border-bottom:1px solid #4A3A20}
+tbody tr:nth-child(even) td{background:#080808}
+@media(hover:hover){tbody tr:hover td{background:#10192B}}
+td{border-bottom-color:#1A1A1A}
+td.n{font-size:14px}
+.alert{background:#0B0B0B}
+.pill{background:#151515}
+.ht,.prog{background:#1A1A1A}
+.mock{background:#050505;box-shadow:none;border-color:#333}
+.mock .mv{font-weight:500;letter-spacing:-.04em}
+.mock .mr span.on{background:var(--acc);color:#000}
+.mock .mrow div{background:#0B0B0B;border:1px solid var(--ln)}
+.lnav{background:var(--acc);padding:10px max(5vw,16px)}
+.lnav .logo{color:#000;text-transform:uppercase;letter-spacing:.06em;font-size:15px}
+.lnav .logo svg{display:none}
+.lnav .lback{color:#000;font-family:"IBM Plex Mono",monospace;font-size:13px}
+.lnav button{background:#000;color:var(--acc);border-color:#000}
+.step{border-top-width:1px}
+.step i{text-transform:uppercase;letter-spacing:.06em;font-size:13px}
+.feat svg{color:var(--acc)}
+.lbox{background:#050505;border-color:var(--acc)}
+.spin{display:none}
+#ld-title{font:600 14px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--acc)}
+#ld-steps li::before{content:"[    ]";width:auto;height:auto;border:0;background:none;color:#555;white-space:pre;flex:none}
+#ld-steps li.on::before{content:"[ .. ]";color:var(--acc);border:0;animation:none}
+#ld-steps li.ok::before{content:"[ OK ]";color:var(--up);background:none;border:0}
+.pbar{height:4px}
+.side{display:none}
+.app{display:block}
+dialog{border-color:var(--acc)}
+.tip{background:#0B0B0B;border-color:var(--acc)}
+
+/* desplegables: flecha propia separada del borde */
+select{-webkit-appearance:none;appearance:none;background-color:#0B0B0B;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23FFA028' stroke-width='1.7' stroke-linecap='square'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;background-size:12px 8px;padding-right:44px;cursor:pointer}
+td select{padding-right:38px;background-position:right 12px center}
+select::-ms-expand{display:none}
+details>summary{cursor:pointer}
+#imp details>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;padding:0 16px;border:1px solid var(--ln);background:#0B0B0B;color:var(--tx);font-size:15px}
+#imp details>summary::-webkit-details-marker,.fold>summary::-webkit-details-marker{display:none}
+#imp details>summary::after,.chev{content:"";flex:none;width:12px;height:8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23FFA028' stroke-width='1.7' stroke-linecap='square'/%3E%3C/svg%3E") no-repeat center/12px 8px;transition:transform .15s}
+#imp details[open]>summary::after,.fold[open] .chev{transform:rotate(180deg)}
+#imp details textarea{margin-top:10px}
+.fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;margin:-6px -4px;padding:6px 4px}
+.fold>summary h2{margin:0}
+.fold>summary .chev{margin-right:8px}
+.fold:not([open])>summary{margin-bottom:-6px}
+.fold[open]>summary{padding-bottom:10px;border-bottom:1px solid var(--ln);margin-bottom:8px}
+@media (prefers-reduced-motion:reduce){.chev,#imp details>summary::after{transition:none}}
+
+.cm{padding:11px 0;border-bottom:1px solid var(--ln)}.cm:last-child{border-bottom:0}
+.cm1{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;margin-bottom:7px}
+.cm1 b{font:500 16px "IBM Plex Mono",ui-monospace,monospace;white-space:nowrap}
+.cm small{display:block;color:var(--mut);font-size:13px;margin-top:6px}
+.vh{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);border:0}
+.fpick{display:grid;gap:6px}.flab{font:13px "IBM Plex Mono",ui-monospace,monospace;color:var(--mut)}
+.frow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--acc);color:var(--acc);font:600 15px "IBM Plex Sans",system-ui,sans-serif;cursor:pointer}
+.fbtn:hover{background:rgb(255 160 40/.1)}
+.fpick:focus-within .fbtn{outline:2px solid var(--acc);outline-offset:2px}
+#f-name{color:var(--tx);font-size:15px;overflow-wrap:anywhere}
+
+/* auditoría */
+.chips button{min-height:44px}
+.ck{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;cursor:pointer}
+.ck input{width:24px;height:24px}
+.lback,.lfoot a{display:inline-flex;align-items:center;min-height:44px}
+.lfoot{padding-top:12px}
+button.arm{border-color:var(--dn);color:var(--dn)}
+button:disabled{opacity:.35;cursor:not-allowed}
+#v-efectivo>.card:first-child .pctl{justify-content:center}
+#v-efectivo>.card:first-child .insight{text-align:center;margin-left:auto;margin-right:auto}
+@media(max-width:900px){
+ .tb{gap:6px;padding-block:6px}
+ .tb h1{font-size:14px;margin-right:auto}
+ .tb>button,.tb .dd summary{min-width:44px;padding:0 10px;justify-content:center}
+ .toast{bottom:84px}
+ #acc-list li{flex-direction:column;align-items:stretch}
+ #acc-list li>span:first-child input{width:100%}
+ #acc-list .inl{justify-content:flex-start}
+}
+@media(max-width:600px){#v-efectivo>.card:first-child .pctl{justify-content:stretch}#v-efectivo>.card:first-child .pctl>label{flex:1 1 100%}#e-nav{width:100%;justify-content:space-between}}
+
+/* patrimonio y vista previa */
+.xph{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+#xp{width:min(1000px,calc(100vw - 24px))}
+.xpb{height:min(60vh,620px);overflow:auto;border:1px solid var(--ln);background:#050505;margin-top:10px}
+.xpb iframe{width:100%;height:100%;border:0;background:#000;display:block}
+.xpb canvas{display:block;margin:14px auto;max-width:calc(100% - 28px);height:auto;box-shadow:0 0 0 1px #333}
+.xpb table{font-size:13px}.xpb td,.xpb th{white-space:nowrap;padding:6px 10px}
+.xpsheets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;scrollbar-width:thin}
+.xpsheets button{min-height:36px;padding:0 12px;font-size:13px;white-space:nowrap}
+.xpsheets button[aria-pressed=true]{background:var(--acc);color:#000;border-color:var(--acc)}
+.xpload{display:grid;place-items:center;height:100%;color:var(--mut);font:14px "IBM Plex Mono",monospace}
+.appfoot{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;justify-content:center;margin:28px 0 8px;color:var(--mut);font-size:13px}
+.appfoot a{color:var(--mut);display:inline-flex;align-items:center;min-height:44px}.appfoot a:hover{color:var(--tx)}
+#f-list td input{min-height:38px;width:100%;max-width:16em}
+
+/* cotizaciones */
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--up);margin-right:6px;vertical-align:1px;animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.live{animation:none}}
+#tvd{width:min(1100px,calc(100vw - 24px))}
+#tv-box{height:min(70vh,640px)}
+#tv-box .tradingview-widget-container{height:100%}
+.qsrc{font-size:13px}
+@media(max-width:900px){.fk,.stat{display:none}.main{padding-bottom:90px}.cmd{order:5;flex-basis:100%;max-width:none}}
+
+.skip{position:absolute;left:12px;top:-60px;z-index:99;background:var(--acc);color:#000000;padding:10px 14px;border-radius:0;font-weight:600}.skip:focus{top:12px}
+.hero-c{background:none;border:0;padding:6px 0 0}
+.tape{display:flex;gap:0;overflow-x:auto;border-bottom:1px solid var(--ln);background:var(--p1);scrollbar-width:none;font-family:"IBM Plex Sans Condensed","IBM Plex Sans",sans-serif}
+.tape::-webkit-scrollbar{display:none}
+.tape span{flex:none;display:flex;align-items:baseline;gap:8px;padding:9px 18px;border-right:1px solid var(--ln);font-size:15px;white-space:nowrap}
+.tape span:first-child{padding-left:max(3vw,16px)}
+.tape em{font-style:normal;color:var(--mut)}
+.tape b{font-weight:600}
+.tape i{font-style:normal;font-weight:600}
+.lback{color:var(--mut);font-size:14px;text-decoration:none}.lback:hover{color:var(--tx)}
+@media(max-width:900px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ .side{display:none}
+ .tabbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgb(18 22 28/.97);border-top:1px solid var(--ln);padding:4px 2px calc(4px + env(safe-area-inset-bottom,0px))}
+ .tabbar a{display:grid;justify-items:center;gap:2px;min-height:52px;align-content:center;color:var(--mut);text-decoration:none;font-size:11px;font-weight:600}
+ .tabbar a svg{width:20px;height:20px}
+ .tabbar a[aria-current]{color:var(--acc)}
+ .main{padding-bottom:90px}
+ .tb .lbl{display:none}
+ .hero{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){
+ table{font-size:14px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}.stack td.n{text-align:start}.stack .inl{justify-content:flex-start}
+ .hb{grid-template-columns:minmax(0,6.5em) minmax(0,1fr) auto}
+ .rb{grid-template-columns:minmax(0,5.5em) minmax(0,1fr) minmax(0,7.5em)}
+ .pos{grid-template-columns:minmax(0,1fr)}
+ .tb h1{font-size:19px}
+}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-logo" viewBox="0 0 32 32"><rect width="32" height="32" fill="#FFA028"/><path d="M7 21l6-6 4 4 8-9" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="10" r="2.2" fill="#00D37F"/></symbol>
+ <symbol id="i-patrimonio" viewBox="0 0 24 24"><path d="M3 20h18M5 20V10M10 20V10M14 20V10M19 20V10M2.5 8L12 3l9.5 5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+ <symbol id="i-cartera" viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7h5v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-efectivo" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18" stroke="currentColor" stroke-width="2"/><circle cx="16.5" cy="14.5" r="1.5" fill="currentColor"/></symbol>
+ <symbol id="i-suscripciones" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8v4l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="i-presupuesto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5V12h8.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+ <symbol id="i-renta" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12h7M9 16h7M9 8h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="i-reglas" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+ <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+ <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5M12 18v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-add" viewBox="0 0 24 24"><path d="M12 20V9M7 14l5-5 5 5M5 4h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<!-- INICIO -->
+<div id="landing" class="landing" hidden>
+ <div class="lnav"><span class="logo"><svg aria-hidden="true"><use href="#i-logo"/></svg>Analizador de cuentas</span><span class="inl"><a class="lback" href="../">Volver al diario</a><button id="l-cont" class="sm" type="button" hidden>Ir a mis datos</button></span></div>
+ <section class="hero">
+  <div>
+   <h1>Tus cuentas bancarias, analizadas como una cartera de inversión</h1>
+   <p class="sub">Sube el extracto de tu banco y en segundos verás cuánto rinden tus inversiones, en qué gastas, cuánto ahorras cada mes y qué suscripciones te están cobrando.</p>
+   <div class="cta"><button class="pri" id="l-add" type="button"><svg aria-hidden="true"><use href="#i-add"/></svg>Añadir extracto</button><button id="l-demo" type="button">Ver con datos de ejemplo</button></div>
+   <p class="fine">Acepta CSV, Excel y PDF de cualquier banco. Se procesa en tu navegador: tus datos no salen de tu equipo.</p>
+  </div>
+  <div class="mock" id="l-mock"></div>
+ </section>
+ <section class="lsec">
+  <h2>Cómo funciona</h2>
+  <div class="steps">
+   <div class="step"><i>Paso 1</i><h3>Descarga tu extracto</h3><p>En la web o la app de tu banco, exporta los movimientos de tu cuenta en Excel, CSV o PDF. Cuantos más meses, mejor.</p></div>
+   <div class="step"><i>Paso 2</i><h3>Súbelo aquí</h3><p>El analizador reconoce las columnas y clasifica cada movimiento en ingreso, gasto o inversión. Puedes añadir varias cuentas.</p></div>
+   <div class="step"><i>Paso 3</i><h3>Analiza y exporta</h3><p>Revisa tu cartera, tus movimientos y tus suscripciones. Corrige lo que quieras y exporta a Excel, a un informe PDF o a un HTML para compartir.</p></div>
+  </div>
+ </section>
+ <section class="lsec">
+  <h2>Qué vas a ver</h2>
+  <div class="feats">
+   <div class="feat"><svg aria-hidden="true"><use href="#i-patrimonio"/></svg><h3>Patrimonio</h3><p>Todo tu dinero en una cifra: el saldo de tus cuentas más el valor de tus inversiones, cómo ha evolucionado mes a mes y cuánto se debe a lo que ahorras y cuánto a lo que rinden tus inversiones.</p></div>
+   <div class="feat"><svg aria-hidden="true"><use href="#i-cartera"/></svg><h3>Cartera</h3><p>Rentabilidad del último mes, 3 y 6 meses, año e histórico, posiciones por bróker o fondo, y riesgo: máxima caída, volatilidad y mejor y peor mes.</p></div>
+   <div class="feat"><svg aria-hidden="true"><use href="#i-efectivo"/></svg><h3>Movimientos</h3><p>Ingresos, gastos e inversión por separado. La inversión no cuenta como gasto, solo como movimiento de caja. Cada categoría de gasto se compara con tu mediana de los 6 meses anteriores: en verde si no la superas, en rojo si la superas.</p></div>
+   <div class="feat"><svg aria-hidden="true"><use href="#i-suscripciones"/></svg><h3>Suscripciones</h3><p>Detecta cobros recurrentes, subidas de precio, servicios duplicados y los próximos cargos. Marca las que quitarías y mira cuánto ahorras.</p></div>
+   <div class="feat"><svg aria-hidden="true"><use href="#i-renta"/></svg><h3>Renta</h3><p>Resumen orientativo de dividendos, intereses y ganancias por ventas de cada año, con una estimación de la cuota de la base del ahorro.</p></div>
+   <div class="feat"><svg aria-hidden="true"><use href="#i-dl"/></svg><h3>Exportar</h3><p>Excel con todas las tablas, informe PDF completo o un HTML de solo lectura con lo mismo que ves en pantalla.</p></div>
+  </div>
+ </section>
+ <section class="lsec">
+  <div class="priv"><svg aria-hidden="true"><use href="#i-shield"/></svg><div><h3>Tus datos son solo tuyos</h3><p>El extracto se lee y se guarda en este navegador. No se envía a ningún servidor y puedes borrarlo todo en cualquier momento.</p></div></div>
+ </section>
+ <p class="lfoot">Una herramienta de <a href="https://nunezsouto.com">nunezsouto.com</a>. Orientativa: no es asesoramiento financiero ni fiscal.</p>
+</div>
+
+<!-- CARGA -->
+<div id="loader" class="loader" hidden role="status" aria-live="polite">
+ <div class="lbox">
+  <svg class="spin" viewBox="0 0 54 54" aria-hidden="true"><rect width="54" height="54" fill="#151515"/><path d="M10 36l10-10 7 7 15-16" fill="none" stroke="#FFA028" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <h2 id="ld-title">Analizando tu extracto</h2>
+  <div class="pbar"><i id="ld-bar"></i></div>
+  <ol id="ld-steps"></ol>
+ </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="app" hidden>
+ <aside class="side">
+  <span class="logo"><svg aria-hidden="true"><use href="#i-logo"/></svg>Analizador</span>
+  <nav class="nav" id="nav" aria-label="Secciones"></nav>
+  <p class="foot">Datos guardados solo en este navegador.</p>
+ </aside>
+ <div class="main">
+  <header class="tb">
+   <h1 id="pg-title">Cartera</h1>
+   <form class="cmd noexp" id="cmd-f" role="search"><span aria-hidden="true">&gt;</span><input type="text" id="cmd" autocomplete="off" spellcheck="false" aria-label="Ir a una sección o buscar un movimiento" placeholder="Sección o concepto, p. ej. efectivo o netflix…"></form>
+   <button class="ic noexp" id="b-priv" type="button" aria-pressed="false" aria-label="Ocultar cifras" title="Ocultar cifras (P)"><svg aria-hidden="true"><use href="#i-eye"/></svg></button>
+   <button class="pri noexp" id="b-imp" type="button" aria-label="Importar extracto"><svg aria-hidden="true"><use href="#i-add"/></svg><span class="lbl">Importar</span></button>
+   <details class="dd noexp" id="dd-exp"><summary aria-label="Exportar"><svg aria-hidden="true"><use href="#i-dl"/></svg><span class="lbl">Exportar</span></summary>
+    <div>
+     <button type="button" id="x-xlsx">Excel (.xlsx) con todas las tablas</button>
+     <button type="button" id="x-pdf">Informe PDF completo</button>
+     <button type="button" id="x-html">HTML fijo de solo lectura</button>
+     <small id="x-msg">Verás una vista previa antes de descargar.</small>
+    </div>
+   </details>
+   <details class="dd noexp" id="dd-more"><summary aria-label="Más opciones">···</summary>
+    <div>
+     <button type="button" id="b-home">Volver al inicio</button>
+     <button type="button" id="b-copy">Copiar copia de seguridad</button>
+     <button type="button" id="b-demo">Cargar datos de ejemplo</button>
+     <button type="button" id="b-del">Borrar todos los datos</button>
+     <small id="more-msg">Para restaurar una copia, pégala en Importar.</small>
+    </div>
+   </details>
+  </header>
+  <nav class="fk" id="fk" aria-label="Funciones"></nav>
+  <div class="tape" id="tape" aria-label="Resumen de tus posiciones"></div>
+  <div class="wrap" id="main" tabindex="-1">
+   <div class="alerts" id="alerts"></div>
+
+   <section class="view" id="v-patrimonio" hidden>
+    <div class="card hero-c">
+     <div class="ch">
+      <div><span class="mu" style="font-size:14px">Patrimonio total</span>
+       <div class="pv"><span class="big pvx" id="p-val">—</span><span class="chg" id="p-chg"></span></div>
+       <span class="mu" style="font-size:13px" id="p-asof"></span></div>
+      <div class="chips noexp" id="p-rng" role="group" aria-label="Periodo de la gráfica"></div>
+     </div>
+     <div class="chart tall pvx" id="p-chart"></div>
+     <div class="key"><span><i style="background:#3D8BFF"></i>Dinero en cuentas</span><span><i style="background:#FFA028"></i>Inversiones</span><span><i class="ln" style="background:#F2F2F2"></i>Patrimonio total</span></div>
+    </div>
+    <div class="kpis" id="p-kpis"></div>
+    <div class="g2">
+     <div class="card"><h2>Por qué ha cambiado</h2><p class="sub" id="p-var-sub"></p><div id="p-var" class="pvx"></div></div>
+     <div class="card"><h2>Dónde está tu dinero</h2><p class="sub">Saldo de cada cuenta y valor de cada inversión hoy.</p><div id="p-dist" class="pvx"></div></div>
+    </div>
+    <div class="card"><h2>Evolución mes a mes</h2><p class="sub">Patrimonio al cierre de cada mes.</p>
+     <div class="tw"><table class="stack" id="p-tab"><thead><tr><th>Mes</th><th class="n">Cuentas</th><th class="n">Inversiones</th><th class="n">Total</th><th class="n">Variación</th></tr></thead><tbody></tbody></table></div></div>
+   </section>
+
+   <section class="view" id="v-cartera" hidden>
+    <div class="card hero-c">
+     <div class="ch">
+      <div><span class="mu" style="font-size:14px">Valor de la cartera</span>
+       <div class="pv"><span class="big pvx" id="c-val">—</span><span class="chg" id="c-chg"></span></div>
+       <span class="mu" style="font-size:13px" id="c-asof"></span></div>
+      <div class="chips noexp" id="c-rng" role="group" aria-label="Periodo de la gráfica"></div>
+     </div>
+     <div class="chart tall pvx" id="c-chart"></div>
+     <div class="key"><span><i style="background:#FFA028"></i>Valor de mercado</span><span><i class="ln" style="background:#9A9A9A"></i>Capital aportado neto</span></div>
+    </div>
+    <div class="kpis" id="c-kpis"></div>
+    <div class="g2">
+     <div class="card"><h2>Rentabilidad por periodo</h2><p class="sub" id="c-ret-sub"></p><div id="c-ret"></div>
+      <p class="meth">Rentabilidad ponderada por dinero (Dietz modificado): descuenta tus aportaciones y retiradas para medir solo lo que ha hecho el mercado. Los dividendos cobrados cuentan como rentabilidad.</p></div>
+     <div class="card"><h2>Riesgo</h2><p class="sub">Calculado con la evolución mes a mes de tu cartera.</p><div id="c-risk"></div></div>
+    </div>
+    <div class="card"><h2>Posiciones</h2><p class="sub">Cada bróker, fondo o plataforma detectado en tus extractos. Escribe su valor actual para calcular su rentabilidad.</p>
+     <div class="pos"><div class="donut pvx" id="c-donut"></div>
+      <div class="tw"><table class="stack" id="c-pos"><thead><tr><th>Posición</th><th class="n">Valor</th><th class="n">Aportado neto</th><th class="n">Ganancia</th><th class="n">Rentab.</th><th class="n">Peso</th><th class="n noexp">Valor actual</th></tr></thead><tbody></tbody></table></div></div>
+    </div>
+    <div class="card" id="q-card">
+     <div class="ch"><h2>Posiciones con cotización</h2><span class="subt" id="q-src"></span></div>
+     <p class="sub">Añade los valores que tienes (acciones, ETF, fondos o criptomonedas) para ver su cotización y el valor de tu cartera día a día. Usa el símbolo de Yahoo Finance, por ejemplo SAN.MC, IWDA.AS, AAPL o BTC-EUR.</p>
+     <div class="ch" style="margin-top:12px"><div class="pv"><span class="big pvx" id="q-val">—</span><span class="chg" id="q-chg"></span></div><div class="chips noexp" id="q-rng" role="group" aria-label="Periodo de la gráfica de posiciones"></div></div>
+     <div class="chart pvx" id="q-chart"></div>
+     <div class="tw"><table class="stack" id="q-tab"><thead><tr><th>Valor</th><th class="n">Participaciones</th><th class="n">Precio</th><th class="n">Hoy</th><th class="n">Valor actual</th><th class="n">Ganancia</th><th class="noexp"></th></tr></thead><tbody></tbody></table></div>
+     <form class="frm noexp" id="q-form">
+      <label>Símbolo<input type="text" id="q-sym" autocomplete="off" spellcheck="false" placeholder="SAN.MC" required></label>
+      <label>Participaciones<input type="text" inputmode="decimal" id="q-qty" autocomplete="off" placeholder="120" required></label>
+      <label>Fecha de compra<input type="date" id="q-date" required></label>
+      <label>Precio de compra (€, opcional)<input type="text" inputmode="decimal" id="q-buy" autocomplete="off" placeholder="3,85"></label>
+      <label>Precio manual (€, opcional)<input type="text" inputmode="decimal" id="q-man" autocomplete="off" placeholder="Si no hay cotización"></label>
+      <button class="pri" type="submit">Añadir posición</button>
+     </form>
+     <p class="meth" id="q-note">Cotizaciones de Yahoo Finance y Coinbase, con el retraso habitual de cada mercado. Solo son informativas. Las gráficas en directo son de TradingView.</p>
+    </div>
+    <div class="card"><h2>Aportaciones y retiradas por mes</h2>
+     <div class="key"><span><i style="background:#FFA028"></i>Aportaciones</span><span><i style="background:#FF4D4D"></i>Retiradas</span><span><i style="background:#00D37F"></i>Dividendos</span></div>
+     <div class="chart pvx" id="c-flow"></div></div>
+    <details class="card fold" id="inv-fold"><summary><h2>Movimientos de inversión</h2><span class="chev" aria-hidden="true"></span></summary><p class="sub">Si algo está mal clasificado, cambia su tipo: se aplica a todos los movimientos con el mismo concepto.</p>
+     <div class="tw"><table class="stack mov" id="c-mov"><thead><tr><th>Fecha</th><th>Concepto</th><th>Tipo</th><th>Categoría</th><th class="n">Importe</th></tr></thead><tbody></tbody></table></div>
+     <button class="sm more noexp" id="c-more" type="button" hidden>Mostrar más</button></details>
+   </section>
+
+   <section class="view" id="v-efectivo" hidden>
+    <div class="card">
+     <div class="pctl">
+      <label>Periodo<select id="e-mode"><option value="mes">Mes</option><option value="tri">Trimestre</option><option value="ano">Año</option><option value="12m">Últimos 12 meses</option><option value="cus">Personalizado</option></select></label>
+      <div class="pnav noexp" id="e-nav"><button class="ic" id="e-prev" type="button" aria-label="Periodo anterior">‹</button><b id="e-plabel"></b><button class="ic" id="e-next" type="button" aria-label="Periodo siguiente">›</button></div>
+      <label id="e-cus1" hidden>Desde<input type="date" id="e-from"></label><label id="e-cus2" hidden>Hasta<input type="date" id="e-to"></label>
+      <label id="e-accl">Cuenta<select id="e-acc"></select></label>
+     </div>
+     <p class="insight" id="e-ins"></p>
+    </div>
+    <div class="kpis" id="e-kpis"></div>
+    <div class="card"><div class="ch"><h2>Ingresos, gastos e inversión por mes</h2><span class="subt noexp">Toca un mes para verlo</span></div>
+     <div class="key"><span><i style="background:#00D37F"></i>Ingresos</span><span><i style="background:#FF4D4D"></i>Gastos</span><span><i style="background:#FFA028"></i>Inversión neta</span></div>
+     <div class="chart tall click pvx" id="e-chart"></div></div>
+    <div class="g2">
+     <div class="card"><h2>Gasto por categoría</h2><p class="sub" id="e-gas-sub"></p><div id="e-gas" class="pvx"></div></div>
+     <div class="card"><h2>Ingresos por categoría</h2><p class="sub" id="e-ing-sub"></p><div id="e-ing" class="pvx"></div>
+      <h2 style="margin-top:24px">Movimientos a inversión</h2><p class="sub">No cuentan como gasto: es dinero que sale de la cuenta hacia tus inversiones.</p><ul class="il pvx" id="e-inv"></ul></div>
+    </div>
+    <div class="g2">
+     <div class="card"><div class="ch"><h2>Año contra año</h2><select id="e-yoy" aria-label="Métrica"><option value="gas">Gastos</option><option value="ing">Ingresos</option><option value="aho">Ahorro</option><option value="net">Inversión neta</option></select></div>
+      <p class="sub" id="e-yoy-sub"></p><div class="key" id="e-yoy-key"></div><div class="chart pvx" id="e-yoyc"></div></div>
+     <div class="card"><h2>Flujo de caja neto por mes</h2><p class="sub">Ingresos menos gastos menos inversión neta: lo que sube o baja tu dinero disponible.</p><div class="chart pvx" id="e-flow"></div></div>
+    </div>
+    <div class="card"><h2>Saldo</h2><p class="sub" id="e-bal-sub"></p><div class="chart pvx" id="e-bal"></div></div>
+    <details class="card fold" id="mov-fold"><summary><h2>Todos los movimientos</h2><span class="chev" aria-hidden="true"></span></summary><p class="sub">Cambia el tipo o la categoría: se aplica a todos los movimientos con el mismo concepto, también en futuras importaciones. Usa «Excluir» para lo que no quieras contar.</p>
+     <div class="flt noexp"><input type="search" id="m-q" autocomplete="off" placeholder="Buscar concepto…" aria-label="Buscar concepto"><select id="m-type" aria-label="Tipo"><option value="">Todos los tipos</option><option value="ingreso">Ingresos</option><option value="gasto">Gastos</option><option value="inversion">Inversión</option><option value="traspaso">Traspasos internos</option><option value="excluido">Excluidos</option></select><select id="m-per" aria-label="Periodo de la tabla"><option value="sel">Periodo seleccionado</option><option value="">Todo</option></select></div>
+     <div class="tw"><table class="stack mov" id="e-mov"><thead><tr><th>Fecha</th><th>Concepto</th><th>Tipo</th><th>Categoría</th><th class="n">Importe</th></tr></thead><tbody></tbody></table></div>
+     <button class="sm more noexp" id="e-more" type="button" hidden>Mostrar más</button></details>
+   </section>
+
+   <section class="view" id="v-suscripciones" hidden>
+    <div class="kpis" id="s-kpis"></div>
+    <div class="card"><h2>Lo que hemos visto</h2><div class="ins" id="s-ins"></div></div>
+    <div class="g2">
+     <div class="card"><h2>Próximos cobros</h2><p class="sub">Estimados a partir de la frecuencia de cada cargo, para los próximos 30 días.</p><ul class="il pvx" id="s-next"></ul></div>
+     <div class="card"><h2>Cuánto pagas al mes en suscripciones</h2><p class="sub">Solo suscripciones, sin recibos de casa.</p><div class="chart pvx" id="s-chart"></div></div>
+    </div>
+    <div class="card"><h2>Suscripciones</h2><p class="sub">Marca las que te quitarías para ver cuánto ahorrarías. Si algo no es una suscripción, descártalo.</p>
+     <div class="tw"><table class="stack" id="s-tab"><thead><tr><th>Servicio</th><th>Frecuencia</th><th class="n">Importe</th><th class="n">Al año</th><th>Próximo cobro</th><th>Estado</th><th class="noexp">Me la quitaría</th><th class="noexp"></th></tr></thead><tbody></tbody></table></div></div>
+    <div class="card"><h2>Recibos y pagos fijos</h2><p class="sub">Cargos que se repiten: alquiler, luz, agua, teléfono, seguros… El importe puede variar.</p>
+     <div class="tw"><table class="stack" id="s-bills"><thead><tr><th>Concepto</th><th>Frecuencia</th><th class="n">Último</th><th class="n">Media</th><th class="n">Al año</th><th>Próximo cobro</th><th class="noexp"></th></tr></thead><tbody></tbody></table></div></div>
+   </section>
+
+   <section class="view" id="v-renta" hidden>
+    <div class="card"><div class="pctl"><label>Ejercicio<select id="r-year"></select></label></div>
+     <p class="insight" id="r-ins"></p>
+     <p class="sub" style="margin-top:10px">Estimación orientativa a partir de tus extractos. No sustituye a los datos fiscales de la Agencia Tributaria ni a un asesor. Los importes cobrados suelen ser netos: el banco ya retuvo un 19 %.</p></div>
+    <div class="kpis" id="r-kpis"></div>
+    <div>
+     <div class="card"><h2>Rendimientos del capital mobiliario</h2><p class="sub">Dividendos, cupones e intereses cobrados.</p><div class="tw"><table class="stack" id="r-rcm"><thead><tr><th>Concepto</th><th class="n">Neto cobrado</th><th class="n">Bruto est.</th><th class="n">Retención</th></tr></thead><tbody></tbody></table></div></div>
+     <div class="card"><h2>Ganancias y pérdidas por ventas y reembolsos</h2><p class="sub">Coste calculado por el método de coste medio con tus valoraciones. Los traspasos entre fondos no tributan.</p><div class="tw"><table class="stack" id="r-gp"><thead><tr><th>Fecha</th><th>Posición</th><th class="n">Importe</th><th class="n">Coste est.</th><th class="n">Ganancia</th></tr></thead><tbody></tbody></table></div></div>
+    </div>
+    <div class="card"><h2>Tramos de la base del ahorro</h2><p class="sub">Cómo se reparte tu base del ahorro estimada entre los tipos que se aplican desde 2025.</p><div id="r-tramos" class="pvx"></div></div>
+   </section>
+
+   <section class="view noexp" id="v-reglas" hidden>
+    <div class="card"><h2>Valoraciones de la cartera</h2><p class="sub">Las posiciones con cotización se valoran solas con Yahoo Finance. Usa esto solo para inversiones que no cotizan o que no has añadido como posición: anota su valor total (lo ves en tu bróker) cuando quieras.</p>
+      <form class="frm noexp" id="vf"><label>Fecha<input type="date" id="v-d" required></label><label>Posición<select id="v-dest"></select></label><label>Valor (€)<input type="text" inputmode="decimal" id="v-v" autocomplete="off" placeholder="5.240,50" required></label><button type="submit" class="pri">Añadir</button></form>
+      <div class="tw"><table class="stack"><thead><tr><th>Fecha</th><th>Posición</th><th class="n">Valor</th><th class="noexp"></th></tr></thead><tbody id="v-list"></tbody></table></div>
+      <button class="sm more noexp" id="v-more" type="button" hidden>Ver todas</button></div>
+    <div class="g2">
+     <div class="card"><h2>Reglas por palabra clave</h2><p class="sub">Si el concepto contiene el texto, se clasifica así. Tienen prioridad sobre la clasificación automática.</p>
+      <form class="frm" id="k-form"><label>El concepto contiene<input type="text" id="k-q" autocomplete="off" placeholder="glovo" required></label><label>Tipo<select id="k-type"></select></label><label>Categoría<select id="k-cat"></select></label><button class="pri" type="submit">Añadir regla</button></form>
+      <ul class="il" id="k-list"></ul></div>
+     <div class="card"><h2>Categorías propias</h2><p class="sub">Añade categorías de gasto o ingreso a tu medida.</p>
+      <form class="frm" id="cat-form"><label>Nombre<input type="text" id="cat-n" autocomplete="off" placeholder="Mascotas" required></label><label>Para<select id="cat-t"><option value="gasto">Gastos</option><option value="ingreso">Ingresos</option></select></label><button class="pri" type="submit">Añadir</button></form>
+      <ul class="il" id="cat-list"></ul></div>
+    </div>
+    <div class="g2">
+     <div class="card"><h2>Cuentas</h2><p class="sub">Cambia el nombre de una cuenta o bórrala con todos sus movimientos.</p><ul class="il" id="acc-list"></ul></div>
+     <div class="card"><h2>Cambios que has hecho</h2><p class="sub">Cada vez que cambias un movimiento se guarda para ese concepto. Bórralo para volver a la clasificación automática.</p><ul class="il" id="ru-list"></ul></div>
+    </div>
+    <div class="card"><h2>Suscripciones descartadas</h2><ul class="il" id="ig-list"></ul></div>
+   </section>
+   <footer class="appfoot noexp"><span>Orientativa: no es asesoramiento financiero ni fiscal.</span><a href="https://nunezsouto.com">nunezsouto.com</a></footer>
+  </div>
+ </div>
+ <nav class="tabbar noexp" id="tabbar" aria-label="Secciones"></nav>
+ <div class="stat noexp" id="stat" aria-hidden="true"><span id="st-l"></span><span id="st-c"></span><span id="st-r"></span></div>
+</div>
+
+<dialog id="imp" aria-labelledby="imp-h">
+ <h2 id="imp-h" style="font-size:22px">Importar extracto</h2>
+ <p class="msg">Exporta los movimientos desde la web de tu banco en CSV, Excel o PDF. Todo se procesa en tu navegador. Puedes subir varios extractos a la vez, de una o de varias cuentas; si repites un extracto, lo que ya estaba no se duplica.</p>
+ <div class="dz" id="dz">
+  <div class="fpick"><span class="flab">Archivos (CSV, TXT, XLSX, XLS o PDF). Puedes elegir varios a la vez.</span><div class="frow"><label class="fbtn" for="f-file">Elegir archivos</label><span id="f-name">Ningún archivo elegido</span></div><input type="file" id="f-file" class="vh" multiple accept=".csv,.txt,.tsv,.xlsx,.xls,.pdf,text/csv,application/pdf"></div>
+  <label id="f-accl">Nombre de la cuenta<input type="text" id="f-acc" autocomplete="off" placeholder="Cuenta nómina"></label>
+  <details><summary>O pega el contenido del extracto o una copia de seguridad</summary>
+   <textarea id="f-paste" aria-label="Contenido del extracto" placeholder="Fecha;Concepto;Importe;Saldo&#10;02/11/2026;Compra Mercadona;-64,20;3.120,55"></textarea>
+   <button class="sm" id="f-read" type="button">Leer texto</button>
+  </details>
+ </div>
+ <div id="map"></div>
+ <p class="msg" id="f-msg"></p>
+ <div class="row"><button id="f-cancel" type="button">Cancelar</button><button class="pri" id="f-go" type="button" disabled>Importar</button></div>
+</dialog>
+<dialog id="xp" aria-labelledby="xp-h">
+ <div class="xph"><h2 id="xp-h" style="font-size:22px">Vista previa</h2>
+  <div class="chips" role="group" aria-label="Formato" id="xp-tabs"><button type="button" data-xp="xlsx">Excel</button><button type="button" data-xp="pdf">PDF</button><button type="button" data-xp="html">HTML</button></div></div>
+ <p class="msg" id="xp-info"></p>
+ <div class="xpsheets" id="xp-sheets"></div>
+ <div class="xpb" id="xp-body"></div>
+ <div class="row"><button id="xp-close" type="button">Cerrar</button><button class="pri" id="xp-dl" type="button" disabled>Descargar</button></div>
+</dialog>
+
+<dialog id="tvd" aria-labelledby="tv-h">
+ <div class="xph"><h2 id="tv-h" style="font-size:22px">Gráfica en directo</h2><button id="tv-close" type="button">Cerrar</button></div>
+ <p class="msg" id="tv-info"></p>
+ <div class="xpb" id="tv-box"></div>
+</dialog>
+
+<input type="file" id="l-file" multiple accept=".csv,.txt,.tsv,.xlsx,.xls,.pdf,text/csv,application/pdf" hidden>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 Juegos, herramientas y apuntes de los Núñez Souto, maquetados como un periódico → https://nunezsouto.com/
 
-La web la publica **Cloudflare Workers** (Worker `inicio`). La configuración está en `wrangler.jsonc`, y `.assetsignore` deja fuera lo que no es web (`src/`, `tools/`, `worker/`, READMEs…). Todo vive en nunezsouto.com: `www.` redirige a la portada y los antiguos `juegos.`, `herramientas.` y `apuntes.` ya no existen (`worker/index.js`).
+La web la publica **Cloudflare Workers** (Worker `inicio`). El Worker también da las cotizaciones de Yahoo Finance que usa el Analizador de cuentas, en `/tecnologia/analizador-cuentas/usar/api/chart?symbol=…&range=…` (solo para la propia web, con caché de 1 minuto para el precio y de 6 horas para el histórico). La configuración está en `wrangler.jsonc`, y `.assetsignore` deja fuera lo que no es web (`src/`, `tools/`, `worker/`, READMEs…). Todo vive en nunezsouto.com: `www.` redirige a la portada y los antiguos `juegos.`, `herramientas.` y `apuntes.` ya no existen (`worker/index.js`).
 
 ## Cómo está organizado
 
@@ -51,6 +51,7 @@ Los preparadores de examen de `campus/` se generan con la skill [`.claude/skills
 | MineMergeMatic — mina, fusiona y automatiza | [/ocio/minemergematic/](https://nunezsouto.com/ocio/minemergematic/) | |
 | Bills Must Be Paid — rompe huchas para pagar facturas | [/ocio/bills-must-be-paid/](https://nunezsouto.com/ocio/bills-must-be-paid/) | |
 | 2048 — con un bot que aprende a jugar | [/ocio/2048/](https://nunezsouto.com/ocio/2048/) | |
+| Analizador de cuentas — extractos bancarios convertidos en patrimonio, cartera, gastos y suscripciones | [/tecnologia/analizador-cuentas/](https://nunezsouto.com/tecnologia/analizador-cuentas/) | `tecnologia/analizador-cuentas/usar/` (generada fuera del repositorio; no editar a mano) |
 | Planta Libre — dibuja tu piso a escala y recórrelo en 3D | [/tecnologia/planta-libre/](https://nunezsouto.com/tecnologia/planta-libre/) | `tecnologia/planta-libre/usar/index.html` (un solo archivo) |
 | Apuntes de 4.º (Inteligencia de Negocio, Metodologías Ágiles, Privacidad, Sostenibilidad, Dirección de Proyectos) | [/campus/](https://nunezsouto.com/campus/) | `src/apuntes/` |
 
